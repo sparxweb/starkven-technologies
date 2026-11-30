@@ -161,11 +161,11 @@ export function PackagesSection() {
 
               <div className="mt-7 border-t border-current/15 pt-5">
                 <Button
-                  href={`/contact?package=${pkg.slug}`}
+                  href={`/signup?next=${encodeURIComponent(`/portal/request-project?package=${pkg.slug}`)}`}
                   variant={pkg.recommended ? "primary" : "outline"}
                   className="w-full justify-center"
                 >
-                  <span>Enquire Now</span>
+                  <span>Customise This Package</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
@@ -173,8 +173,40 @@ export function PackagesSection() {
           ))}
         </div>
 
+        {/* Account-Gated Project Customisation CTA */}
+        <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl border-2 border-[#6D28D9]/25 bg-[#F4F0FF] p-6 sm:flex-row sm:items-center sm:p-8">
+          <div className="max-w-2xl space-y-1.5">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
+              Customer Workspace
+            </p>
+            <h3 className="font-display text-xl font-bold text-[#111018] sm:text-2xl">
+              Ready to configure your package, custom features, and ad budget?
+            </h3>
+            <p className="text-sm text-[#4A4958]">
+              Create a free STARKVEN client account to access the 5-step Project Configurator,
+              save project scope drafts, and submit formal requests for our team to review.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Button
+              href="/signup?next=/portal/request-project"
+              size="md"
+            >
+              <span>Create an Account to Customise Your Project</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              href="/login?next=/portal/request-project"
+              variant="outline"
+              size="md"
+            >
+              <span>Client Login</span>
+            </Button>
+          </div>
+        </div>
+
         {/* Pricing Disclosures */}
-        <div className="mt-12 rounded-2xl border border-[#E0E0E5] bg-white p-6 sm:p-8">
+        <div className="mt-8 rounded-2xl border border-[#E0E0E5] bg-white p-6 sm:p-8">
           <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
             <Info className="h-4 w-4" aria-hidden="true" />
             <span>Pricing Transparency &amp; Scope Disclosures</span>
@@ -188,9 +220,9 @@ export function PackagesSection() {
             ))}
           </ul>
           <div className="mt-5 border-t border-[#E0E0E5] pt-4 text-xs text-[#6E6E78]">
-            Need a custom multi-workflow or enterprise build?{" "}
+            Have questions before creating an account?{" "}
             <Link href="/contact" className="font-semibold text-accent hover:underline">
-              Request a custom quote
+              Contact STARKVEN directly
             </Link>
             .
           </div>

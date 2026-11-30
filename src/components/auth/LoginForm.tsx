@@ -1,0 +1,144 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AlertCircle, ArrowUpRight, Loader2 } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { sanitizeNextPath } from "@/lib/supabase/config";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
+
+interface LoginFormProps {
+  configured: boolean;
+  nextPath: string;
+  initialError?: string;
+}
+
+export function LoginForm({ configured, nextPath, initialError }: LoginFormProps) {
+  const router = useRouter();
+  const safeNext = sanitizeNextPath(nextPath, "/portal");
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>(initialError ?? "");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage("");
+
+    if (!configured) {
+      setErrorMessage(
+        "Authentication backend is not configured yet. Please add Supabase credentials in .env.local."
+      );
+      return;
+    }
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+
+    if (!password) {
+      setErrorMessage("Please enter your password.");
+      return;
+    }
+
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) {
+      setErrorMessage("Unable to initialize Supabase client.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: trimmedEmail,
+        password,
+      });
+
+      if (error) {
+        setErrorMessage(error.message);
+        return;
+      }
+
+      router.push(safeNext);
+      router.refresh();
+    } catch {
+      setErrorMessage("Network error while signing in. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      {errorMessage ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-900"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+          <span>{errorMessage}</span>
+        </div>
+      ) : null}
+
+      <Input
+        label="Email Address"
+        name="email"
+        type="email"
+        autoComplete="email"
+        placeholder="you@company.com"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+
+      <div className="space-y-2">
+        <Input
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <div className="flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-xs font-medium text-[#6D28D9] hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <Button type="submit" size="md" disabled={submitting}>
+          {submitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>Signing In...</span>
+            </>
+          ) : (
+            <>
+              <span>Sign In to Portal</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </>
+          )}
+        </Button>
+
+        <Link
+          href={`/signup?next=${encodeURIComponent(safeNext)}`}
+          className="text-sm font-medium text-[#6D28D9] hover:underline"
+        >
+          Need an account? Create Account -&gt;
+        </Link>
+      </div>
+    </form>
+  );
+}

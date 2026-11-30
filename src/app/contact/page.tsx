@@ -1,30 +1,22 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactSection } from "@/components/marketing/ContactSection";
-import { parsePackageQuery } from "@/lib/validation/contact";
 
 export const metadata: Metadata = {
-  title: "Contact & Project Enquiry",
+  title: "Contact STARKVEN",
   description:
-    "Start a project with STARKVEN Technologies. Share your website, digital marketing, automation, or BI requirements.",
+    "Get in touch with STARKVEN Technologies in Hyderabad, India, or sign in to configure your project in the STARKVEN Client Portal.",
 };
 
-export default async function ContactPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const resolvedParams = await searchParams;
-  const initialPackage = parsePackageQuery(resolvedParams);
-
+export default function ContactPage() {
   return (
     <>
       <PageHeader
         eyebrow="Contact"
-        title="Tell us what you want to build or automate."
-        description="Reach out for STARKVEN Launch, Growth, Gold, or a custom technology project."
+        title="Let's get in touch."
+        description="Reach STARKVEN directly at hello@starkventechnologies.com or create an account to configure and submit your project requirements."
       />
-      <ContactSection initialPackage={initialPackage} />
+      <ContactSection />
     </>
   );
 }

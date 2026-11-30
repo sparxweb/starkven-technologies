@@ -93,13 +93,21 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
               })}
             </ul>
 
-            <div className="mt-5 border-t border-[#E6E4F0] pt-5">
+            <div className="mt-5 grid gap-2.5 border-t border-[#E6E4F0] pt-5 sm:grid-cols-2">
               <Button
-                href="/contact"
+                href="/login"
+                variant="outline"
                 onClick={onClose}
                 className="w-full justify-center"
               >
-                <span>Start a Project</span>
+                <span>Login</span>
+              </Button>
+              <Button
+                href="/signup"
+                onClick={onClose}
+                className="w-full justify-center"
+              >
+                <span>Create Account</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { motion } from "framer-motion";
-import { PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
+import { AUTH_NAV_ITEMS, PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
 import { MobileNavigation } from "./MobileNavigation";
@@ -75,7 +75,7 @@ export function Navbar() {
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "relative inline-flex items-center px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap",
+                          "relative inline-flex items-center px-2.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap",
                           isActive
                             ? "text-[#6D28D9]"
                             : "text-[#4A4958] hover:text-[#111018]"
@@ -85,7 +85,7 @@ export function Navbar() {
                           <motion.span
                             layoutId="nav-active-pill"
                             transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                            className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-[#6D28D9]"
+                            className="absolute inset-x-2.5 bottom-0.5 h-0.5 rounded-full bg-[#6D28D9]"
                           />
                         ) : null}
                         <span>{item.label}</span>
@@ -96,12 +96,23 @@ export function Navbar() {
               </ul>
             </nav>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <Link
-                href="/contact"
-                className="hidden sm:inline-flex items-center rounded-full bg-gradient-to-r from-[#6D28D9] to-[#8B5CF6] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-xs transition-opacity hover:opacity-92 whitespace-nowrap"
+                href={AUTH_NAV_ITEMS[0].href}
+                className={cn(
+                  "hidden sm:inline-flex items-center rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] transition-colors whitespace-nowrap",
+                  pathname.startsWith("/login")
+                    ? "border-[#6D28D9] bg-[#F4F0FF] text-[#6D28D9]"
+                    : "border-[#D1CCE6] bg-white text-[#111018] hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                )}
               >
-                Start a Project
+                {AUTH_NAV_ITEMS[0].label}
+              </Link>
+              <Link
+                href={AUTH_NAV_ITEMS[1].href}
+                className="hidden sm:inline-flex items-center rounded-full bg-gradient-to-r from-[#6D28D9] to-[#8B5CF6] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-white shadow-xs transition-opacity hover:opacity-92 whitespace-nowrap"
+              >
+                {AUTH_NAV_ITEMS[1].label}
               </Link>
               <button
                 type="button"
