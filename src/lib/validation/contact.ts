@@ -1,8 +1,8 @@
 import {
   AGENCY_PACKAGES,
-  calculatePackageEstimate,
-  type CalculatedEstimate,
-} from "@/config/packages";
+  findPackageByQuery,
+  type AgencyPackage,
+} from "../../config/packages";
 
 export const CONTACT_SERVICE_OPTIONS = [
   "Web Development",
@@ -14,12 +14,19 @@ export const CONTACT_SERVICE_OPTIONS = [
 ] as const;
 
 export const BUDGET_OPTIONS = [
-  "STARKVEN Launch (₹4,999 setup + ₹14,999/mo)",
-  "STARKVEN Growth (₹9,999 setup + ₹24,999/mo)",
-  "STARKVEN Gold (₹19,999 setup + ₹39,999/mo)",
-  "Custom Project (Under ₹25,000)",
-  "Custom Project (₹25,000 – ₹75,000)",
-  "Custom Project (₹75,000+)",
+  "Under ₹10,000",
+  "₹10,000–₹25,000",
+  "₹25,000–₹50,000",
+  "₹50,000–₹1,00,000",
+  "Above ₹1,00,000",
+  "Not sure yet",
+] as const;
+
+export const PACKAGE_INTEREST_OPTIONS = [
+  "Not decided",
+  "STARKVEN Launch",
+  "STARKVEN Growth",
+  "STARKVEN Gold",
 ] as const;
 
 export const PREFERRED_CONTACT_METHODS = ["Email", "Phone", "WhatsApp"] as const;
@@ -31,20 +38,12 @@ export interface ContactFormPayload {
   phone: string;
   service: string;
   estimatedBudget: string;
+  packageInterested?: string;
   websiteUrl?: string;
   preferredContact?: string;
   message: string;
   privacyAccepted: boolean;
   companyWebsiteConfirm?: string;
-  estimatorInput?: {
-    packageId: string;
-    includeAdBudget?: boolean;
-    monthlyAdBudgetInr?: number;
-    domainEstimateInr?: number;
-    hostingEstimateInr?: number;
-    automationApiEstimateInr?: number;
-    selectedUnpricedExtras?: string[];
-  };
 }
 
 export type ContactFieldErrors = Partial<
@@ -55,6 +54,7 @@ export type ContactFieldErrors = Partial<
     | "phone"
     | "service"
     | "estimatedBudget"
+    | "packageInterested"
     | "websiteUrl"
     | "preferredContact"
     | "message"
@@ -68,9 +68,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export function isValidPhoneNumber(raw: string): boolean {
   const cleaned = raw.replace(/[\s\-().]/g, "");
   if (!cleaned) return false;
-  // Indian 10-digit mobile (optionally +91 or 0 prefix)
   if (/^(?:\+91|91|0)?[6-9]\d{9}$/.test(cleaned)) return true;
-  // General international E.164-compatible phone (8 to 15 digits)
   return /^\+?[1-9]\d{7,14}$/.test(cleaned);
 }
 
@@ -91,7 +89,7 @@ export function validateContactPayload(
   valid: boolean;
   errors: ContactFieldErrors;
   sanitized: ContactFormPayload;
-  recalculatedEstimate: CalculatedEstimate | null;
+  selectedPackage: AgencyPackage | null;
 } {
   const errors: ContactFieldErrors = {};
 
@@ -101,6 +99,9 @@ export function validateContactPayload(
   const phone = String(input.phone ?? "").trim();
   const service = String(input.service ?? "").trim();
   const estimatedBudget = String(input.estimatedBudget ?? "").trim();
+  const packageInterested = String(
+    input.packageInterested ?? "Not decided"
+  ).trim();
   const websiteUrl = String(input.websiteUrl ?? "").trim();
   const preferredContact = String(input.preferredContact ?? "").trim();
   const message = String(input.message ?? "").trim();
@@ -132,8 +133,21 @@ export function validateContactPayload(
     errors.service = "Please choose a service category.";
   }
 
-  if (!estimatedBudget || estimatedBudget.length > 120) {
-    errors.estimatedBudget = "Please select or specify an estimated budget.";
+  if (
+    !BUDGET_OPTIONS.includes(
+      estimatedBudget as (typeof BUDGET_OPTIONS)[number]
+    )
+  ) {
+    errors.estimatedBudget = "Please select your approximate budget range.";
+  }
+
+  if (
+    packageInterested &&
+    !PACKAGE_INTEREST_OPTIONS.includes(
+      packageInterested as (typeof PACKAGE_INTEREST_OPTIONS)[number]
+    )
+  ) {
+    errors.packageInterested = "Please select a valid package option.";
   }
 
   if (websiteUrl && !isValidOptionalHttpUrl(websiteUrl)) {
@@ -159,14 +173,10 @@ export function validateContactPayload(
       "Please acknowledge the Privacy Policy before submitting.";
   }
 
-  let recalculatedEstimate: CalculatedEstimate | null = null;
-  if (
-    input.estimatorInput &&
-    typeof input.estimatorInput.packageId === "string" &&
-    AGENCY_PACKAGES.some((p) => p.id === input.estimatorInput?.packageId)
-  ) {
-    recalculatedEstimate = calculatePackageEstimate(input.estimatorInput);
-  }
+  const selectedPackage =
+    packageInterested && packageInterested !== "Not decided"
+      ? AGENCY_PACKAGES.find((p) => p.name === packageInterested) ?? null
+      : null;
 
   return {
     valid: Object.keys(errors).length === 0,
@@ -178,60 +188,21 @@ export function validateContactPayload(
       phone,
       service,
       estimatedBudget,
+      packageInterested: packageInterested || "Not decided",
       websiteUrl: websiteUrl || undefined,
       preferredContact: preferredContact || undefined,
       message,
       privacyAccepted,
       companyWebsiteConfirm: companyWebsiteConfirm || undefined,
-      estimatorInput: input.estimatorInput,
     },
-    recalculatedEstimate,
+    selectedPackage,
   };
 }
 
-function firstParam(
-  value: string | string[] | undefined
-): string | undefined {
-  if (Array.isArray(value)) return value[0];
-  return value;
-}
-
-export function parseEstimatorQuery(
+export function parsePackageQuery(
   params?: Record<string, string | string[] | undefined>
-): {
-  estimate: CalculatedEstimate | null;
-  estimatorInput?: ContactFormPayload["estimatorInput"];
-} {
-  if (!params) return { estimate: null };
-  const packageId = firstParam(params.package);
-  if (!packageId || !AGENCY_PACKAGES.some((p) => p.id === packageId)) {
-    return { estimate: null };
-  }
-
-  const adBudgetRaw = Number(firstParam(params.adBudget) ?? 0);
-  const domainRaw = Number(firstParam(params.domain) ?? 0);
-  const hostingRaw = Number(firstParam(params.hosting) ?? 0);
-  const automationRaw = Number(firstParam(params.automation) ?? 0);
-  const extrasRaw = firstParam(params.extras);
-  const selectedUnpricedExtras = extrasRaw
-    ? extrasRaw
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : [];
-
-  const estimatorInput: NonNullable<ContactFormPayload["estimatorInput"]> = {
-    packageId,
-    includeAdBudget: Number.isFinite(adBudgetRaw) && adBudgetRaw > 0,
-    monthlyAdBudgetInr: Number.isFinite(adBudgetRaw) ? adBudgetRaw : 0,
-    domainEstimateInr: Number.isFinite(domainRaw) ? domainRaw : 0,
-    hostingEstimateInr: Number.isFinite(hostingRaw) ? hostingRaw : 0,
-    automationApiEstimateInr: Number.isFinite(automationRaw) ? automationRaw : 0,
-    selectedUnpricedExtras,
-  };
-
-  return {
-    estimate: calculatePackageEstimate(estimatorInput),
-    estimatorInput,
-  };
+): AgencyPackage | null {
+  if (!params) return null;
+  const raw = Array.isArray(params.package) ? params.package[0] : params.package;
+  return findPackageByQuery(raw);
 }

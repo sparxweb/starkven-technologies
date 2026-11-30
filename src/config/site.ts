@@ -30,16 +30,11 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { label: "Contact", href: "/contact" },
 ];
 
-export const AUTH_NAV_ITEMS = {
-  login: { label: "Login", href: "/login" },
-  signup: { label: "Create Account", href: "/signup" },
-} as const;
-
 export const FOOTER_NAVIGATION = {
   company: [
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
-    { label: "Packages & Estimator", href: "/packages" },
+    { label: "Packages", href: "/packages" },
     { label: "Work", href: "/work" },
     { label: "Growth", href: "/growth" },
     { label: "Insights", href: "/insights" },
@@ -53,8 +48,8 @@ export const FOOTER_NAVIGATION = {
     { label: "Data & Business Intelligence", href: "/services/data-analytics" },
   ],
   legalAndPortal: [
-    { label: "Client Login", href: "/login" },
-    { label: "Create Account", href: "/signup" },
+    { label: "Contact Us", href: "/contact" },
+    { label: "FAQ", href: "/faq" },
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms & Conditions", href: "/terms" },
   ],

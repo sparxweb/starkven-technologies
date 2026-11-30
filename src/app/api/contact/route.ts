@@ -57,7 +57,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Honeypot anti-spam trap
   if (
     typeof body.companyWebsiteConfirm === "string" &&
     body.companyWebsiteConfirm.trim().length > 0
@@ -85,7 +84,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Honest backend check: verify whether Supabase or email transport is configured
   const hasSupabaseBackend = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
   );
@@ -97,21 +95,18 @@ export async function POST(request: NextRequest) {
         ok: false,
         code: "BACKEND_NOT_CONFIGURED",
         message:
-          "Your enquiry passed validation, but live database storage is not enabled yet (scheduled for Phase 3 Supabase integration). Please use the pre-filled email draft button below so your request reaches our team directly.",
-        serverRecalculatedEstimate: validation.recalculatedEstimate,
+          "Your enquiry passed validation, but live database storage is not enabled yet. Please use the pre-filled email draft button below or email hello@starkventechnologies.com directly.",
       },
       { status: 503 }
     );
   }
 
-  // Future Phase 3 persistence hook goes here once Supabase tables & RLS exist
   return NextResponse.json(
     {
       ok: false,
       code: "BACKEND_NOT_CONFIGURED",
       message:
-        "Enquiry persistence table is pending Phase 3 migration. Please use the email draft fallback below.",
-      serverRecalculatedEstimate: validation.recalculatedEstimate,
+        "Enquiry persistence table is pending backend setup. Please use the email draft fallback below.",
     },
     { status: 503 }
   );

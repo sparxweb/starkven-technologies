@@ -11,9 +11,8 @@ import {
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
-import { PackageEstimator } from "./PackageEstimator";
 
-export function PackagesSection({ showEstimator = true }: { showEstimator?: boolean }) {
+export function PackagesSection() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -162,20 +161,17 @@ export function PackagesSection({ showEstimator = true }: { showEstimator?: bool
 
               <div className="mt-7 border-t border-current/15 pt-5">
                 <Button
-                  href={`/contact?package=${pkg.id}`}
+                  href={`/contact?package=${pkg.slug}`}
                   variant={pkg.recommended ? "primary" : "outline"}
                   className="w-full justify-center"
                 >
-                  <span>Select {pkg.name}</span>
+                  <span>Enquire Now</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             </motion.article>
           ))}
         </div>
-
-        {/* Interactive Estimator */}
-        {showEstimator ? <PackageEstimator /> : null}
 
         {/* Pricing Disclosures */}
         <div className="mt-12 rounded-2xl border border-[#E0E0E5] bg-white p-6 sm:p-8">

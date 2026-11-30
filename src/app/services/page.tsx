@@ -18,7 +18,7 @@ export default function ServicesPage() {
         description="Explore our deliverables, scope boundaries, and how each service connects into STARKVEN Launch, Growth, and Gold."
       />
       <ServicesSection />
-      <PackagesSection showEstimator={false} />
+      <PackagesSection />
     </>
   );
 }

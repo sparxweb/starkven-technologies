@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactSection } from "@/components/marketing/ContactSection";
-import { parseEstimatorQuery } from "@/lib/validation/contact";
+import { parsePackageQuery } from "@/lib/validation/contact";
 
 export const metadata: Metadata = {
   title: "Contact & Project Enquiry",
@@ -15,7 +15,7 @@ export default async function ContactPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const resolvedParams = await searchParams;
-  const { estimate, estimatorInput } = parseEstimatorQuery(resolvedParams);
+  const initialPackage = parsePackageQuery(resolvedParams);
 
   return (
     <>
@@ -24,10 +24,7 @@ export default async function ContactPage({
         title="Tell us what you want to build or automate."
         description="Reach out for STARKVEN Launch, Growth, Gold, or a custom technology project."
       />
-      <ContactSection
-        initialEstimate={estimate}
-        initialEstimatorInput={estimatorInput}
-      />
+      <ContactSection initialPackage={initialPackage} />
     </>
   );
 }

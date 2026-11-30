@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AUTH_NAV_ITEMS, PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
+import { PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
@@ -93,21 +93,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
               })}
             </ul>
 
-            <div className="mt-5 grid gap-2.5 border-t border-white/15 pt-5 sm:grid-cols-3">
-              <Link
-                href={AUTH_NAV_ITEMS.login.href}
-                onClick={onClose}
-                className="flex h-11 items-center justify-center rounded-full border border-white/20 text-xs font-semibold uppercase tracking-wider text-white"
-              >
-                {AUTH_NAV_ITEMS.login.label}
-              </Link>
-              <Link
-                href={AUTH_NAV_ITEMS.signup.href}
-                onClick={onClose}
-                className="flex h-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xs font-semibold uppercase tracking-wider text-white"
-              >
-                {AUTH_NAV_ITEMS.signup.label}
-              </Link>
+            <div className="mt-5 border-t border-[#E6E4F0] pt-5">
               <Button
                 href="/contact"
                 onClick={onClose}

@@ -11,22 +11,21 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
-import type { CalculatedEstimate } from "@/config/packages";
+import { AGENCY_PACKAGES, type AgencyPackage } from "@/config/packages";
 import {
   BUDGET_OPTIONS,
   CONTACT_SERVICE_OPTIONS,
+  PACKAGE_INTEREST_OPTIONS,
   PREFERRED_CONTACT_METHODS,
   validateContactPayload,
   type ContactFieldErrors,
-  type ContactFormPayload,
 } from "@/lib/validation/contact";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 interface ContactSectionProps {
-  initialEstimate?: CalculatedEstimate | null;
-  initialEstimatorInput?: ContactFormPayload["estimatorInput"];
+  initialPackage?: AgencyPackage | null;
 }
 
 type SubmissionState =
@@ -41,60 +40,33 @@ type SubmissionState =
   | {
     kind: "backend_unconfigured";
     message: string;
-    serverEstimate?: CalculatedEstimate | null;
   }
   | { kind: "error"; message: string };
 
-function formatInr(amount: number): string {
-  return `₹${Math.max(0, Math.round(amount)).toLocaleString("en-IN")}`;
-}
-
-export function ContactSection({
-  initialEstimate = null,
-  initialEstimatorInput,
-}: ContactSectionProps) {
-  const [attachedEstimate, setAttachedEstimate] =
-    useState<CalculatedEstimate | null>(initialEstimate);
-  const [estimatorInput, setEstimatorInput] = useState<
-    ContactFormPayload["estimatorInput"] | undefined
-  >(initialEstimatorInput);
-
+export function ContactSection({ initialPackage = null }: ContactSectionProps) {
   const [fullName, setFullName] = useState("");
   const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [service, setService] = useState<string>(
-    initialEstimate ? "Multiple Services" : CONTACT_SERVICE_OPTIONS[0]
+    initialPackage ? "Multiple Services" : CONTACT_SERVICE_OPTIONS[0]
   );
-  const [estimatedBudget, setEstimatedBudget] = useState<string>(() => {
-    if (initialEstimate) {
-      const match = BUDGET_OPTIONS.find((b) =>
-        b.toLowerCase().includes(initialEstimate.packageName.toLowerCase())
-      );
-      if (match) return match;
-    }
-    return BUDGET_OPTIONS[1];
-  });
+  const [estimatedBudget, setEstimatedBudget] = useState<string>("");
+  const [packageInterested, setPackageInterested] = useState<string>(
+    initialPackage ? initialPackage.name : "Not decided"
+  );
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [preferredContact, setPreferredContact] = useState<string>("Email");
-  const [message, setMessage] = useState(() => {
-    if (!initialEstimate) return "";
-    const extrasNote =
-      initialEstimate.unpricedExtrasLabels.length > 0
-        ? ` | Additional items requiring quotation: ${initialEstimate.unpricedExtrasLabels.join(", ")}`
-        : "";
-    return `Interested in ${initialEstimate.packageName} (Setup ${formatInr(
-      initialEstimate.setupFeeInr
-    )} + Monthly ${formatInr(
-      initialEstimate.monthlyFeeInr
-    )}/mo; Est. First Month ${formatInr(
-      initialEstimate.firstMonthTotalInr
-    )}${extrasNote}).`;
-  });
+  const [message, setMessage] = useState("");
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [companyWebsiteConfirm, setCompanyWebsiteConfirm] = useState("");
   const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
   const [status, setStatus] = useState<SubmissionState>({ kind: "idle" });
+
+  const activePackage =
+    packageInterested !== "Not decided"
+      ? AGENCY_PACKAGES.find((p) => p.name === packageInterested) ?? null
+      : null;
 
   const mailtoSubject = encodeURIComponent(
     `Project Enquiry (${service}) — ${businessName || SITE_CONFIG.name}`
@@ -106,20 +78,10 @@ export function ContactSection({
       `Email: ${email || "(Not provided)"}`,
       `Phone: ${phone || "(Not provided)"}`,
       `Service: ${service}`,
-      `Estimated Budget: ${estimatedBudget}`,
+      `Package Interested In: ${packageInterested}`,
+      `Estimated Budget: ${estimatedBudget || "(Not selected)"}`,
       websiteUrl ? `Website URL: ${websiteUrl}` : null,
       `Preferred Contact: ${preferredContact}`,
-      attachedEstimate
-        ? `Package Estimate: ${attachedEstimate.packageName} | Setup ${formatInr(
-          attachedEstimate.setupFeeInr
-        )} | Monthly ${formatInr(
-          attachedEstimate.monthlyFeeInr
-        )}/mo | Ad Budget ${formatInr(
-          attachedEstimate.adBudgetInr
-        )} | First-Month Est. ${formatInr(
-          attachedEstimate.firstMonthTotalInr
-        )}`
-        : null,
       "",
       "Project Description:",
       message || "(Write your requirements here)",
@@ -138,12 +100,12 @@ export function ContactSection({
       phone,
       service,
       estimatedBudget,
+      packageInterested,
       websiteUrl,
       preferredContact,
       message,
       privacyAccepted,
       companyWebsiteConfirm,
-      estimatorInput,
     });
 
     if (!validation.valid) {
@@ -170,7 +132,6 @@ export function ContactSection({
         message?: string;
         referenceId?: string;
         errors?: ContactFieldErrors;
-        serverRecalculatedEstimate?: CalculatedEstimate | null;
       };
 
       if (response.ok && data.ok) {
@@ -178,7 +139,7 @@ export function ContactSection({
           kind: "success",
           referenceId: data.referenceId,
           service: validation.sanitized.service,
-          packageName: attachedEstimate?.packageName,
+          packageName: activePackage?.name,
         });
         return;
       }
@@ -198,7 +159,6 @@ export function ContactSection({
           message:
             data.message ??
             "Live database submission requires backend configuration.",
-          serverEstimate: data.serverRecalculatedEstimate ?? attachedEstimate,
         });
         return;
       }
@@ -237,72 +197,60 @@ export function ContactSection({
                 <br />
                 IN TOUCH
               </h2>
-              <a
-                href={`mailto:${SITE_CONFIG.email}`}
-                className="mt-5 inline-block font-display text-lg font-bold text-[#6D28D9] hover:underline sm:text-xl"
-              >
-                {SITE_CONFIG.email}
-              </a>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#4A4958]">
-                Share your goals across web engineering, 30 monthly posts &amp; 10
-                reels, Instagram ads, automation, or Power BI reporting.
-              </p>
+
+              <div className="mt-6 rounded-2xl border border-[#D1CCE6] bg-[#FAF9FE] p-5">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
+                  Direct Email Contact
+                </p>
+                <a
+                  href={`mailto:${SITE_CONFIG.email}`}
+                  className="mt-1.5 inline-flex items-center gap-2 font-display text-base font-bold text-[#111018] hover:text-[#6D28D9] hover:underline sm:text-lg break-all"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-[#6D28D9]" aria-hidden="true" />
+                  <span>{SITE_CONFIG.email}</span>
+                </a>
+                <p className="mt-2 text-xs text-[#4A4958]">
+                  Prefer the structured form on the right so our team receives your
+                  service, package preference, and approximate budget together.
+                </p>
+              </div>
             </div>
 
             <div className="mt-10 space-y-3 border-t border-[#E6E4F0] pt-6 text-xs leading-relaxed text-[#4A4958]">
               <p>{SITE_CONFIG.location}</p>
               <p>
-                <strong className="text-[#111018]">Phase 2C Validation Notice:</strong>{" "}
-                Enquiries are validated client-side and server-side via{" "}
-                <code className="rounded bg-[#F4F0FF] px-1.5 py-0.5 text-[#6D28D9]">
-                  /api/contact
-                </code>
-                . Persistent database storage activates once Supabase is configured in
-                Phase 3.
+                <strong className="text-[#111018]">Direct Agency Process:</strong> No
+                account creation is required. After you submit your enquiry, STARKVEN
+                reviews your requirements personally and confirms final scope and
+                quotation directly with you.
               </p>
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            {attachedEstimate ? (
+            {activePackage ? (
               <div className="mb-6 rounded-2xl border border-[#D1CCE6] bg-[#F4F0FF] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
-                    Attached Estimator Selection · {attachedEstimate.packageName}
+                    Selected Package · {activePackage.name}
                   </p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setAttachedEstimate(null);
-                      setEstimatorInput(undefined);
-                    }}
+                    onClick={() => setPackageInterested("Not decided")}
                     className="text-xs font-semibold text-[#4A4958] underline hover:text-[#111018] cursor-pointer"
                   >
-                    Clear Estimate
+                    Change to Not Decided
                   </button>
                 </div>
-                <div className="mt-3 grid gap-2 text-xs text-[#111018] sm:grid-cols-3">
-                  <div>
-                    <span className="text-[#4A4958]">Setup: </span>
-                    <strong>{formatInr(attachedEstimate.setupFeeInr)}</strong>
-                  </div>
-                  <div>
-                    <span className="text-[#4A4958]">Monthly: </span>
-                    <strong>{formatInr(attachedEstimate.monthlyFeeInr)}/mo</strong>
-                  </div>
-                  <div>
-                    <span className="text-[#4A4958]">First-Month Est.: </span>
-                    <strong className="text-[#6D28D9]">
-                      {formatInr(attachedEstimate.firstMonthTotalInr)}
-                    </strong>
-                  </div>
+                <div className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 text-xs text-[#111018]">
+                  <span>
+                    Setup: <strong>{activePackage.setupFeeLabel}</strong>
+                  </span>
+                  <span>
+                    Monthly: <strong className="text-[#6D28D9]">{activePackage.monthlyFeeLabel}/mo</strong>
+                  </span>
+                  <span>Includes 30 posts &amp; 10 reels / month</span>
                 </div>
-                {attachedEstimate.unpricedExtrasLabels.length > 0 ? (
-                  <p className="mt-2 text-[11px] text-[#4A4958]">
-                    <strong>Requires quotation:</strong>{" "}
-                    {attachedEstimate.unpricedExtrasLabels.join(", ")}
-                  </p>
-                ) : null}
               </div>
             ) : null}
 
@@ -481,16 +429,48 @@ export function ContactSection({
                     value={estimatedBudget}
                     onChange={(e) => setEstimatedBudget(e.target.value)}
                     aria-invalid={Boolean(fieldErrors.estimatedBudget)}
+                    aria-describedby={
+                      fieldErrors.estimatedBudget ? "err-budget" : undefined
+                    }
                     className="mt-2 w-full border-b border-[#D1CCE6] bg-white py-2.5 text-sm text-[#111018] focus:border-[#6D28D9] focus:outline-none"
                   >
+                    <option value="">Select your approximate budget</option>
                     {BUDGET_OPTIONS.map((b) => (
                       <option key={b} value={b}>
                         {b}
                       </option>
                     ))}
                   </select>
+                  {fieldErrors.estimatedBudget ? (
+                    <p id="err-budget" className="mt-1.5 text-xs text-red-600" role="alert">
+                      {fieldErrors.estimatedBudget}
+                    </p>
+                  ) : null}
                 </div>
 
+                <div>
+                  <label
+                    htmlFor="contact-package-interest"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#717082]"
+                  >
+                    Package Interested In (Optional)
+                  </label>
+                  <select
+                    id="contact-package-interest"
+                    value={packageInterested}
+                    onChange={(e) => setPackageInterested(e.target.value)}
+                    className="mt-2 w-full border-b border-[#D1CCE6] bg-white py-2.5 text-sm text-[#111018] focus:border-[#6D28D9] focus:outline-none"
+                  >
+                    {PACKAGE_INTEREST_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid gap-6 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="contact-website"
@@ -520,32 +500,32 @@ export function ContactSection({
                     </p>
                   ) : null}
                 </div>
-              </div>
 
-              <div>
-                <span className="block text-xs font-semibold uppercase tracking-wider text-[#717082]">
-                  Preferred Contact Method (Optional)
-                </span>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {PREFERRED_CONTACT_METHODS.map((method) => {
-                    const active = preferredContact === method;
-                    return (
-                      <button
-                        key={method}
-                        type="button"
-                        onClick={() => setPreferredContact(method)}
-                        aria-pressed={active}
-                        className={cn(
-                          "rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
-                          active
-                            ? "border-[#6D28D9] bg-[#F4F0FF] text-[#6D28D9]"
-                            : "border-[#E6E4F0] bg-white text-[#4A4958]"
-                        )}
-                      >
-                        {method}
-                      </button>
-                    );
-                  })}
+                <div>
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-[#717082]">
+                    Preferred Contact Method (Optional)
+                  </span>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {PREFERRED_CONTACT_METHODS.map((method) => {
+                      const active = preferredContact === method;
+                      return (
+                        <button
+                          key={method}
+                          type="button"
+                          onClick={() => setPreferredContact(method)}
+                          aria-pressed={active}
+                          className={cn(
+                            "rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
+                            active
+                              ? "border-[#6D28D9] bg-[#F4F0FF] text-[#6D28D9]"
+                              : "border-[#E6E4F0] bg-white text-[#4A4958]"
+                          )}
+                        >
+                          {method}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -631,7 +611,7 @@ export function ContactSection({
                   className="rounded-2xl border border-[#D1CCE6] bg-[#F4F0FF] p-5 text-xs leading-relaxed text-[#111018] sm:text-sm space-y-3"
                 >
                   <p className="font-display text-sm font-bold text-[#6D28D9]">
-                    Validation Passed — Backend Storage Pending (Phase 3)
+                    Validation Passed — Backend Storage Pending
                   </p>
                   <p className="text-[#4A4958]">{status.message}</p>
                   <div className="flex flex-wrap gap-3 pt-1">

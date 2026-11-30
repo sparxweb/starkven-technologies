@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { motion } from "framer-motion";
-import { AUTH_NAV_ITEMS, PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
+import { PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
 import { MobileNavigation } from "./MobileNavigation";
@@ -97,20 +97,12 @@ export function Navbar() {
             </nav>
 
             <div className="flex items-center gap-2.5">
-              <div className="hidden items-center gap-2.5 sm:flex">
-                <Link
-                  href={AUTH_NAV_ITEMS.login.href}
-                  className="px-2.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4A4958] transition-colors hover:text-[#111018] whitespace-nowrap"
-                >
-                  {AUTH_NAV_ITEMS.login.label}
-                </Link>
-                <Link
-                  href={AUTH_NAV_ITEMS.signup.href}
-                  className="rounded-full border border-[#D1CCE6] bg-[#F4F0FF] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6D28D9] transition-colors hover:border-[#6D28D9] hover:bg-[#6D28D9] hover:text-white whitespace-nowrap"
-                >
-                  {AUTH_NAV_ITEMS.signup.label}
-                </Link>
-              </div>
+              <Link
+                href="/contact"
+                className="hidden sm:inline-flex items-center rounded-full bg-gradient-to-r from-[#6D28D9] to-[#8B5CF6] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-xs transition-opacity hover:opacity-92 whitespace-nowrap"
+              >
+                Start a Project
+              </Link>
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
