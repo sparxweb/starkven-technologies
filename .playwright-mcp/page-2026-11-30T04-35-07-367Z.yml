@@ -1,0 +1,702 @@
+- generic [ref=f1e1]:
+  - link "Skip to main content" [ref=f1e2] [cursor=pointer]:
+    - /url: "#home"
+  - banner [ref=f1e3]:
+    - generic [ref=f1e5]:
+      - link "STARKVEN Technologies" [ref=f1e6] [cursor=pointer]:
+        - /url: "#home"
+        - generic [ref=f1e11]:
+          - generic [ref=f1e12]: STARKVEN
+          - generic [ref=f1e13]: Technologies
+      - generic [ref=f1e14]:
+        - button "Switch to light theme" [pressed] [ref=f1e15] [cursor=pointer]
+        - button "Open navigation menu" [expanded] [active] [ref=f1e22] [cursor=pointer]
+  - dialog "Mobile navigation" [ref=f1e24]:
+    - navigation [ref=f1e26]:
+      - generic [ref=f1e27]:
+        - generic [ref=f1e28]: STARKVEN
+        - button "Close navigation menu" [ref=f1e29] [cursor=pointer]
+      - list [ref=f1e33]:
+        - listitem [ref=f1e34]:
+          - link "Home 01" [ref=f1e35] [cursor=pointer]:
+            - /url: "#home"
+            - generic [ref=f1e36]: Home
+            - generic [ref=f1e37]: "01"
+        - listitem [ref=f1e38]:
+          - link "About 02" [ref=f1e39] [cursor=pointer]:
+            - /url: "#about"
+            - generic [ref=f1e40]: About
+            - generic [ref=f1e41]: "02"
+        - listitem [ref=f1e42]:
+          - link "Services 03" [ref=f1e43] [cursor=pointer]:
+            - /url: "#services"
+            - generic [ref=f1e44]: Services
+            - generic [ref=f1e45]: "03"
+        - listitem [ref=f1e46]:
+          - link "Work 04" [ref=f1e47] [cursor=pointer]:
+            - /url: "#work"
+            - generic [ref=f1e48]: Work
+            - generic [ref=f1e49]: "04"
+        - listitem [ref=f1e50]:
+          - link "Insights 05" [ref=f1e51] [cursor=pointer]:
+            - /url: "#insights"
+            - generic [ref=f1e52]: Insights
+            - generic [ref=f1e53]: "05"
+        - listitem [ref=f1e54]:
+          - link "Contact 06" [ref=f1e55] [cursor=pointer]:
+            - /url: "#contact"
+            - generic [ref=f1e56]: Contact
+            - generic [ref=f1e57]: "06"
+      - link "Start a Project" [ref=f1e59] [cursor=pointer]:
+        - /url: "#contact"
+  - main [ref=f1e64]:
+    - generic [ref=f1e66]:
+      - generic [ref=f1e67]:
+        - generic [ref=f1e68]: STARKVEN Technologies · Building Ideas. Engineering the Future.
+        - generic [ref=f1e71]:
+          - generic [ref=f1e72]: Web Engineering
+          - generic [ref=f1e73]: Digital Growth
+          - generic [ref=f1e74]: AI Automation
+          - generic [ref=f1e75]: Data & BI
+      - generic [ref=f1e76]:
+        - generic [ref=f1e77]:
+          - heading "Building digital experiences that move businesses forward." [level=1] [ref=f1e78]:
+            - generic [ref=f1e79]: Building digital
+            - generic [ref=f1e80]: experiences that move
+            - generic [ref=f1e81]: businesses forward.
+          - paragraph [ref=f1e82]: We design, develop and engineer digital solutions that help ambitious businesses grow—combining editorial web design, growth systems, AI automation, and business intelligence.
+          - generic [ref=f1e83]:
+            - link "Start a Project" [ref=f1e84] [cursor=pointer]:
+              - /url: "#contact"
+            - link "Explore Our Work" [ref=f1e89] [cursor=pointer]:
+              - /url: "#work"
+          - generic [ref=f1e94]:
+            - generic [ref=f1e95]:
+              - paragraph [ref=f1e96]: Digital Presence
+              - paragraph [ref=f1e97]: Fast, search-ready websites
+            - generic [ref=f1e98]:
+              - paragraph [ref=f1e99]: Workflow Systems
+              - paragraph [ref=f1e100]: Lead capture & AI automation
+            - generic [ref=f1e101]:
+              - paragraph [ref=f1e102]: Decision Clarity
+              - paragraph [ref=f1e103]: Power BI & automated reporting
+        - generic [ref=f1e105]:
+          - generic [ref=f1e106]: starkven.studio / architecture
+          - generic [ref=f1e112]:
+            - generic [ref=f1e113]:
+              - generic [ref=f1e114]: Digital Growth Platform
+              - paragraph [ref=f1e115]: Connected Web, Automation & Intelligence
+              - paragraph [ref=f1e116]: Designed as one cohesive digital system—from first visitor impression to automated enquiry routing.
+              - generic [ref=f1e117]:
+                - generic [ref=f1e118]:
+                  - paragraph [ref=f1e119]: 01 / WEB
+                  - paragraph [ref=f1e120]: Next.js SSR
+                - generic [ref=f1e121]:
+                  - paragraph [ref=f1e122]: 02 / FLOW
+                  - paragraph [ref=f1e123]: AI Triage
+                - generic [ref=f1e124]:
+                  - paragraph [ref=f1e125]: 03 / DATA
+                  - paragraph [ref=f1e126]: Power BI
+            - generic [ref=f1e127]:
+              - generic [ref=f1e128]:
+                - generic [ref=f1e129]: Engineering Checklist
+                - generic [ref=f1e130]: CONCEPT PREVIEW
+              - generic [ref=f1e131]:
+                - generic [ref=f1e132]: Semantic HTML & SEO
+                - generic [ref=f1e137]: Mobile-First Responsive
+                - generic [ref=f1e142]: Automated Lead Intake
+                - generic [ref=f1e147]: Decision-Ready BI
+    - generic [ref=f1e153]:
+      - generic [ref=f1e154]:
+        - generic [ref=f1e155]:
+          - paragraph [ref=f1e156]: About STARKVEN
+          - heading "Good ideas deserve better execution." [level=2] [ref=f1e157]
+        - paragraph [ref=f1e159]: STARKVEN Technologies is an emerging digital growth and technology agency. We help businesses establish a credible digital presence, streamline customer acquisition, automate repetitive workflows, and turn operational data into clear decisions.
+      - generic [ref=f1e160]:
+        - generic [ref=f1e161]:
+          - text: Philosophy
+          - heading "Why Design & Engineering Belong Together" [level=3] [ref=f1e162]
+          - paragraph [ref=f1e163]: When visual design is separated from software engineering, businesses end up with websites that look polished in static slides but break on mobile, load slowly, or fail to connect with real operations. At STARKVEN, editorial design and systems engineering happen in the same room.
+        - generic [ref=f1e164]:
+          - generic [ref=f1e165]:
+            - text: Our Vision
+            - paragraph [ref=f1e166]: To build practical, enduring digital systems that help ambitious businesses operate with clarity and confidence.
+          - generic [ref=f1e167]:
+            - text: Our Mission
+            - paragraph [ref=f1e168]: To unite thoughtful interface design, reliable web engineering, practical AI automation, and structured business intelligence into one cohesive partner.
+      - generic [ref=f1e169]:
+        - paragraph [ref=f1e170]: Working Principles
+        - generic [ref=f1e171]:
+          - generic [ref=f1e172]:
+            - text: "01"
+            - heading "Clarity Over Decoration" [level=3] [ref=f1e173]
+            - paragraph [ref=f1e174]: We use typography, hierarchy, and whitespace to make your value proposition unmistakable within seconds.
+          - generic [ref=f1e175]:
+            - text: "02"
+            - heading "Systems That Connect" [level=3] [ref=f1e176]
+            - paragraph [ref=f1e177]: A website should not sit isolated from your business. Enquiries, follow-ups, and reporting should flow together cleanly.
+          - generic [ref=f1e178]:
+            - text: "03"
+            - heading "Honest, Emerging Craft" [level=3] [ref=f1e179]
+            - paragraph [ref=f1e180]: We never invent client rosters, awards, or inflated metrics. Every project is scoped around real deliverables and maintainable code.
+          - generic [ref=f1e181]:
+            - text: "04"
+            - heading "Built for Growth" [level=3] [ref=f1e182]
+            - paragraph [ref=f1e183]: Start with a high-performing web presence and expand cleanly into automation workflows, CRM pipelines, or BI dashboards.
+      - generic [ref=f1e184]:
+        - generic [ref=f1e185]:
+          - generic [ref=f1e186]:
+            - text: How We Approach Projects
+            - heading "From First Discovery to Production Refinement" [level=3] [ref=f1e187]
+          - paragraph [ref=f1e188]: Every engagement follows a clear, collaborative sequence without bloated agency handoffs.
+        - generic [ref=f1e189]:
+          - generic [ref=f1e190]:
+            - text: "01"
+            - paragraph [ref=f1e191]: Discovery
+            - paragraph [ref=f1e192]: Understand the business model, customer journey, and operational friction.
+          - generic [ref=f1e193]:
+            - text: "02"
+            - paragraph [ref=f1e194]: Architecture
+            - paragraph [ref=f1e195]: Define information hierarchy, SEO structure, and technical scope.
+          - generic [ref=f1e196]:
+            - text: "03"
+            - paragraph [ref=f1e197]: Design
+            - paragraph [ref=f1e198]: Craft editorial layouts, responsive mockups, and restrained 2D motion.
+          - generic [ref=f1e199]:
+            - text: "04"
+            - paragraph [ref=f1e200]: Engineering
+            - paragraph [ref=f1e201]: Build with clean TypeScript, fast server rendering, and accessible markup.
+          - generic [ref=f1e202]:
+            - text: "05"
+            - paragraph [ref=f1e203]: Launch & Refine
+            - paragraph [ref=f1e204]: Verify across real devices and iterate based on live usage.
+    - generic [ref=f1e206]:
+      - generic [ref=f1e207]:
+        - generic [ref=f1e208]:
+          - paragraph [ref=f1e209]: Services
+          - heading "Four specialized divisions engineered to work together." [level=2] [ref=f1e210]
+        - paragraph [ref=f1e211]: Each service division solves a distinct business bottleneck—without bloated retainers or guaranteed-ranking gimmicks.
+      - tablist "Jump to service division" [ref=f1e212]:
+        - link "01 Web & Digital Presence" [ref=f1e213] [cursor=pointer]:
+          - /url: "#web-digital-presence"
+          - generic [ref=f1e214]: "01"
+          - generic [ref=f1e215]: Web & Digital Presence
+        - link "02 Digital Marketing & Growth" [ref=f1e216] [cursor=pointer]:
+          - /url: "#digital-marketing-growth"
+          - generic [ref=f1e217]: "02"
+          - generic [ref=f1e218]: Digital Marketing & Growth
+        - link "03 AI & Business Automation" [ref=f1e219] [cursor=pointer]:
+          - /url: "#ai-business-automation"
+          - generic [ref=f1e220]: "03"
+          - generic [ref=f1e221]: AI & Business Automation
+        - link "04 Data & Business Intelligence" [ref=f1e222] [cursor=pointer]:
+          - /url: "#data-business-intelligence"
+          - generic [ref=f1e223]: "04"
+          - generic [ref=f1e224]: Data & Business Intelligence
+      - generic [ref=f1e225]:
+        - article [ref=f1e226]:
+          - generic [ref=f1e227]:
+            - generic [ref=f1e228]:
+              - generic [ref=f1e229]:
+                - generic [ref=f1e230]: "01"
+                - heading "Web & Digital Presence" [level=3] [ref=f1e232]
+              - paragraph [ref=f1e233]: We design and engineer responsive business websites, landing pages, and industry-specific portals built for speed, clarity, and search readiness.
+              - generic [ref=f1e234]:
+                - generic [ref=f1e235]:
+                  - paragraph [ref=f1e236]: Business Problem
+                  - paragraph [ref=f1e237]: Prospective customers judge credibility within seconds. Slow templates, cluttered navigation, and vague messaging cost businesses qualified enquiries every day.
+                - generic [ref=f1e238]:
+                  - paragraph [ref=f1e239]: Proposed Solution
+                  - paragraph [ref=f1e240]: Custom Next.js web architecture with editorial typography, mobile-first layouts, clean technical SEO, and structured conversion paths.
+              - generic [ref=f1e241]:
+                - paragraph [ref=f1e242]: Deliverables
+                - generic [ref=f1e243]:
+                  - generic [ref=f1e244]: Business websites
+                  - generic [ref=f1e248]: Landing pages
+                  - generic [ref=f1e252]: Portfolio websites
+                  - generic [ref=f1e256]: Real estate websites
+                  - generic [ref=f1e260]: Coaching & education websites
+                  - generic [ref=f1e264]: Restaurant websites
+                  - generic [ref=f1e268]: Responsive redesign
+                  - generic [ref=f1e272]: Technical SEO foundations
+              - link "Discuss Web & Digital Presence" [ref=f1e277] [cursor=pointer]:
+                - /url: "#contact"
+            - generic [ref=f1e282]:
+              - generic [ref=f1e283]:
+                - generic [ref=f1e284]: DESKTOP + MOBILE VIEWPORTS
+                - generic [ref=f1e290]:
+                  - generic [ref=f1e291]:
+                    - text: BUSINESS WEBSITE
+                    - paragraph [ref=f1e292]: Clear Positioning & Fast Conversion
+                    - paragraph [ref=f1e293]: Editorial layout, accessible navigation, and structured service pages built on Next.js App Router.
+                    - generic [ref=f1e294]:
+                      - generic [ref=f1e295]: Primary CTA
+                      - generic [ref=f1e296]: Explore Services
+                  - generic [ref=f1e297]: Mobile Ready
+              - paragraph [ref=f1e304]: A well-engineered website acts as your most reliable 24/7 representative across desktop and mobile.
+        - article [ref=f1e305]:
+          - generic [ref=f1e306]:
+            - generic [ref=f1e307]:
+              - generic [ref=f1e308]:
+                - generic [ref=f1e309]: "02"
+                - heading "Digital Marketing & Growth" [level=3] [ref=f1e311]
+              - paragraph [ref=f1e312]: Structured content systems, creative direction, local search foundations, and campaign landing pages designed to build consistent visibility.
+              - generic [ref=f1e313]:
+                - generic [ref=f1e314]:
+                  - paragraph [ref=f1e315]: Business Problem
+                  - paragraph [ref=f1e316]: Many businesses post inconsistently without a content calendar, clear visual identity, or dedicated landing pages to capture interest.
+                - generic [ref=f1e317]:
+                  - paragraph [ref=f1e318]: Proposed Solution
+                  - paragraph [ref=f1e319]: Coordinated content planning, branded creative graphics, local SEO hygiene, and transparent digital performance reporting.
+              - generic [ref=f1e320]:
+                - paragraph [ref=f1e321]: Deliverables
+                - generic [ref=f1e322]:
+                  - generic [ref=f1e323]: Social media content
+                  - generic [ref=f1e327]: Creative graphics
+                  - generic [ref=f1e331]: Reels & content planning
+                  - generic [ref=f1e335]: Content calendars
+                  - generic [ref=f1e339]: Basic SEO
+                  - generic [ref=f1e343]: Local SEO
+                  - generic [ref=f1e347]: Campaign landing pages
+                  - generic [ref=f1e351]: Performance reports
+              - link "Discuss Digital Marketing" [ref=f1e356] [cursor=pointer]:
+                - /url: "#contact"
+            - generic [ref=f1e361]:
+              - generic [ref=f1e362]:
+                - generic [ref=f1e363]:
+                  - generic [ref=f1e364]: CAMPAIGN BOARD // CONTENT SYSTEM
+                  - generic [ref=f1e365]: WEEKLY CADENCE
+                - generic [ref=f1e366]:
+                  - generic [ref=f1e367]:
+                    - text: MON
+                    - paragraph [ref=f1e368]: Editorial Post
+                    - paragraph [ref=f1e369]: Scheduled
+                  - generic [ref=f1e370]:
+                    - text: WED
+                    - paragraph [ref=f1e371]: Short-Form Reel
+                    - paragraph [ref=f1e372]: Creative Ready
+                  - generic [ref=f1e373]:
+                    - text: FRI
+                    - paragraph [ref=f1e374]: Local SEO Update
+                    - paragraph [ref=f1e375]: Published
+                - generic [ref=f1e376]:
+                  - generic [ref=f1e377]: Campaign Landing Page + Creative Graphics + Monthly Report
+                  - generic [ref=f1e378]: ALIGNED
+              - paragraph [ref=f1e379]: Consistent, well-structured communication compounds brand familiarity across local and digital channels without relying on empty ranking promises.
+        - article [ref=f1e380]:
+          - generic [ref=f1e381]:
+            - generic [ref=f1e382]:
+              - generic [ref=f1e383]:
+                - generic [ref=f1e384]: "03"
+                - heading "AI & Business Automation" [level=3] [ref=f1e386]
+              - paragraph [ref=f1e387]: Practical workflow automation and grounded FAQ assistants that capture leads, schedule appointments, and eliminate repetitive manual data entry.
+              - generic [ref=f1e388]:
+                - generic [ref=f1e389]:
+                  - paragraph [ref=f1e390]: Business Problem
+                  - paragraph [ref=f1e391]: Small and mid-sized teams lose hours copying enquiries between forms, spreadsheets, and calendars—and miss after-hours customer questions.
+                - generic [ref=f1e392]:
+                  - paragraph [ref=f1e393]: Proposed Solution
+                  - paragraph [ref=f1e394]: Connected 2D workflow pipelines that validate incoming enquiries, answer routine FAQs from verified business docs, trigger notifications, and update records automatically.
+              - generic [ref=f1e395]:
+                - paragraph [ref=f1e396]: Deliverables
+                - generic [ref=f1e397]:
+                  - generic [ref=f1e398]: Customer enquiry automation
+                  - generic [ref=f1e402]: FAQ assistants
+                  - generic [ref=f1e406]: Lead capture workflows
+                  - generic [ref=f1e410]: Appointment workflows
+                  - generic [ref=f1e414]: Notifications
+                  - generic [ref=f1e418]: Spreadsheet automation
+                  - generic [ref=f1e422]: Document workflows
+                  - generic [ref=f1e426]: Business process automation
+              - link "Discuss AI & Automation" [ref=f1e431] [cursor=pointer]:
+                - /url: "#contact"
+            - generic [ref=f1e436]:
+              - generic [ref=f1e437]:
+                - generic [ref=f1e438]:
+                  - generic [ref=f1e439]: 2D AUTOMATION PIPELINE
+                  - generic [ref=f1e440]: SVG WORKFLOW DIAGRAM
+                - img "2D workflow diagram showing an enquiry moving from capture to AI triage, CRM logging, and team notification" [ref=f1e442]:
+                  - generic [ref=f1e443]:
+                    - generic [ref=f1e446]: "01"
+                    - generic [ref=f1e447]: Enquiry
+                  - generic [ref=f1e448]:
+                    - generic [ref=f1e451]: "02"
+                    - generic [ref=f1e452]: AI Triage
+                  - generic [ref=f1e453]:
+                    - generic [ref=f1e456]: "03"
+                    - generic [ref=f1e457]: Sheet / CRM
+                  - generic [ref=f1e458]:
+                    - generic [ref=f1e461]: "04"
+                    - generic [ref=f1e462]: Notify Team
+              - paragraph [ref=f1e463]: Faster, consistent responses improve customer experience while freeing your team to focus on high-value client work.
+        - article [ref=f1e464]:
+          - generic [ref=f1e465]:
+            - generic [ref=f1e466]:
+              - generic [ref=f1e467]:
+                - generic [ref=f1e468]: "04"
+                - heading "Data & Business Intelligence" [level=3] [ref=f1e470]
+              - paragraph [ref=f1e471]: Data cleaning, Excel automation, and interactive Power BI dashboards that transform scattered spreadsheets into decision-ready operational clarity.
+              - generic [ref=f1e472]:
+                - generic [ref=f1e473]:
+                  - paragraph [ref=f1e474]: Business Problem
+                  - paragraph [ref=f1e475]: Leadership teams spend hours reconciling inconsistent CSVs and manual Excel sheets every week without a unified view of revenue or pipeline health.
+                - generic [ref=f1e476]:
+                  - paragraph [ref=f1e477]: Proposed Solution
+                  - paragraph [ref=f1e478]: Standardized data models, automated spreadsheet preparation, and executive Power BI dashboards tailored to your core KPIs.
+              - generic [ref=f1e479]:
+                - paragraph [ref=f1e480]: Deliverables
+                - generic [ref=f1e481]:
+                  - generic [ref=f1e482]: Excel automation
+                  - generic [ref=f1e486]: Data cleaning
+                  - generic [ref=f1e490]: Power BI dashboards
+                  - generic [ref=f1e494]: Business reporting
+                  - generic [ref=f1e498]: KPI monitoring
+                  - generic [ref=f1e502]: Data visualisation
+                  - generic [ref=f1e506]: Business insights
+              - link "Discuss Data & BI" [ref=f1e511] [cursor=pointer]:
+                - /url: "#contact"
+            - generic [ref=f1e516]:
+              - generic [ref=f1e517]:
+                - generic [ref=f1e518]:
+                  - generic [ref=f1e519]: POWER BI & KPI WORKSPACE
+                  - generic [ref=f1e520]: DEMONSTRATION DATA
+                - generic [ref=f1e521]:
+                  - generic [ref=f1e522]:
+                    - paragraph [ref=f1e523]: Sample Leads
+                    - paragraph [ref=f1e524]: "148"
+                  - generic [ref=f1e525]:
+                    - paragraph [ref=f1e526]: Sample Pipeline
+                    - paragraph [ref=f1e527]: ₹18.4L
+                  - generic [ref=f1e528]:
+                    - paragraph [ref=f1e529]: Report Sync
+                    - paragraph [ref=f1e530]: Automated
+                - generic [ref=f1e540]:
+                  - generic [ref=f1e541]:
+                    - generic [ref=f1e542]: Channel
+                    - generic [ref=f1e543]: Share
+                  - generic [ref=f1e544]:
+                    - generic [ref=f1e545]: Organic Web
+                    - generic [ref=f1e546]: 44%
+                  - generic [ref=f1e547]:
+                    - generic [ref=f1e548]: Direct / Local
+                    - generic [ref=f1e549]: 34%
+                  - generic [ref=f1e550]:
+                    - generic [ref=f1e551]: Campaigns
+                    - generic [ref=f1e552]: 22%
+              - paragraph [ref=f1e553]: Clean, timely reporting lets founders and managers spot bottlenecks early and make grounded operational decisions.
+    - generic [ref=f1e555]:
+      - generic [ref=f1e556]:
+        - generic [ref=f1e557]:
+          - paragraph [ref=f1e558]: Work & Concept Demonstrations
+          - heading "Six demonstrations of how we design and engineer solutions." [level=2] [ref=f1e559]
+        - paragraph [ref=f1e560]: Every project below is honestly labelled as a concept demonstration—built to show our architectural and UX thinking across key industries.
+      - generic [ref=f1e561]:
+        - article [ref=f1e562]:
+          - generic [ref=f1e563]:
+            - generic [ref=f1e566]:
+              - generic [ref=f1e567]:
+                - generic [ref=f1e568]: REAL ESTATE // PROPERTY DISCOVERY
+                - generic [ref=f1e569]: HYDERABAD
+              - generic [ref=f1e570]:
+                - paragraph [ref=f1e573]: 3 BHK · Jubilee
+                - paragraph [ref=f1e577]: 4 BHK · Gachibowli
+                - paragraph [ref=f1e581]: Villa · Kokapet
+            - generic [ref=f1e583]:
+              - generic [ref=f1e584]:
+                - generic [ref=f1e585]: 01 · Web & Lead Architecture
+                - generic [ref=f1e586]: Concept Demonstration
+              - heading "Real Estate Growth Website" [level=3] [ref=f1e587]
+              - paragraph [ref=f1e588]: "Target: Real Estate Agencies & Property Developers"
+              - paragraph [ref=f1e589]: A clean, fast-loading showcase featuring configuration filters, locality context, and direct site-visit enquiry routing.
+              - generic [ref=f1e590]:
+                - generic [ref=f1e591]: Next.js App Router
+                - generic [ref=f1e592]: TypeScript
+                - generic [ref=f1e593]: Tailwind CSS
+                - generic [ref=f1e594]: Technical SEO
+              - button "Explore Case Study Concept" [ref=f1e596] [cursor=pointer]
+        - article [ref=f1e601]:
+          - generic [ref=f1e602]:
+            - generic [ref=f1e605]:
+              - generic [ref=f1e606]:
+                - generic [ref=f1e607]: ADMISSIONS PORTAL
+                - generic [ref=f1e608]:
+                  - paragraph [ref=f1e609]: 2027 Foundation & Rankers Batches
+                  - paragraph [ref=f1e610]: Clear syllabus, timings & counselling flow
+                - generic [ref=f1e611]: Apply for Counselling
+              - generic [ref=f1e612]:
+                - generic [ref=f1e613]: SCHEDULES
+                - generic [ref=f1e614]:
+                  - generic [ref=f1e615]: Morning · 07:00
+                  - generic [ref=f1e616]: Afternoon · 14:30
+                  - generic [ref=f1e617]: Weekend · 09:00
+            - generic [ref=f1e618]:
+              - generic [ref=f1e619]:
+                - generic [ref=f1e620]: 02 · Web & Enrollment Flow
+                - generic [ref=f1e621]: Concept Demonstration
+              - heading "Education Admission Website" [level=3] [ref=f1e622]
+              - paragraph [ref=f1e623]: "Target: Coaching Centres & Educational Institutions"
+              - paragraph [ref=f1e624]: An accessible academic portal presenting clear course comparisons, batch schedules, and guided counselling requests.
+              - generic [ref=f1e625]:
+                - generic [ref=f1e626]: Next.js
+                - generic [ref=f1e627]: Semantic HTML
+                - generic [ref=f1e628]: Accessible Forms
+                - generic [ref=f1e629]: Schema Markup
+              - button "Explore Case Study Concept" [ref=f1e631] [cursor=pointer]
+        - article [ref=f1e636]:
+          - generic [ref=f1e637]:
+            - generic [ref=f1e641]:
+              - generic [ref=f1e644]:
+                - paragraph [ref=f1e645]: Seasonal Menu
+                - paragraph [ref=f1e646]: Starters · Mains · Drinks
+              - generic [ref=f1e649]: Reserve Table
+            - generic [ref=f1e650]:
+              - generic [ref=f1e651]:
+                - generic [ref=f1e652]: 03 · Hospitality & Local SEO
+                - generic [ref=f1e653]: Concept Demonstration
+              - heading "Restaurant Digital Presence" [level=3] [ref=f1e654]
+              - paragraph [ref=f1e655]: "Target: Restaurants, Cafes & Hospitality Brands"
+              - paragraph [ref=f1e656]: A lightweight editorial website with categorized digital menus, hours, location clarity, and direct reservation intake.
+              - generic [ref=f1e657]:
+                - generic [ref=f1e658]: Responsive UI
+                - generic [ref=f1e659]: Next.js Image
+                - generic [ref=f1e660]: Local SEO
+                - generic [ref=f1e661]: GSAP Reveals
+              - button "Explore Case Study Concept" [ref=f1e663] [cursor=pointer]
+        - article [ref=f1e668]:
+          - generic [ref=f1e669]:
+            - generic [ref=f1e672]:
+              - generic [ref=f1e674]:
+                - generic [ref=f1e675]: Received
+                - generic [ref=f1e676]: "04"
+              - generic [ref=f1e681]:
+                - generic [ref=f1e682]: Discussion
+                - generic [ref=f1e683]: "02"
+              - generic [ref=f1e688]:
+                - generic [ref=f1e689]: Approved
+                - generic [ref=f1e690]: "03"
+            - generic [ref=f1e694]:
+              - generic [ref=f1e695]:
+                - generic [ref=f1e696]: 04 · Workflow & Operations
+                - generic [ref=f1e697]: Concept Demonstration
+              - heading "Lead Management System" [level=3] [ref=f1e698]
+              - paragraph [ref=f1e699]: "Target: Consultants, Agencies & Service SMBs"
+              - paragraph [ref=f1e700]: A structured pipeline tracking enquiries from initial receipt through proposal, approval, and active delivery.
+              - generic [ref=f1e701]:
+                - generic [ref=f1e702]: PostgreSQL
+                - generic [ref=f1e703]: Row Level Security
+                - generic [ref=f1e704]: Server Actions
+                - generic [ref=f1e705]: TypeScript
+              - button "Explore Case Study Concept" [ref=f1e707] [cursor=pointer]
+        - article [ref=f1e712]:
+          - generic [ref=f1e713]:
+            - generic [ref=f1e717]:
+              - generic [ref=f1e718]: EXECUTIVE BI // SAMPLE DATA
+              - generic [ref=f1e719]: Q4 VIEW
+            - generic [ref=f1e728]:
+              - generic [ref=f1e729]:
+                - generic [ref=f1e730]: 05 · Data & Analytics
+                - generic [ref=f1e731]: Concept Demonstration
+              - heading "Business Intelligence Dashboard" [level=3] [ref=f1e732]
+              - paragraph [ref=f1e733]: "Target: Growing SMBs, Retail & Multi-Branch Teams"
+              - paragraph [ref=f1e734]: Automated data cleaning paired with an interactive Power BI dashboard surfacing revenue, pipeline, and category performance.
+              - generic [ref=f1e735]:
+                - generic [ref=f1e736]: Power BI
+                - generic [ref=f1e737]: Data Modelling
+                - generic [ref=f1e738]: Excel Automation
+                - generic [ref=f1e739]: ETL Workflows
+              - button "Explore Case Study Concept" [ref=f1e741] [cursor=pointer]
+        - article [ref=f1e746]:
+          - generic [ref=f1e747]:
+            - generic [ref=f1e750]:
+              - generic [ref=f1e751]: AI SUPPORT // GROUNDED IN DOCS
+              - generic [ref=f1e752]:
+                - generic [ref=f1e753]: Do you offer weekend coaching batches?
+                - generic [ref=f1e754]: Yes — Saturday & Sunday 09:00–13:00. Share your email to receive the syllabus.
+            - generic [ref=f1e755]:
+              - generic [ref=f1e756]:
+                - generic [ref=f1e757]: 06 · AI & Automation
+                - generic [ref=f1e758]: Concept Demonstration
+              - heading "AI Customer Support Assistant" [level=3] [ref=f1e759]
+              - paragraph [ref=f1e760]: "Target: High-Enquiry Service Businesses & Startups"
+              - paragraph [ref=f1e761]: A scoped assistant grounded in verified business documentation that resolves common questions and routes complex requests to staff.
+              - generic [ref=f1e762]:
+                - generic [ref=f1e763]: LLM Workflows
+                - generic [ref=f1e764]: Structured Output
+                - generic [ref=f1e765]: Webhook Routing
+                - generic [ref=f1e766]: Validation
+              - button "Explore Case Study Concept" [ref=f1e768] [cursor=pointer]
+    - generic [ref=f1e774]:
+      - generic [ref=f1e775]:
+        - generic [ref=f1e776]:
+          - paragraph [ref=f1e777]: Insights & Editorial
+          - heading "Practical perspectives on web engineering, automation & data." [level=2] [ref=f1e778]
+        - paragraph [ref=f1e779]: Editorial previews written for founders and operators—clearly marked as preview articles without fabricated research claims.
+      - article [ref=f1e780]:
+        - generic [ref=f1e781]:
+          - generic [ref=f1e782]:
+            - generic [ref=f1e783]: Web Engineering
+            - generic [ref=f1e784]: Editorial Preview
+            - generic [ref=f1e785]: Preview · 4 min read
+          - heading "Why every business needs a professional website—even in an era of social feeds" [level=3] [ref=f1e786]
+          - paragraph [ref=f1e787]: Social profiles are rented attention. A structured, fast website gives prospective clients clarity, credibility, and a reliable path to enquire.
+          - button "Read Editorial Preview" [ref=f1e788] [cursor=pointer]
+        - generic [ref=f1e793]:
+          - paragraph [ref=f1e794]: Preview Highlights
+          - list [ref=f1e795]:
+            - listitem [ref=f1e796]:
+              - generic [ref=f1e798]: Your website is the only digital channel where you control structure, messaging, and conversion flow completely.
+            - listitem [ref=f1e799]:
+              - generic [ref=f1e801]: Clear service explanations and fast mobile performance reduce friction for serious buyers.
+            - listitem [ref=f1e802]:
+              - generic [ref=f1e804]: Technical SEO foundations make your business discoverable when customers actively search for solutions.
+      - generic [ref=f1e805]:
+        - article [ref=f1e806]:
+          - generic [ref=f1e807]:
+            - generic [ref=f1e808]: AI & Automation
+            - generic [ref=f1e809]: Editorial Preview
+          - generic [ref=f1e810]:
+            - heading "How practical automation reduces repetitive business work without overcomplicating operations" [level=3] [ref=f1e811]
+            - paragraph [ref=f1e812]: Before adopting complex AI, most growing teams benefit immediately from automating enquiry routing, confirmations, and spreadsheet updates.
+          - generic [ref=f1e813]:
+            - generic [ref=f1e814]: Preview · 5 min read
+            - button "Read Preview" [ref=f1e815] [cursor=pointer]
+        - article [ref=f1e820]:
+          - generic [ref=f1e821]:
+            - generic [ref=f1e822]: Business Intelligence
+            - generic [ref=f1e823]: Editorial Preview
+          - generic [ref=f1e824]:
+            - heading "Turning scattered business data into useful weekly decisions" [level=3] [ref=f1e825]
+            - paragraph [ref=f1e826]: Clean data definitions and simple, consistent dashboards matter far more than complex charts nobody checks.
+          - generic [ref=f1e827]:
+            - generic [ref=f1e828]: Preview · 4 min read
+            - button "Read Preview" [ref=f1e829] [cursor=pointer]
+        - article [ref=f1e834]:
+          - generic [ref=f1e835]:
+            - generic [ref=f1e836]: Digital Growth
+            - generic [ref=f1e837]: Editorial Preview
+          - generic [ref=f1e838]:
+            - heading "Digital growth foundations for local businesses in competitive cities" [level=3] [ref=f1e839]
+            - paragraph [ref=f1e840]: How real estate agencies, coaching centres, and restaurants can pair local search clarity with consistent content systems.
+          - generic [ref=f1e841]:
+            - generic [ref=f1e842]: Preview · 4 min read
+            - button "Read Preview" [ref=f1e843] [cursor=pointer]
+        - article [ref=f1e848]:
+          - generic [ref=f1e849]:
+            - generic [ref=f1e850]: Technology Strategy
+            - generic [ref=f1e851]: Editorial Preview
+          - generic [ref=f1e852]:
+            - heading "What makes a good landing page convert without manipulative gimmicks" [level=3] [ref=f1e853]
+            - paragraph [ref=f1e854]: Strong hierarchy, honest proof of capability, clear scope, and an effortless enquiry path outperform artificial urgency.
+          - generic [ref=f1e855]:
+            - generic [ref=f1e856]: Preview · 3 min read
+            - button "Read Preview" [ref=f1e857] [cursor=pointer]
+    - generic [ref=f1e864]:
+      - generic [ref=f1e865]:
+        - generic [ref=f1e866]:
+          - paragraph [ref=f1e867]: Contact
+          - heading "Have a project in mind? Let's make it happen." [level=2] [ref=f1e868]: Have a project in mind?Let's make it happen.
+          - paragraph [ref=f1e869]: Tell us what you want to build, improve, or automate. We will review your goals and outline a practical path forward.
+        - generic [ref=f1e870]:
+          - generic [ref=f1e871]:
+            - paragraph [ref=f1e872]: Direct Email
+            - link "hello@starkventechnologies.com" [ref=f1e873] [cursor=pointer]:
+              - /url: mailto:hello@starkventechnologies.com
+          - paragraph [ref=f1e878]: Hyderabad, India — Local & International Engagements
+          - generic [ref=f1e879]:
+            - strong [ref=f1e880]: "Next Steps:"
+            - text: Share your project brief using the form to compose an email draft directly to our team. Direct database submission will be enabled in Phase 2.
+      - generic [ref=f1e882]:
+        - generic [ref=f1e883]:
+          - heading "Start a Project Brief" [level=3] [ref=f1e884]
+          - generic [ref=f1e885]: Awaiting Phase 2 Backend API
+        - generic [ref=f1e886]:
+          - generic [ref=f1e887]:
+            - paragraph [ref=f1e888]: Service Interest
+            - generic [ref=f1e889]:
+              - button "Web & Digital Presence" [pressed] [ref=f1e890] [cursor=pointer]
+              - button "Digital Marketing & Growth" [ref=f1e891] [cursor=pointer]
+              - button "AI & Business Automation" [ref=f1e892] [cursor=pointer]
+              - button "Data & Business Intelligence" [ref=f1e893] [cursor=pointer]
+          - generic [ref=f1e894]:
+            - generic [ref=f1e895]:
+              - generic [ref=f1e896]: Your Name
+              - textbox "Your Name" [ref=f1e897]:
+                - /placeholder: Full name
+            - generic [ref=f1e898]:
+              - generic [ref=f1e899]: Business Details
+              - textbox "Business Details" [ref=f1e900]:
+                - /placeholder: Company / industry (optional)
+          - generic [ref=f1e901]:
+            - generic [ref=f1e902]: Email Address
+            - textbox "Email Address" [ref=f1e903]:
+              - /placeholder: you@company.com
+          - generic [ref=f1e904]:
+            - generic [ref=f1e905]: Project Description
+            - textbox "Project Description" [ref=f1e906]:
+              - /placeholder: Describe your website, marketing, automation, or BI requirements...
+          - generic [ref=f1e907]:
+            - link "Open Email Enquiry Draft" [ref=f1e908] [cursor=pointer]:
+              - /url: mailto:hello@starkventechnologies.com?subject=Project%20Enquiry%20(Web%20%26%20Digital%20Presence)%20%E2%80%94%20STARKVEN%20Technologies&body=Name%3A%20(Not%20provided)%0ABusiness%3A%20(Not%20provided)%0AEmail%3A%20(Not%20provided)%0AService%20Interest%3A%20Web%20%26%20Digital%20Presence%0A%0AProject%20Description%3A%0A(Write%20your%20requirements%20here)
+            - paragraph [ref=f1e916]: No fake submission—opens your mail client with your brief pre-filled.
+  - contentinfo [ref=f1e917]:
+    - generic [ref=f1e918]:
+      - generic [ref=f1e919]:
+        - generic [ref=f1e920]:
+          - link "STARKVEN Technologies" [ref=f1e921] [cursor=pointer]:
+            - /url: "#home"
+            - generic [ref=f1e926]:
+              - generic [ref=f1e927]: STARKVEN
+              - generic [ref=f1e928]: Technologies
+          - paragraph [ref=f1e929]: Building Ideas. Engineering the Future. We design digital experiences, develop intelligent systems and engineer technology that helps businesses move forward.
+          - generic [ref=f1e930]:
+            - paragraph [ref=f1e931]:
+              - generic [ref=f1e935]: Hyderabad, India — Local & International Engagements
+            - paragraph [ref=f1e936]:
+              - link "hello@starkventechnologies.com" [ref=f1e940] [cursor=pointer]:
+                - /url: mailto:hello@starkventechnologies.com
+        - generic [ref=f1e941]:
+          - generic [ref=f1e942]:
+            - heading "Navigation" [level=3] [ref=f1e943]
+            - list [ref=f1e944]:
+              - listitem [ref=f1e945]:
+                - link "Home" [ref=f1e946] [cursor=pointer]:
+                  - /url: "#home"
+              - listitem [ref=f1e947]:
+                - link "About" [ref=f1e948] [cursor=pointer]:
+                  - /url: "#about"
+              - listitem [ref=f1e949]:
+                - link "Services" [ref=f1e950] [cursor=pointer]:
+                  - /url: "#services"
+              - listitem [ref=f1e951]:
+                - link "Work" [ref=f1e952] [cursor=pointer]:
+                  - /url: "#work"
+              - listitem [ref=f1e953]:
+                - link "Insights" [ref=f1e954] [cursor=pointer]:
+                  - /url: "#insights"
+              - listitem [ref=f1e955]:
+                - link "Contact" [ref=f1e956] [cursor=pointer]:
+                  - /url: "#contact"
+          - generic [ref=f1e957]:
+            - heading "Divisions" [level=3] [ref=f1e958]
+            - list [ref=f1e959]:
+              - listitem [ref=f1e960]:
+                - link "Web & Digital Presence" [ref=f1e961] [cursor=pointer]:
+                  - /url: "#services"
+              - listitem [ref=f1e962]:
+                - link "Digital Marketing & Growth" [ref=f1e963] [cursor=pointer]:
+                  - /url: "#services"
+              - listitem [ref=f1e964]:
+                - link "AI & Business Automation" [ref=f1e965] [cursor=pointer]:
+                  - /url: "#services"
+              - listitem [ref=f1e966]:
+                - link "Data & Business Intelligence" [ref=f1e967] [cursor=pointer]:
+                  - /url: "#services"
+          - generic [ref=f1e968]:
+            - heading "Start a Project" [level=3] [ref=f1e969]
+            - paragraph [ref=f1e970]: Have a website, automation workflow, or BI dashboard in mind?
+            - link "Open Enquiry" [ref=f1e971] [cursor=pointer]:
+              - /url: "#contact"
+      - generic [ref=f1e976]:
+        - paragraph [ref=f1e977]: © 2026 STARKVEN Technologies. All rights reserved.
+        - paragraph [ref=f1e978]: Building Ideas. Engineering the Future.
+  - alert [ref=f1e979]

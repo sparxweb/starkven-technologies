@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Default: Warm Ivory Editorial Studio Palette */
+:root {
+  --bg: #F7F6F1;
+  --surface: #FFFFFF;
+  --surface-subtle: #EEECE4;
+  --text-primary: #15171B;
+  --text-secondary: #30343B;
+  --text-muted: #747983;
+  --accent: #365CFF;
+  --accent-hover: #2748D8;
+  --accent-soft: #E8EDFF;
+  --accent-foreground: #FFFFFF;
+  --border: #E5E3DD;
+  --border-strong: #CFCBC1;
+  --ring: #365CFF;
+}
+
+/* Optional Dark Mode Toggle */
+html.dark {
+  --bg: #15171B;
+  --surface: #1D2026;
+  --surface-subtle: #252932;
+  --text-primary: #F7F6F1;
+  --text-secondary: #C4C8D0;
+  --text-muted: #8E94A0;
+  --accent: #5C7BFF;
+  --accent-hover: #748EFF;
+  --accent-soft: #1E2744;
+  --accent-foreground: #FFFFFF;
+  --border: #2B303A;
+  --border-strong: #3E4552;
+  --ring: #5C7BFF;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-manrope), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text-primary);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.text-hero-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.4vw, 4.85rem);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.text-chapter-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.8vw, 3.25rem);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.text-section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.font-editorial-serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+/* Intentional Dark Editorial Contrast Band (~25% of page rhythm) */
+.section-dark-contrast {
+  --bg: #15171B;
+  --surface: #1D2026;
+  --surface-subtle: #252932;
+  --text-primary: #F7F6F1;
+  --text-secondary: #C6CAD2;
+  --text-muted: #8E94A0;
+  --accent: #5C7BFF;
+  --accent-hover: #748EFF;
+  --accent-soft: #1E2744;
+  --accent-foreground: #FFFFFF;
+  --border: #2B303A;
+  --border-strong: #3E4552;
+  background-color: #15171B;
+  color: #F7F6F1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
