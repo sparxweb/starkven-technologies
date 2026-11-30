@@ -1,0 +1,165 @@
+- generic [active] [ref=f4e1]:
+  - link "Skip to main content" [ref=f4e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=f4e3]:
+    - generic [ref=f4e5]:
+      - link "STARKVEN" [ref=f4e6] [cursor=pointer]:
+        - /url: /
+      - navigation "Primary navigation" [ref=f4e12]:
+        - list [ref=f4e13]:
+          - listitem [ref=f4e14]:
+            - link "Home" [ref=f4e15] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f4e17]:
+            - link "About" [ref=f4e18] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=f4e20]:
+            - link "Services" [ref=f4e21] [cursor=pointer]:
+              - /url: /services
+          - listitem [ref=f4e23]:
+            - link "Packages" [ref=f4e24] [cursor=pointer]:
+              - /url: /packages
+          - listitem [ref=f4e26]:
+            - link "Work" [ref=f4e27] [cursor=pointer]:
+              - /url: /work
+          - listitem [ref=f4e29]:
+            - link "Growth" [ref=f4e30] [cursor=pointer]:
+              - /url: /growth
+          - listitem [ref=f4e32]:
+            - link "Insights" [ref=f4e33] [cursor=pointer]:
+              - /url: /insights
+          - listitem [ref=f4e35]:
+            - link "Contact" [ref=f4e36] [cursor=pointer]:
+              - /url: /contact
+      - generic [ref=f4e38]:
+        - link "Login" [ref=f4e39] [cursor=pointer]:
+          - /url: /login
+        - link "Create Account" [ref=f4e40] [cursor=pointer]:
+          - /url: /signup
+  - main [ref=f4e41]:
+    - generic [ref=f4e43]:
+      - link "Back to STARKVEN Website" [ref=f4e45] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f4e49]:
+        - generic [ref=f4e50]:
+          - generic [ref=f4e51]: OTP Password Recovery
+          - heading "Reset Password via Email OTP" [level=1] [ref=f4e56]
+          - paragraph [ref=f4e57]: Request a 6-digit recovery OTP, verify your code, and set a new strong password for your STARKVEN Client Portal account.
+          - list [ref=f4e58]:
+            - listitem [ref=f4e59]:
+              - generic [ref=f4e61]: Uses official Supabase recovery OTP verification (never signup OTP)
+            - listitem [ref=f4e62]:
+              - generic [ref=f4e64]: New password only unlocked after verified recovery OTP session
+            - listitem [ref=f4e65]:
+              - generic [ref=f4e67]: 60-second resend cooldown & generic confirmation to protect privacy
+          - status [ref=f4e68]:
+            - generic [ref=f4e69]: Supabase Credentials Not Configured
+            - paragraph [ref=f4e73]:
+              - text: Set
+              - code [ref=f4e74]: NEXT_PUBLIC_SUPABASE_URL
+              - text: and
+              - code [ref=f4e75]: NEXT_PUBLIC_SUPABASE_ANON_KEY
+              - text: in
+              - code [ref=f4e76]: .env.local
+              - text: and apply
+              - code [ref=f4e77]: supabase/migrations/001_phase3_customer_portal.sql
+              - text: to activate live authentication. No fake login is simulated.
+        - generic [ref=f4e79]:
+          - generic [ref=f4e80]:
+            - generic [ref=f4e81]: Registered Email Address
+            - textbox "Registered Email Address" [ref=f4e82]:
+              - /placeholder: you@company.com
+          - generic [ref=f4e83]:
+            - button "Send Recovery OTP" [ref=f4e84] [cursor=pointer]
+            - link "Back to Login ->" [ref=f4e86] [cursor=pointer]:
+              - /url: /login
+  - contentinfo [ref=f4e87]:
+    - generic [ref=f4e88]:
+      - generic [ref=f4e89]:
+        - generic [ref=f4e90]:
+          - link "STARKVEN TECHNOLOGIES" [ref=f4e91] [cursor=pointer]:
+            - /url: /
+            - text: STARKVENTECHNOLOGIES
+          - paragraph [ref=f4e92]: Building Ideas. Engineering the Future. · Hyderabad, India — Serving India & International Clients
+        - generic [ref=f4e93]:
+          - generic [ref=f4e94]:
+            - heading "Social" [level=3] [ref=f4e95]
+            - list [ref=f4e96]:
+              - listitem [ref=f4e97]:
+                - link "Instagram" [ref=f4e98] [cursor=pointer]:
+                  - /url: https://instagram.com
+              - listitem [ref=f4e99]:
+                - link "YouTube" [ref=f4e100] [cursor=pointer]:
+                  - /url: https://youtube.com
+              - listitem [ref=f4e101]:
+                - link "X" [ref=f4e102] [cursor=pointer]:
+                  - /url: https://x.com
+              - listitem [ref=f4e103]:
+                - link "LinkedIn" [ref=f4e104] [cursor=pointer]:
+                  - /url: https://linkedin.com
+          - generic [ref=f4e105]:
+            - heading "Navigation" [level=3] [ref=f4e106]
+            - list [ref=f4e107]:
+              - listitem [ref=f4e108]:
+                - link "Home" [ref=f4e109] [cursor=pointer]:
+                  - /url: /
+              - listitem [ref=f4e110]:
+                - link "About" [ref=f4e111] [cursor=pointer]:
+                  - /url: /about
+              - listitem [ref=f4e112]:
+                - link "Packages" [ref=f4e113] [cursor=pointer]:
+                  - /url: /packages
+              - listitem [ref=f4e114]:
+                - link "Work" [ref=f4e115] [cursor=pointer]:
+                  - /url: /work
+              - listitem [ref=f4e116]:
+                - link "Growth" [ref=f4e117] [cursor=pointer]:
+                  - /url: /growth
+              - listitem [ref=f4e118]:
+                - link "Insights" [ref=f4e119] [cursor=pointer]:
+                  - /url: /insights
+          - generic [ref=f4e120]:
+            - heading "Services" [level=3] [ref=f4e121]
+            - list [ref=f4e122]:
+              - listitem [ref=f4e123]:
+                - link "Web & Digital Presence" [ref=f4e124] [cursor=pointer]:
+                  - /url: /services/web-development
+              - listitem [ref=f4e125]:
+                - link "Digital Marketing & Growth" [ref=f4e126] [cursor=pointer]:
+                  - /url: /services/digital-marketing
+              - listitem [ref=f4e127]:
+                - link "AI & Business Automation" [ref=f4e128] [cursor=pointer]:
+                  - /url: /services/automation
+              - listitem [ref=f4e129]:
+                - link "Data & Business Intelligence" [ref=f4e130] [cursor=pointer]:
+                  - /url: /services/data-analytics
+          - generic [ref=f4e131]:
+            - heading "Contact & Legal" [level=3] [ref=f4e132]
+            - list [ref=f4e133]:
+              - listitem [ref=f4e134]:
+                - link "hello@starkventechnologies.com" [ref=f4e135] [cursor=pointer]:
+                  - /url: mailto:hello@starkventechnologies.com
+              - listitem [ref=f4e136]:
+                - link "Client Login" [ref=f4e137] [cursor=pointer]:
+                  - /url: /login
+              - listitem [ref=f4e138]:
+                - link "Create Account" [ref=f4e139] [cursor=pointer]:
+                  - /url: /signup
+              - listitem [ref=f4e140]:
+                - link "Contact Us" [ref=f4e141] [cursor=pointer]:
+                  - /url: /contact
+              - listitem [ref=f4e142]:
+                - link "FAQ" [ref=f4e143] [cursor=pointer]:
+                  - /url: /faq
+              - listitem [ref=f4e144]:
+                - link "Privacy Policy" [ref=f4e145] [cursor=pointer]:
+                  - /url: /privacy
+              - listitem [ref=f4e146]:
+                - link "Terms & Conditions" [ref=f4e147] [cursor=pointer]:
+                  - /url: /terms
+      - generic [ref=f4e148]:
+        - paragraph [aria-hidden] [ref=f4e150]: STARKVEN
+        - generic [ref=f4e151]:
+          - paragraph [ref=f4e152]: © 2026 STARKVEN Technologies. All rights reserved.
+          - paragraph [ref=f4e153]: India
+  - alert [ref=f4e154]

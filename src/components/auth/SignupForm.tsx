@@ -3,9 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowUpRight, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowUpRight, Check, Loader2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { sanitizeNextPath } from "@/lib/supabase/config";
+import {
+  mapSupabaseAuthError,
+  validateSignupInput,
+  validateStrongPassword,
+} from "@/lib/validation/auth";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
@@ -21,14 +26,14 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [businessName, setBusinessName] = useState("");
-  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [verificationEmailSent, setVerificationEmailSent] = useState<string | null>(null);
+
+  const passwordState = validateStrongPassword(password);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,29 +46,15 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
       return;
     }
 
-    if (fullName.trim().length < 2) {
-      setErrorMessage("Please enter your full name.");
-      return;
-    }
-
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setErrorMessage("Please enter a valid email address.");
-      return;
-    }
-
-    if (password.length < 12) {
-      setErrorMessage("Password must be at least 12 characters long.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setErrorMessage("Passwords do not match.");
-      return;
-    }
-
-    if (!acceptedTerms) {
-      setErrorMessage("Please accept the Privacy Policy and Terms & Conditions.");
+    const validation = validateSignupInput({
+      fullName,
+      email,
+      password,
+      confirmPassword,
+      acceptedTerms,
+    });
+    if (!validation.valid) {
+      setErrorMessage(validation.error ?? "Please review the highlighted fields.");
       return;
     }
 
@@ -73,6 +64,7 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
       return;
     }
 
+    const trimmedEmail = email.trim();
     setSubmitting(true);
     try {
       const origin = window.location.origin;
@@ -84,13 +76,13 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
           data: {
             full_name: fullName.trim(),
             business_name: businessName.trim(),
-            phone: phone.trim(),
           },
         },
       });
 
       if (error) {
-        setErrorMessage(error.message);
+        const mapped = mapSupabaseAuthError(error.message, "signup");
+        setErrorMessage(mapped.message);
         return;
       }
 
@@ -100,33 +92,14 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
         return;
       }
 
-      setVerificationEmailSent(trimmedEmail);
+      router.push(
+        `/verify-email?email=${encodeURIComponent(trimmedEmail)}&next=${encodeURIComponent(safeNext)}`
+      );
     } catch {
       setErrorMessage("Network error while creating your account. Please try again.");
     } finally {
       setSubmitting(false);
     }
-  }
-
-  if (verificationEmailSent) {
-    return (
-      <div className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-950">
-        <div className="flex items-center gap-2 font-display text-lg font-bold">
-          <CheckCircle2 className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-          <span>Verify Your Email Address</span>
-        </div>
-        <p className="leading-relaxed text-emerald-900">
-          We sent a verification link to <strong>{verificationEmailSent}</strong>. Open
-          the link in your inbox to verify your email and continue directly to the
-          STARKVEN Project Configurator.
-        </p>
-        <div className="pt-2">
-          <Button href={`/login?next=${encodeURIComponent(safeNext)}`} variant="outline" size="sm">
-            Continue to Login
-          </Button>
-        </div>
-      </div>
-    );
   }
 
   return (
@@ -163,33 +136,22 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          label="Business / Brand Name (Optional)"
-          name="businessName"
-          autoComplete="organization"
-          placeholder="Your company"
-          value={businessName}
-          onChange={(e) => setBusinessName(e.target.value)}
-        />
-        <Input
-          label="Phone Number (Optional)"
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          placeholder="+91 98765 43210"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-      </div>
+      <Input
+        label="Business Name (Optional)"
+        name="businessName"
+        autoComplete="organization"
+        placeholder="Your company or brand"
+        value={businessName}
+        onChange={(e) => setBusinessName(e.target.value)}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
-          label="Password (12+ characters)"
+          label="Password"
           name="password"
           type="password"
           autoComplete="new-password"
-          placeholder="Minimum 12 characters"
+          placeholder="12+ chars, A-Z, a-z, 0-9, symbol"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -204,6 +166,29 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
         />
+      </div>
+
+      <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3 text-[11px] sm:grid-cols-3">
+        {[
+          { ok: passwordState.checks.minLength, label: "12+ characters" },
+          { ok: passwordState.checks.hasUppercase, label: "Uppercase (A-Z)" },
+          { ok: passwordState.checks.hasLowercase, label: "Lowercase (a-z)" },
+          { ok: passwordState.checks.hasNumber, label: "Number (0-9)" },
+          { ok: passwordState.checks.hasSpecial, label: "Special (!@#$)" },
+        ].map((rule) => (
+          <div
+            key={rule.label}
+            className={`flex items-center gap-1.5 ${rule.ok ? "font-semibold text-emerald-700" : "text-[#4A4958]"
+              }`}
+          >
+            <Check
+              className={`h-3 w-3 shrink-0 ${rule.ok ? "text-emerald-700" : "text-[#D1CCE6]"
+                }`}
+              aria-hidden="true"
+            />
+            <span>{rule.label}</span>
+          </div>
+        ))}
       </div>
 
       <label className="flex items-start gap-2.5 pt-1 text-xs leading-relaxed text-[#4A4958] cursor-pointer">

@@ -4,7 +4,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Reset Password",
+  title: "Password Recovery (OTP)",
   robots: { index: false, follow: false },
 };
 
@@ -13,13 +13,13 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      badge="Account Recovery"
-      title="Forgot Your Password?"
-      description="Enter your registered email address and we will send a secure password recovery link."
+      badge="OTP Password Recovery"
+      title="Reset Password via Email OTP"
+      description="Request a 6-digit recovery OTP, verify your code, and set a new strong password for your STARKVEN Client Portal account."
       bullets={[
-        "Recovery links are sent through Supabase Auth",
-        "Links expire automatically for account security",
-        "After resetting, you can access /portal immediately",
+        "Uses official Supabase recovery OTP verification (never signup OTP)",
+        "New password only unlocked after verified recovery OTP session",
+        "60-second resend cooldown & generic confirmation to protect privacy",
       ]}
       configured={configured}
     >

@@ -35,7 +35,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
     <AnimatePresence>
       {open ? (
         <div
-          className="fixed inset-0 z-50 xl:hidden"
+          className="fixed inset-0 z-50 lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"

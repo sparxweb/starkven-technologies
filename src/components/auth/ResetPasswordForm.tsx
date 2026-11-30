@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { mapSupabaseAuthError, validateStrongPassword } from "@/lib/validation/auth";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
@@ -26,8 +27,9 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
       return;
     }
 
-    if (password.length < 12) {
-      setErrorMessage("New password must be at least 12 characters long.");
+    const pw = validateStrongPassword(password);
+    if (!pw.valid) {
+      setErrorMessage(pw.message ?? "Please choose a stronger password.");
       return;
     }
 
@@ -46,12 +48,14 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
-        setErrorMessage(error.message);
+        const mapped = mapSupabaseAuthError(error.message, "password_update");
+        setErrorMessage(mapped.message);
         return;
       }
+      await supabase.auth.signOut();
       setUpdated(true);
       setTimeout(() => {
-        router.push("/portal");
+        router.push("/login");
         router.refresh();
       }, 1200);
     } catch {
@@ -69,7 +73,7 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
           <span>Password Updated</span>
         </div>
         <p className="text-emerald-900">
-          Your password has been updated. Redirecting you to the STARKVEN Client Portal...
+          Your password has been updated. Redirecting you to Login...
         </p>
       </div>
     );
@@ -88,7 +92,7 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
       ) : null}
 
       <Input
-        label="New Password (12+ characters)"
+        label="New Password (12+ chars, A-Z, a-z, 0-9, symbol)"
         name="password"
         type="password"
         autoComplete="new-password"

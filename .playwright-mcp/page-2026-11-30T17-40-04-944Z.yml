@@ -1,0 +1,199 @@
+- generic [active] [ref=f1e1]:
+  - link "Skip to main content" [ref=f1e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=f1e3]:
+    - generic [ref=f1e5]:
+      - link "STARKVEN" [ref=f1e6] [cursor=pointer]:
+        - /url: /
+      - navigation "Primary navigation" [ref=f1e12]:
+        - list [ref=f1e13]:
+          - listitem [ref=f1e14]:
+            - link "Home" [ref=f1e15] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f1e17]:
+            - link "About" [ref=f1e18] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=f1e20]:
+            - link "Services" [ref=f1e21] [cursor=pointer]:
+              - /url: /services
+          - listitem [ref=f1e23]:
+            - link "Packages" [ref=f1e24] [cursor=pointer]:
+              - /url: /packages
+          - listitem [ref=f1e26]:
+            - link "Work" [ref=f1e27] [cursor=pointer]:
+              - /url: /work
+          - listitem [ref=f1e29]:
+            - link "Growth" [ref=f1e30] [cursor=pointer]:
+              - /url: /growth
+          - listitem [ref=f1e32]:
+            - link "Insights" [ref=f1e33] [cursor=pointer]:
+              - /url: /insights
+          - listitem [ref=f1e35]:
+            - link "Contact" [ref=f1e36] [cursor=pointer]:
+              - /url: /contact
+      - generic [ref=f1e38]:
+        - link "Login" [ref=f1e39] [cursor=pointer]:
+          - /url: /login
+        - link "Create Account" [ref=f1e40] [cursor=pointer]:
+          - /url: /signup
+  - main [ref=f1e41]:
+    - generic [ref=f1e43]:
+      - link "Back to STARKVEN Website" [ref=f1e45] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f1e49]:
+        - generic [ref=f1e50]:
+          - generic [ref=f1e51]: Client Registration
+          - heading "Create Your STARKVEN Account" [level=1] [ref=f1e56]
+          - paragraph [ref=f1e57]: Register your customer account and verify your email to unlock the 5-step STARKVEN Project Configurator.
+          - list [ref=f1e58]:
+            - listitem [ref=f1e59]:
+              - generic [ref=f1e61]: Email verification & 12+ character password protection
+            - listitem [ref=f1e62]:
+              - generic [ref=f1e64]: Direct redirect to the Project Configurator after verification
+            - listitem [ref=f1e65]:
+              - generic [ref=f1e67]: Private workspace protected by database Row-Level Security
+          - status [ref=f1e68]:
+            - generic [ref=f1e69]: Supabase Credentials Not Configured
+            - paragraph [ref=f1e73]:
+              - text: Set
+              - code [ref=f1e74]: NEXT_PUBLIC_SUPABASE_URL
+              - text: and
+              - code [ref=f1e75]: NEXT_PUBLIC_SUPABASE_ANON_KEY
+              - text: in
+              - code [ref=f1e76]: .env.local
+              - text: and apply
+              - code [ref=f1e77]: supabase/migrations/001_phase3_customer_portal.sql
+              - text: to activate live authentication. No fake login is simulated.
+        - generic [ref=f1e79]:
+          - generic [ref=f1e80]:
+            - generic [ref=f1e81]:
+              - generic [ref=f1e82]: Full Name
+              - textbox "Full Name" [ref=f1e83]:
+                - /placeholder: Your full name
+            - generic [ref=f1e84]:
+              - generic [ref=f1e85]: Email Address
+              - textbox "Email Address" [ref=f1e86]:
+                - /placeholder: you@company.com
+          - generic [ref=f1e87]:
+            - generic [ref=f1e88]: Business Name (Optional)
+            - textbox "Business Name (Optional)" [ref=f1e89]:
+              - /placeholder: Your company or brand
+          - generic [ref=f1e90]:
+            - generic [ref=f1e91]:
+              - generic [ref=f1e92]: Password
+              - textbox "Password" [ref=f1e93]:
+                - /placeholder: 12+ chars, A-Z, a-z, 0-9, symbol
+            - generic [ref=f1e94]:
+              - generic [ref=f1e95]: Confirm Password
+              - textbox "Confirm Password" [ref=f1e96]:
+                - /placeholder: Repeat password
+          - generic [ref=f1e97]:
+            - generic [ref=f1e98]: 12+ characters
+            - generic [ref=f1e102]: Uppercase (A-Z)
+            - generic [ref=f1e106]: Lowercase (a-z)
+            - generic [ref=f1e110]: Number (0-9)
+            - generic [ref=f1e114]: Special (!@#$)
+          - generic [ref=f1e118] [cursor=pointer]:
+            - checkbox "I agree to the Privacy Policy and Terms & Conditions." [ref=f1e119]
+            - generic [ref=f1e120]:
+              - text: I agree to the
+              - link "Privacy Policy" [ref=f1e121]:
+                - /url: /privacy
+              - text: and
+              - link "Terms & Conditions" [ref=f1e122]:
+                - /url: /terms
+              - text: .
+          - generic [ref=f1e123]:
+            - button "Create Account" [ref=f1e124] [cursor=pointer]
+            - link "Already have an account? Login ->" [ref=f1e129] [cursor=pointer]:
+              - /url: /login?next=%2Fportal%2Frequest-project
+  - contentinfo [ref=f1e130]:
+    - generic [ref=f1e131]:
+      - generic [ref=f1e132]:
+        - generic [ref=f1e133]:
+          - link "STARKVEN TECHNOLOGIES" [ref=f1e134] [cursor=pointer]:
+            - /url: /
+            - text: STARKVENTECHNOLOGIES
+          - paragraph [ref=f1e135]: Building Ideas. Engineering the Future. · Hyderabad, India — Serving India & International Clients
+        - generic [ref=f1e136]:
+          - generic [ref=f1e137]:
+            - heading "Social" [level=3] [ref=f1e138]
+            - list [ref=f1e139]:
+              - listitem [ref=f1e140]:
+                - link "Instagram" [ref=f1e141] [cursor=pointer]:
+                  - /url: https://instagram.com
+              - listitem [ref=f1e142]:
+                - link "YouTube" [ref=f1e143] [cursor=pointer]:
+                  - /url: https://youtube.com
+              - listitem [ref=f1e144]:
+                - link "X" [ref=f1e145] [cursor=pointer]:
+                  - /url: https://x.com
+              - listitem [ref=f1e146]:
+                - link "LinkedIn" [ref=f1e147] [cursor=pointer]:
+                  - /url: https://linkedin.com
+          - generic [ref=f1e148]:
+            - heading "Navigation" [level=3] [ref=f1e149]
+            - list [ref=f1e150]:
+              - listitem [ref=f1e151]:
+                - link "Home" [ref=f1e152] [cursor=pointer]:
+                  - /url: /
+              - listitem [ref=f1e153]:
+                - link "About" [ref=f1e154] [cursor=pointer]:
+                  - /url: /about
+              - listitem [ref=f1e155]:
+                - link "Packages" [ref=f1e156] [cursor=pointer]:
+                  - /url: /packages
+              - listitem [ref=f1e157]:
+                - link "Work" [ref=f1e158] [cursor=pointer]:
+                  - /url: /work
+              - listitem [ref=f1e159]:
+                - link "Growth" [ref=f1e160] [cursor=pointer]:
+                  - /url: /growth
+              - listitem [ref=f1e161]:
+                - link "Insights" [ref=f1e162] [cursor=pointer]:
+                  - /url: /insights
+          - generic [ref=f1e163]:
+            - heading "Services" [level=3] [ref=f1e164]
+            - list [ref=f1e165]:
+              - listitem [ref=f1e166]:
+                - link "Web & Digital Presence" [ref=f1e167] [cursor=pointer]:
+                  - /url: /services/web-development
+              - listitem [ref=f1e168]:
+                - link "Digital Marketing & Growth" [ref=f1e169] [cursor=pointer]:
+                  - /url: /services/digital-marketing
+              - listitem [ref=f1e170]:
+                - link "AI & Business Automation" [ref=f1e171] [cursor=pointer]:
+                  - /url: /services/automation
+              - listitem [ref=f1e172]:
+                - link "Data & Business Intelligence" [ref=f1e173] [cursor=pointer]:
+                  - /url: /services/data-analytics
+          - generic [ref=f1e174]:
+            - heading "Contact & Legal" [level=3] [ref=f1e175]
+            - list [ref=f1e176]:
+              - listitem [ref=f1e177]:
+                - link "hello@starkventechnologies.com" [ref=f1e178] [cursor=pointer]:
+                  - /url: mailto:hello@starkventechnologies.com
+              - listitem [ref=f1e179]:
+                - link "Client Login" [ref=f1e180] [cursor=pointer]:
+                  - /url: /login
+              - listitem [ref=f1e181]:
+                - link "Create Account" [ref=f1e182] [cursor=pointer]:
+                  - /url: /signup
+              - listitem [ref=f1e183]:
+                - link "Contact Us" [ref=f1e184] [cursor=pointer]:
+                  - /url: /contact
+              - listitem [ref=f1e185]:
+                - link "FAQ" [ref=f1e186] [cursor=pointer]:
+                  - /url: /faq
+              - listitem [ref=f1e187]:
+                - link "Privacy Policy" [ref=f1e188] [cursor=pointer]:
+                  - /url: /privacy
+              - listitem [ref=f1e189]:
+                - link "Terms & Conditions" [ref=f1e190] [cursor=pointer]:
+                  - /url: /terms
+      - generic [ref=f1e191]:
+        - paragraph [aria-hidden] [ref=f1e193]: STARKVEN
+        - generic [ref=f1e194]:
+          - paragraph [ref=f1e195]: © 2026 STARKVEN Technologies. All rights reserved.
+          - paragraph [ref=f1e196]: India
+  - alert [ref=f1e197]

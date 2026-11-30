@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowUpRight, Loader2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { sanitizeNextPath } from "@/lib/supabase/config";
+import { isValidEmail, mapSupabaseAuthError } from "@/lib/validation/auth";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
@@ -23,10 +24,12 @@ export function LoginForm({ configured, nextPath, initialError }: LoginFormProps
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>(initialError ?? "");
+  const [needsVerification, setNeedsVerification] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage("");
+    setNeedsVerification(false);
 
     if (!configured) {
       setErrorMessage(
@@ -36,7 +39,7 @@ export function LoginForm({ configured, nextPath, initialError }: LoginFormProps
     }
 
     const trimmedEmail = email.trim();
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!isValidEmail(trimmedEmail)) {
       setErrorMessage("Please enter a valid email address.");
       return;
     }
@@ -60,7 +63,11 @@ export function LoginForm({ configured, nextPath, initialError }: LoginFormProps
       });
 
       if (error) {
-        setErrorMessage(error.message);
+        const mapped = mapSupabaseAuthError(error.message, "login");
+        setErrorMessage(mapped.message);
+        if (mapped.code === "EMAIL_NOT_CONFIRMED") {
+          setNeedsVerification(true);
+        }
         return;
       }
 
@@ -78,10 +85,20 @@ export function LoginForm({ configured, nextPath, initialError }: LoginFormProps
       {errorMessage ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-900"
+          className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-900"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
-          <span>{errorMessage}</span>
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </div>
+          {needsVerification ? (
+            <Link
+              href={`/verify-email?email=${encodeURIComponent(email.trim())}&next=${encodeURIComponent(safeNext)}`}
+              className="inline-block font-semibold text-[#6D28D9] hover:underline"
+            >
+              Verify email with 6-digit OTP -&gt;
+            </Link>
+          ) : null}
         </div>
       ) : null}
 
@@ -112,7 +129,7 @@ export function LoginForm({ configured, nextPath, initialError }: LoginFormProps
             href="/forgot-password"
             className="text-xs font-medium text-[#6D28D9] hover:underline"
           >
-            Forgot password?
+            Forgot Password?
           </Link>
         </div>
       </div>

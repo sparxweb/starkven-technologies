@@ -1,0 +1,159 @@
+export interface PasswordChecks {
+  minLength: boolean;
+  hasUppercase: boolean;
+  hasLowercase: boolean;
+  hasNumber: boolean;
+  hasSpecial: boolean;
+}
+
+export interface PasswordValidationResult {
+  valid: boolean;
+  checks: PasswordChecks;
+  message: string | null;
+}
+
+export function isValidEmail(email: string): boolean {
+  const trimmed = email.trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
+}
+
+export function validateStrongPassword(password: string): PasswordValidationResult {
+  const checks: PasswordChecks = {
+    minLength: password.length >= 12,
+    hasUppercase: /[A-Z]/.test(password),
+    hasLowercase: /[a-z]/.test(password),
+    hasNumber: /[0-9]/.test(password),
+    hasSpecial: /[^A-Za-z0-9]/.test(password),
+  };
+
+  if (!checks.minLength) {
+    return { valid: false, checks, message: "Password must be at least 12 characters long." };
+  }
+  if (!checks.hasUppercase) {
+    return { valid: false, checks, message: "Password must include at least one uppercase letter." };
+  }
+  if (!checks.hasLowercase) {
+    return { valid: false, checks, message: "Password must include at least one lowercase letter." };
+  }
+  if (!checks.hasNumber) {
+    return { valid: false, checks, message: "Password must include at least one number." };
+  }
+  if (!checks.hasSpecial) {
+    return { valid: false, checks, message: "Password must include at least one special character." };
+  }
+
+  return { valid: true, checks, message: null };
+}
+
+export function validateOtpToken(token: string): { valid: boolean; clean: string; message: string | null } {
+  const clean = token.replace(/\s+/g, "").trim();
+  if (!/^\d{6}$/.test(clean)) {
+    return {
+      valid: false,
+      clean,
+      message: "Please enter the complete 6-digit verification code.",
+    };
+  }
+  return { valid: true, clean, message: null };
+}
+
+export function validateSignupInput(input: {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  acceptedTerms: boolean;
+}): { valid: boolean; error: string | null } {
+  if (input.fullName.trim().length < 2) {
+    return { valid: false, error: "Please enter your full name." };
+  }
+  if (!isValidEmail(input.email)) {
+    return { valid: false, error: "Please enter a valid email address." };
+  }
+  const pw = validateStrongPassword(input.password);
+  if (!pw.valid) {
+    return { valid: false, error: pw.message };
+  }
+  if (input.password !== input.confirmPassword) {
+    return { valid: false, error: "Passwords do not match." };
+  }
+  if (!input.acceptedTerms) {
+    return {
+      valid: false,
+      error: "Please accept the Privacy Policy and Terms & Conditions.",
+    };
+  }
+  return { valid: true, error: null };
+}
+
+export function mapSupabaseAuthError(
+  rawMessage: string,
+  context: "login" | "signup" | "otp" | "recovery" | "password_update"
+): { code: string; message: string } {
+  const lower = rawMessage.toLowerCase();
+
+  if (lower.includes("rate limit") || lower.includes("too many requests") || lower.includes("429")) {
+    return {
+      code: "RATE_LIMITED",
+      message: "Too many attempts. Please wait a moment before trying again.",
+    };
+  }
+
+  if (lower.includes("expired") || lower.includes("otp_expired")) {
+    return {
+      code: "OTP_EXPIRED",
+      message: "This verification code has expired. Please request a new code.",
+    };
+  }
+
+  if (
+    lower.includes("invalid") &&
+    (lower.includes("token") || lower.includes("otp") || lower.includes("code"))
+  ) {
+    return {
+      code: "OTP_INVALID",
+      message: "Invalid verification code. Please check the 6-digit code and try again.",
+    };
+  }
+
+  if (lower.includes("email not confirmed")) {
+    return {
+      code: "EMAIL_NOT_CONFIRMED",
+      message: "Please verify your email address with your OTP code before signing in.",
+    };
+  }
+
+  if (lower.includes("invalid login credentials") || context === "login") {
+    return {
+      code: "INVALID_CREDENTIALS",
+      message: "Invalid email or password. Please check your credentials and try again.",
+    };
+  }
+
+  if (lower.includes("smtp") || lower.includes("sending") || lower.includes("email provider")) {
+    return {
+      code: "EMAIL_DELIVERY_FAILED",
+      message:
+        "Email delivery could not be completed. Verify Supabase custom SMTP and Resend configuration.",
+    };
+  }
+
+  if (context === "recovery") {
+    return {
+      code: "RECOVERY_FAILED",
+      message: "Unable to verify recovery code. Please check the code or request a new one.",
+    };
+  }
+
+  if (context === "password_update") {
+    return {
+      code: "PASSWORD_UPDATE_FAILED",
+      message: "Unable to update password. Ensure your recovery session is active and try again.",
+    };
+  }
+
+  return {
+    code: "AUTH_ERROR",
+    message: "Authentication request could not be completed. Please try again.",
+  };
+}
