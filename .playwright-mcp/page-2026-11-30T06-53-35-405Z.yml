@@ -1,0 +1,466 @@
+- generic [active] [ref=f1e1]:
+  - link "Skip to main content" [ref=f1e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - banner [ref=f1e3]:
+    - generic [ref=f1e5]:
+      - link "STARKVEN Technologies" [ref=f1e6] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f1e11]:
+          - generic [ref=f1e12]: STARKVEN
+          - generic [ref=f1e13]: Technologies
+      - navigation "Primary navigation" [ref=f1e14]:
+        - list [ref=f1e15]:
+          - listitem [ref=f1e16]:
+            - link "Home" [ref=f1e17] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f1e19]:
+            - link "About" [ref=f1e20] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=f1e22]:
+            - link "Services" [ref=f1e23] [cursor=pointer]:
+              - /url: /services
+          - listitem [ref=f1e25]:
+            - link "Packages" [ref=f1e26] [cursor=pointer]:
+              - /url: /packages
+          - listitem [ref=f1e29]:
+            - link "Work" [ref=f1e30] [cursor=pointer]:
+              - /url: /work
+          - listitem [ref=f1e32]:
+            - link "Growth" [ref=f1e33] [cursor=pointer]:
+              - /url: /growth
+          - listitem [ref=f1e35]:
+            - link "Insights" [ref=f1e36] [cursor=pointer]:
+              - /url: /insights
+          - listitem [ref=f1e38]:
+            - link "Contact" [ref=f1e39] [cursor=pointer]:
+              - /url: /contact
+      - generic [ref=f1e41]:
+        - button "Switch to dark theme" [ref=f1e42] [cursor=pointer]
+        - generic [ref=f1e45]:
+          - link "Login" [ref=f1e46] [cursor=pointer]:
+            - /url: /login
+          - link "Create Account" [ref=f1e47] [cursor=pointer]:
+            - /url: /signup
+          - link "Start a Project" [ref=f1e49] [cursor=pointer]:
+            - /url: /contact
+  - main [ref=f1e51]:
+    - generic [ref=f1e53]:
+      - link "Back to Home" [ref=f1e54] [cursor=pointer]:
+        - /url: /
+      - paragraph [ref=f1e58]: Packages & Pricing
+      - heading "Transparent agency packages built for growing businesses." [level=1] [ref=f1e59]
+      - paragraph [ref=f1e60]: Compare Launch, Growth, and Gold—with one-time setup fees separated from monthly retainers and an interactive first-month estimator.
+    - generic [ref=f1e62]:
+      - generic [ref=f1e63]:
+        - generic [ref=f1e64]:
+          - paragraph [ref=f1e65]: Packages & Pricing
+          - heading "Three clear packages with setup & monthly fees separated." [level=2] [ref=f1e66]
+        - paragraph [ref=f1e67]: Transparent agency fees without hidden retainers. Advertising budgets, domain registration, hosting upgrades, and paid APIs remain separate.
+      - generic [ref=f1e68]:
+        - article [ref=f1e69]:
+          - generic [ref=f1e70]:
+            - generic [ref=f1e71]:
+              - generic [ref=f1e72]: PKG—01
+              - generic [ref=f1e73]: Agency Package
+            - heading "STARKVEN Launch" [level=3] [ref=f1e74]
+            - paragraph [ref=f1e75]: Small businesses starting their online presence.
+            - generic [ref=f1e76]:
+              - generic [ref=f1e77]:
+                - paragraph [ref=f1e78]: One-time Setup
+                - paragraph [ref=f1e79]: ₹4,999
+              - generic [ref=f1e80]:
+                - paragraph [ref=f1e81]: Monthly Service
+                - paragraph [ref=f1e82]: ₹4,999
+            - generic [ref=f1e83]:
+              - generic [ref=f1e84]:
+                - paragraph [ref=f1e85]: Social Media (Organic)
+                - list [ref=f1e86]:
+                  - listitem [ref=f1e87]:
+                    - generic [ref=f1e90]: 6 social media posts per month
+                  - listitem [ref=f1e91]:
+                    - generic [ref=f1e94]: 2 reels per month
+                  - listitem [ref=f1e95]:
+                    - generic [ref=f1e98]: Instagram publishing
+                  - listitem [ref=f1e99]:
+                    - generic [ref=f1e102]: YouTube Shorts publishing
+                  - listitem [ref=f1e103]:
+                    - generic [ref=f1e106]: Basic content calendar
+                  - listitem [ref=f1e107]:
+                    - generic [ref=f1e110]: Captions and hashtags
+              - generic [ref=f1e111]:
+                - paragraph [ref=f1e112]: "Instagram Advertising (Paid Ads: Instagram Only)"
+                - list [ref=f1e113]:
+                  - listitem [ref=f1e114]:
+                    - generic [ref=f1e117]: One Instagram campaign setup
+                  - listitem [ref=f1e118]:
+                    - generic [ref=f1e121]: Basic campaign management
+                  - listitem [ref=f1e122]:
+                    - generic [ref=f1e125]: One active campaign at a time
+              - generic [ref=f1e126]:
+                - paragraph [ref=f1e127]: Website
+                - list [ref=f1e128]:
+                  - listitem [ref=f1e129]:
+                    - generic [ref=f1e132]: One-page landing website
+                  - listitem [ref=f1e133]:
+                    - generic [ref=f1e136]: Mobile responsive layout
+                  - listitem [ref=f1e137]:
+                    - generic [ref=f1e140]: WhatsApp enquiry button
+                  - listitem [ref=f1e141]:
+                    - generic [ref=f1e144]: Contact form
+                  - listitem [ref=f1e145]:
+                    - generic [ref=f1e148]: Basic SEO structure
+                  - listitem [ref=f1e149]:
+                    - generic [ref=f1e152]: Free deployment subdomain
+              - generic [ref=f1e153]:
+                - paragraph [ref=f1e154]: Reporting
+                - list [ref=f1e155]:
+                  - listitem [ref=f1e156]:
+                    - generic [ref=f1e159]: Basic monthly activity report
+              - generic [ref=f1e160]:
+                - paragraph [ref=f1e161]: Not Included (Separate)
+                - list [ref=f1e162]:
+                  - listitem [ref=f1e163]: • Custom domain registration
+                  - listitem [ref=f1e164]: • Paid hosting beyond included free-tier deployment
+                  - listitem [ref=f1e165]: • Instagram advertising budget (paid directly to Meta)
+                  - listitem [ref=f1e166]: • Paid API usage & premium third-party subscriptions
+          - link "Select STARKVEN Launch" [ref=f1e168] [cursor=pointer]:
+            - /url: /contact?package=starkven-launch
+        - article [ref=f1e173]:
+          - generic [ref=f1e174]:
+            - generic [ref=f1e175]:
+              - generic [ref=f1e176]: PKG—02
+              - generic [ref=f1e177]: Recommended
+            - heading "STARKVEN Growth" [level=3] [ref=f1e178]
+            - paragraph [ref=f1e179]: Businesses wanting a professional website, consistent content, and basic automation.
+            - generic [ref=f1e180]:
+              - generic [ref=f1e181]:
+                - paragraph [ref=f1e182]: One-time Setup
+                - paragraph [ref=f1e183]: ₹7,999
+              - generic [ref=f1e184]:
+                - paragraph [ref=f1e185]: Monthly Service
+                - paragraph [ref=f1e186]: ₹8,999
+            - generic [ref=f1e187]:
+              - generic [ref=f1e188]:
+                - paragraph [ref=f1e189]: Social Media (Organic)
+                - list [ref=f1e190]:
+                  - listitem [ref=f1e191]:
+                    - generic [ref=f1e194]: 8 posts per month
+                  - listitem [ref=f1e195]:
+                    - generic [ref=f1e198]: 4 reels per month
+                  - listitem [ref=f1e199]:
+                    - generic [ref=f1e202]: Instagram publishing
+                  - listitem [ref=f1e203]:
+                    - generic [ref=f1e206]: YouTube Shorts publishing
+                  - listitem [ref=f1e207]:
+                    - generic [ref=f1e210]: X publishing
+                  - listitem [ref=f1e211]:
+                    - generic [ref=f1e214]: Captions & content calendar
+              - generic [ref=f1e215]:
+                - paragraph [ref=f1e216]: "Instagram Advertising (Paid Ads: Instagram Only)"
+                - list [ref=f1e217]:
+                  - listitem [ref=f1e218]:
+                    - generic [ref=f1e221]: One active Instagram campaign
+                  - listitem [ref=f1e222]:
+                    - generic [ref=f1e225]: Campaign setup & basic management
+                  - listitem [ref=f1e226]:
+                    - generic [ref=f1e229]: Monthly campaign activity report
+              - generic [ref=f1e230]:
+                - paragraph [ref=f1e231]: Website
+                - list [ref=f1e232]:
+                  - listitem [ref=f1e233]:
+                    - generic [ref=f1e236]: Premium website up to 5 pages
+                  - listitem [ref=f1e237]:
+                    - generic [ref=f1e240]: Responsive architecture & professional UI/UX
+                  - listitem [ref=f1e241]:
+                    - generic [ref=f1e244]: Custom domain connection
+                  - listitem [ref=f1e245]:
+                    - generic [ref=f1e248]: WhatsApp integration & contact form
+                  - listitem [ref=f1e249]:
+                    - generic [ref=f1e252]: Basic SEO, deployment & launch support
+              - generic [ref=f1e253]:
+                - paragraph [ref=f1e254]: Automation (Scope-Bounded)
+                - list [ref=f1e255]:
+                  - listitem [ref=f1e256]:
+                    - generic [ref=f1e259]: One basic business automation
+                  - listitem [ref=f1e260]:
+                    - generic [ref=f1e263]: Website enquiry capture -> Google Sheets lead storage -> Email notification
+                  - listitem [ref=f1e264]:
+                    - generic [ref=f1e267]: Maximum 300 workflow executions per month
+              - generic [ref=f1e268]:
+                - paragraph [ref=f1e269]: Reporting
+                - list [ref=f1e270]:
+                  - listitem [ref=f1e271]:
+                    - generic [ref=f1e274]: Monthly performance report
+              - generic [ref=f1e275]:
+                - paragraph [ref=f1e276]: Not Included (Separate)
+                - list [ref=f1e277]:
+                  - listitem [ref=f1e278]: • Domain registration fee (paid separately by customer)
+                  - listitem [ref=f1e279]: • Paid hosting (separately quoted unless agreed)
+                  - listitem [ref=f1e280]: • Instagram advertising budget
+                  - listitem [ref=f1e281]: • Paid API usage & premium third-party subscriptions
+          - link "Select STARKVEN Growth" [ref=f1e283] [cursor=pointer]:
+            - /url: /contact?package=starkven-growth
+        - article [ref=f1e288]:
+          - generic [ref=f1e289]:
+            - generic [ref=f1e290]:
+              - generic [ref=f1e291]: PKG—03
+              - generic [ref=f1e292]: Agency Package
+            - heading "STARKVEN Gold" [level=3] [ref=f1e293]
+            - paragraph [ref=f1e294]: Businesses requiring a more complete digital growth system.
+            - generic [ref=f1e295]:
+              - generic [ref=f1e296]:
+                - paragraph [ref=f1e297]: One-time Setup
+                - paragraph [ref=f1e298]: ₹14,999
+              - generic [ref=f1e299]:
+                - paragraph [ref=f1e300]: Monthly Service
+                - paragraph [ref=f1e301]: ₹14,999
+            - generic [ref=f1e302]:
+              - generic [ref=f1e303]:
+                - paragraph [ref=f1e304]: Social Media (Organic)
+                - list [ref=f1e305]:
+                  - listitem [ref=f1e306]:
+                    - generic [ref=f1e309]: 12 posts per month
+                  - listitem [ref=f1e310]:
+                    - generic [ref=f1e313]: 8 reels per month
+                  - listitem [ref=f1e314]:
+                    - generic [ref=f1e317]: Instagram publishing
+                  - listitem [ref=f1e318]:
+                    - generic [ref=f1e321]: YouTube Shorts publishing
+                  - listitem [ref=f1e322]:
+                    - generic [ref=f1e325]: X publishing
+                  - listitem [ref=f1e326]:
+                    - generic [ref=f1e329]: Content calendar, captions & creative planning
+              - generic [ref=f1e330]:
+                - paragraph [ref=f1e331]: "Instagram Advertising (Paid Ads: Instagram Only)"
+                - list [ref=f1e332]:
+                  - listitem [ref=f1e333]:
+                    - generic [ref=f1e336]: Up to 2 active Instagram campaigns
+                  - listitem [ref=f1e337]:
+                    - generic [ref=f1e340]: Campaign setup & basic management
+                  - listitem [ref=f1e341]:
+                    - generic [ref=f1e344]: Monthly performance reporting
+              - generic [ref=f1e345]:
+                - paragraph [ref=f1e346]: Website
+                - list [ref=f1e347]:
+                  - listitem [ref=f1e348]:
+                    - generic [ref=f1e351]: Premium website up to 8 pages
+                  - listitem [ref=f1e352]:
+                    - generic [ref=f1e355]: Advanced UI/UX & responsive architecture
+                  - listitem [ref=f1e356]:
+                    - generic [ref=f1e359]: Custom domain connection & WhatsApp integration
+                  - listitem [ref=f1e360]:
+                    - generic [ref=f1e363]: Contact forms, basic SEO, website maintenance & launch support
+              - generic [ref=f1e364]:
+                - paragraph [ref=f1e365]: Automation (Scope-Bounded)
+                - list [ref=f1e366]:
+                  - listitem [ref=f1e367]:
+                    - generic [ref=f1e370]: Up to 2 basic business automations
+                  - listitem [ref=f1e371]:
+                    - generic [ref=f1e374]: Lead capture, Google Sheets workflows, email & follow-up notifications
+                  - listitem [ref=f1e375]:
+                    - generic [ref=f1e378]: Maximum 1,000 combined workflow executions per month
+              - generic [ref=f1e379]:
+                - paragraph [ref=f1e380]: Reporting & Support
+                - list [ref=f1e381]:
+                  - listitem [ref=f1e382]:
+                    - generic [ref=f1e385]: Monthly performance dashboard
+                  - listitem [ref=f1e386]:
+                    - generic [ref=f1e389]: Monthly business activity report
+                  - listitem [ref=f1e390]:
+                    - generic [ref=f1e393]: Priority support
+              - generic [ref=f1e394]:
+                - paragraph [ref=f1e395]: Not Included (Separate)
+                - list [ref=f1e396]:
+                  - listitem [ref=f1e397]: • Domain registration & paid hosting upgrades
+                  - listitem [ref=f1e398]: • Instagram advertising budget
+                  - listitem [ref=f1e399]: • AI API usage & WhatsApp Business Platform/API charges
+                  - listitem [ref=f1e400]: • Premium third-party subscriptions
+          - link "Select STARKVEN Gold" [ref=f1e402] [cursor=pointer]:
+            - /url: /contact?package=starkven-gold
+      - generic [ref=f1e407]:
+        - generic [ref=f1e408]:
+          - generic [ref=f1e409]:
+            - generic [ref=f1e410]: Interactive Package Estimator
+            - heading "Estimate Your First-Month & Recurring Investment" [level=3] [ref=f1e414]
+          - generic [ref=f1e415]: Estimate Only — Not a Final Invoice
+        - generic [ref=f1e416]:
+          - generic [ref=f1e417]:
+            - generic [ref=f1e418]:
+              - paragraph [ref=f1e419]: 1. Select Package
+              - generic [ref=f1e420]:
+                - button [ref=f1e421] [cursor=pointer]:
+                  - paragraph [ref=f1e422]: PKG—01
+                  - paragraph [ref=f1e423]: STARKVEN Launch
+                  - paragraph [ref=f1e424]: ₹4,999 setup + ₹4,999/mo
+                - button [pressed] [ref=f1e425] [cursor=pointer]:
+                  - paragraph [ref=f1e426]: PKG—02
+                  - paragraph [ref=f1e427]: STARKVEN Growth
+                  - paragraph [ref=f1e428]: ₹7,999 setup + ₹8,999/mo
+                - button [ref=f1e429] [cursor=pointer]:
+                  - paragraph [ref=f1e430]: PKG—03
+                  - paragraph [ref=f1e431]: STARKVEN Gold
+                  - paragraph [ref=f1e432]: ₹14,999 setup + ₹14,999/mo
+            - generic [ref=f1e433]:
+              - generic [ref=f1e434]:
+                - generic [ref=f1e435]:
+                  - paragraph [ref=f1e436]: 2. Optional Instagram Advertising Budget (Paid to Meta)
+                  - paragraph [ref=f1e437]: "Suggested initial test: ₹300/day for 7 days (not a guaranteed platform minimum)."
+                - generic [ref=f1e438] [cursor=pointer]:
+                  - checkbox "Include Ad Test" [checked] [ref=f1e439]
+                  - generic [ref=f1e440]: Include Ad Test
+              - generic [ref=f1e441]:
+                - generic [ref=f1e442]:
+                  - generic [ref=f1e443]: Daily Budget (₹ / day)
+                  - spinbutton "Daily Budget (₹ / day)" [ref=f1e444]: "300"
+                - generic [ref=f1e445]:
+                  - generic [ref=f1e446]: Campaign Days
+                  - spinbutton "Campaign Days" [ref=f1e447]: "7"
+            - generic [ref=f1e448]:
+              - generic [ref=f1e449]:
+                - generic [ref=f1e450]: Domain Estimate (₹, optional)
+                - spinbutton "Domain Estimate (₹, optional)" [ref=f1e451]: "0"
+              - generic [ref=f1e452]:
+                - generic [ref=f1e453]: Hosting Estimate (₹/mo, optional)
+                - spinbutton "Hosting Estimate (₹/mo, optional)" [ref=f1e454]: "0"
+              - generic [ref=f1e455]:
+                - generic [ref=f1e456]: Extra Automation / API (₹, optional)
+                - spinbutton "Extra Automation / API (₹, optional)" [ref=f1e457]: "0"
+          - generic [ref=f1e458]:
+            - generic [ref=f1e459]:
+              - paragraph [ref=f1e460]: Estimate Breakdown · STARKVEN Growth
+              - generic [ref=f1e461]:
+                - generic [ref=f1e462]:
+                  - term [ref=f1e463]: One-time Setup Fee
+                  - definition [ref=f1e464]: ₹7,999
+                - generic [ref=f1e465]:
+                  - term [ref=f1e466]: B. Recurring Monthly Service Cost
+                  - definition [ref=f1e467]: ₹8,999 / mo
+                - generic [ref=f1e468]:
+                  - term [ref=f1e469]: C. Customer-Paid Ad Budget (Meta)
+                  - definition [ref=f1e470]: ₹2,100
+                - generic [ref=f1e471]:
+                  - term [ref=f1e472]: D. Third-Party Expenses (Domain/Host/API)
+                  - definition [ref=f1e473]: ₹0
+              - generic [ref=f1e474]:
+                - paragraph [ref=f1e475]: A. First-Month Estimated Total (Before Applicable GST)
+                - paragraph [ref=f1e476]: ₹19,098
+                - paragraph [ref=f1e477]: Agency fees (₹16,998) + Third-party & ad estimates (₹2,100)
+            - generic [ref=f1e478]:
+              - link "Request a Quote" [ref=f1e479] [cursor=pointer]:
+                - /url: /contact?package=starkven-growth&estimate=19098
+              - paragraph [ref=f1e484]: Domain & API values are user-entered estimates. Final scope is confirmed in a written proposal.
+      - generic [ref=f1e485]:
+        - generic [ref=f1e486]: Important Pricing & Platform Disclosures
+        - list [ref=f1e490]:
+          - listitem [ref=f1e491]:
+            - generic [ref=f1e493]: Instagram advertising budget is not included in package fees.
+          - listitem [ref=f1e494]:
+            - generic [ref=f1e496]: Customers pay Meta directly using their own advertising account.
+          - listitem [ref=f1e497]:
+            - generic [ref=f1e499]: "Suggested initial advertising test: ₹300/day for 7 days (a suggested test budget, not a guaranteed platform minimum; actual minimums vary by account and campaign settings)."
+          - listitem [ref=f1e500]:
+            - generic [ref=f1e502]: Paid advertising included in packages covers Instagram only—YouTube and X paid ads are not included.
+          - listitem [ref=f1e503]:
+            - generic [ref=f1e505]: Organic content publishing covers Instagram, YouTube Shorts, and X according to the selected package.
+          - listitem [ref=f1e506]:
+            - generic [ref=f1e508]: Domain registration is paid separately by the customer; the customer owns their domain and registrar account.
+          - listitem [ref=f1e509]:
+            - generic [ref=f1e511]: Hosting charges are separate unless explicitly included in an agreed arrangement.
+          - listitem [ref=f1e512]:
+            - generic [ref=f1e514]: AI API usage, WhatsApp Business Platform/API charges, paid automation tools, and premium integrations are separately billed.
+          - listitem [ref=f1e515]:
+            - generic [ref=f1e517]: GST or applicable taxes are handled transparently on final invoices.
+          - listitem [ref=f1e518]:
+            - generic [ref=f1e520]: Additional work outside package scope requires explicit customer approval.
+        - generic [ref=f1e521]:
+          - text: Need a custom multi-workflow or enterprise build?
+          - link "Request a custom quote" [ref=f1e522] [cursor=pointer]:
+            - /url: /contact
+          - text: .
+  - contentinfo [ref=f1e523]:
+    - generic [ref=f1e524]:
+      - generic [ref=f1e525]:
+        - generic [ref=f1e526]:
+          - link "STARKVEN Technologies" [ref=f1e527] [cursor=pointer]:
+            - /url: /
+            - generic [ref=f1e532]:
+              - generic [ref=f1e533]: STARKVEN
+              - generic [ref=f1e534]: Technologies
+          - paragraph [ref=f1e535]: Building Ideas. Engineering the Future. Digital Growth & Technology Agency helping businesses build stronger digital foundations across web development, marketing, automation, and data intelligence.
+          - generic [ref=f1e536]:
+            - paragraph [ref=f1e537]:
+              - generic [ref=f1e541]: Hyderabad, India — Serving India & International Clients
+            - paragraph [ref=f1e542]:
+              - link "hello@starkventechnologies.com" [ref=f1e546] [cursor=pointer]:
+                - /url: mailto:hello@starkventechnologies.com
+          - generic [ref=f1e547]:
+            - link "Instagram" [ref=f1e548] [cursor=pointer]:
+              - /url: https://instagram.com
+            - link "YouTube" [ref=f1e549] [cursor=pointer]:
+              - /url: https://youtube.com
+            - link "X" [ref=f1e550] [cursor=pointer]:
+              - /url: https://x.com
+            - link "LinkedIn" [ref=f1e551] [cursor=pointer]:
+              - /url: https://linkedin.com
+        - generic [ref=f1e552]:
+          - generic [ref=f1e553]:
+            - heading "Company" [level=3] [ref=f1e554]
+            - list [ref=f1e555]:
+              - listitem [ref=f1e556]:
+                - link "Home" [ref=f1e557] [cursor=pointer]:
+                  - /url: /
+              - listitem [ref=f1e558]:
+                - link "About" [ref=f1e559] [cursor=pointer]:
+                  - /url: /about
+              - listitem [ref=f1e560]:
+                - link "Packages & Estimator" [ref=f1e561] [cursor=pointer]:
+                  - /url: /packages
+              - listitem [ref=f1e562]:
+                - link "Work" [ref=f1e563] [cursor=pointer]:
+                  - /url: /work
+              - listitem [ref=f1e564]:
+                - link "Growth" [ref=f1e565] [cursor=pointer]:
+                  - /url: /growth
+              - listitem [ref=f1e566]:
+                - link "Insights" [ref=f1e567] [cursor=pointer]:
+                  - /url: /insights
+              - listitem [ref=f1e568]:
+                - link "FAQ" [ref=f1e569] [cursor=pointer]:
+                  - /url: /faq
+              - listitem [ref=f1e570]:
+                - link "Contact" [ref=f1e571] [cursor=pointer]:
+                  - /url: /contact
+          - generic [ref=f1e572]:
+            - heading "Services" [level=3] [ref=f1e573]
+            - list [ref=f1e574]:
+              - listitem [ref=f1e575]:
+                - link "Web & Digital Presence" [ref=f1e576] [cursor=pointer]:
+                  - /url: /services/web-development
+              - listitem [ref=f1e577]:
+                - link "Digital Marketing & Growth" [ref=f1e578] [cursor=pointer]:
+                  - /url: /services/digital-marketing
+              - listitem [ref=f1e579]:
+                - link "AI & Business Automation" [ref=f1e580] [cursor=pointer]:
+                  - /url: /services/business-automation
+              - listitem [ref=f1e581]:
+                - link "Data & Business Intelligence" [ref=f1e582] [cursor=pointer]:
+                  - /url: /services/data-intelligence
+          - generic [ref=f1e583]:
+            - heading "Portal & Legal" [level=3] [ref=f1e584]
+            - list [ref=f1e585]:
+              - listitem [ref=f1e586]:
+                - link "Client Login" [ref=f1e587] [cursor=pointer]:
+                  - /url: /login
+              - listitem [ref=f1e588]:
+                - link "Create Account" [ref=f1e589] [cursor=pointer]:
+                  - /url: /signup
+              - listitem [ref=f1e590]:
+                - link "Privacy Policy" [ref=f1e591] [cursor=pointer]:
+                  - /url: /privacy
+              - listitem [ref=f1e592]:
+                - link "Terms & Conditions" [ref=f1e593] [cursor=pointer]:
+                  - /url: /terms
+      - generic [ref=f1e594]:
+        - paragraph [ref=f1e595]: © 2026 STARKVEN Technologies. All rights reserved.
+        - paragraph [ref=f1e596]: Building Ideas. Engineering the Future.
+  - alert [ref=f1e597]

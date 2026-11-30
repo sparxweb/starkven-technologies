@@ -1,27 +1,29 @@
+export interface PackageCategoryBlock {
+  category: string;
+  items: string[];
+}
+
 export interface AgencyPackage {
   id: string;
   code: string;
   name: string;
-  billingType: "one-time" | "monthly";
-  startingPriceInr: number;
-  priceLabel: string;
+  recommended?: boolean;
+  setupFeeInr: number;
+  monthlyFeeInr: number;
+  setupFeeLabel: string;
+  monthlyFeeLabel: string;
+  target: string;
   summary: string;
-  deliverables: string[];
-  projectScope: string;
-  durationEstimate: string;
-  revisions: string;
-  support: string;
-  exclusions: string;
-  thirdPartyCharges: string;
-  paymentTerms: string;
+  includedBlocks: PackageCategoryBlock[];
+  notIncluded: string[];
+  automationExecutionLimit: number | null;
+  importantNote?: string;
 }
-
-export type OfferType = "launch" | "first_customer" | "seasonal" | "coupon";
 
 export interface PromotionalOffer {
   id: string;
   title: string;
-  type: OfferType;
+  type: "launch" | "first_customer" | "seasonal" | "coupon";
   couponCode?: string;
   discountType: "percentage" | "fixed_inr";
   discountValue: number;
@@ -33,105 +35,208 @@ export interface PromotionalOffer {
 
 export const AGENCY_PACKAGES: AgencyPackage[] = [
   {
-    id: "starkven-launch-website",
+    id: "starkven-launch",
     code: "PKG—01",
-    name: "STARKVEN Launch Website",
-    billingType: "one-time",
-    startingPriceInr: 7999,
-    priceLabel: "₹7,999",
+    name: "STARKVEN Launch",
+    setupFeeInr: 4999,
+    monthlyFeeInr: 4999,
+    setupFeeLabel: "₹4,999",
+    monthlyFeeLabel: "₹4,999",
+    target: "Small businesses starting their online presence.",
     summary:
-      "A fast, responsive business website engineered to establish credibility, present services clearly, and capture customer enquiries.",
-    deliverables: [
-      "Up to 5 structured pages (Home, About, Services, Work/Gallery, Contact)",
-      "Responsive mobile, tablet, and desktop layouts",
-      "Technical SEO foundations (meta tags, semantic HTML, sitemap)",
-      "Validated contact/enquiry form integration",
+      "A focused entry package combining a responsive one-page website, consistent social publishing, and one starter Instagram campaign.",
+    includedBlocks: [
+      {
+        category: "Social Media (Organic)",
+        items: [
+          "6 social media posts per month",
+          "2 reels per month",
+          "Instagram publishing",
+          "YouTube Shorts publishing",
+          "Basic content calendar",
+          "Captions and hashtags",
+        ],
+      },
+      {
+        category: "Instagram Advertising (Paid Ads: Instagram Only)",
+        items: [
+          "One Instagram campaign setup",
+          "Basic campaign management",
+          "One active campaign at a time",
+        ],
+      },
+      {
+        category: "Website",
+        items: [
+          "One-page landing website",
+          "Mobile responsive layout",
+          "WhatsApp enquiry button",
+          "Contact form",
+          "Basic SEO structure",
+          "Free deployment subdomain",
+        ],
+      },
+      {
+        category: "Reporting",
+        items: ["Basic monthly activity report"],
+      },
     ],
-    projectScope:
-      "Configurable starter scope for small businesses, consultants, clinics, restaurants, and local brands.",
-    durationEstimate: "10–14 working days after content & asset sign-off",
-    revisions: "2 structured design & copy revision rounds",
-    support: "14 days post-launch bug-fix & handover support",
-    exclusions: "Custom web applications, e-commerce payment gateways, paid stock photography",
-    thirdPartyCharges: "Domain registration, hosting, and email workspace billed at actuals to client",
-    paymentTerms: "50% project initiation, 50% prior to production deployment",
+    notIncluded: [
+      "Custom domain registration",
+      "Paid hosting beyond included free-tier deployment",
+      "Instagram advertising budget (paid directly to Meta)",
+      "Paid API usage & premium third-party subscriptions",
+    ],
+    automationExecutionLimit: null,
   },
   {
     id: "starkven-growth",
     code: "PKG—02",
     name: "STARKVEN Growth",
-    billingType: "monthly",
-    startingPriceInr: 4999,
-    priceLabel: "₹4,999 / month",
+    recommended: true,
+    setupFeeInr: 7999,
+    monthlyFeeInr: 8999,
+    setupFeeLabel: "₹7,999",
+    monthlyFeeLabel: "₹8,999",
+    target:
+      "Businesses wanting a professional website, consistent content, and basic automation.",
     summary:
-      "Ongoing digital marketing, content systems, and local search hygiene to maintain a consistent brand presence.",
-    deliverables: [
-      "Monthly content calendar & creative graphic direction",
-      "Structured social media posts & short-form reel planning",
-      "On-page & local SEO updates across key service pages",
-      "Monthly digital performance summary report",
+      "Our recommended growth system pairing a 5-page website, multi-platform organic content, Instagram campaign management, and enquiry automation.",
+    includedBlocks: [
+      {
+        category: "Social Media (Organic)",
+        items: [
+          "8 posts per month",
+          "4 reels per month",
+          "Instagram publishing",
+          "YouTube Shorts publishing",
+          "X publishing",
+          "Captions & content calendar",
+        ],
+      },
+      {
+        category: "Instagram Advertising (Paid Ads: Instagram Only)",
+        items: [
+          "One active Instagram campaign",
+          "Campaign setup & basic management",
+          "Monthly campaign activity report",
+        ],
+      },
+      {
+        category: "Website",
+        items: [
+          "Premium website up to 5 pages",
+          "Responsive architecture & professional UI/UX",
+          "Custom domain connection",
+          "WhatsApp integration & contact form",
+          "Basic SEO, deployment & launch support",
+        ],
+      },
+      {
+        category: "Automation (Scope-Bounded)",
+        items: [
+          "One basic business automation",
+          "Website enquiry capture -> Google Sheets lead storage -> Email notification",
+          "Maximum 300 workflow executions per month",
+        ],
+      },
+      {
+        category: "Reporting",
+        items: ["Monthly performance report"],
+      },
     ],
-    projectScope:
-      "Configurable monthly retainer; deliverables scale with channel count and campaign volume.",
-    durationEstimate: "Monthly recurring cycle (minimum 3-month recommended cadence)",
-    revisions: "2 creative revision passes per content batch",
-    support: "Scheduled weekly check-ins & email support",
-    exclusions: "Paid ad media spend, influencer fees, on-site video shoots",
-    thirdPartyCharges: "Meta/Google ad budgets paid directly by client to the ad platform",
-    paymentTerms: "Monthly advance prior to cycle start",
+    notIncluded: [
+      "Domain registration fee (paid separately by customer)",
+      "Paid hosting (separately quoted unless agreed)",
+      "Instagram advertising budget",
+      "Paid API usage & premium third-party subscriptions",
+    ],
+    automationExecutionLimit: 300,
+    importantNote:
+      "Domain connection and configuration are included; domain registration is paid separately by the customer.",
   },
   {
-    id: "starkven-intelligence",
+    id: "starkven-gold",
     code: "PKG—03",
-    name: "STARKVEN Intelligence",
-    billingType: "one-time",
-    startingPriceInr: 5999,
-    priceLabel: "₹5,999",
+    name: "STARKVEN Gold",
+    setupFeeInr: 14999,
+    monthlyFeeInr: 14999,
+    setupFeeLabel: "₹14,999",
+    monthlyFeeLabel: "₹14,999",
+    target: "Businesses requiring a more complete digital growth system.",
     summary:
-      "Data cleaning, Excel automation, and interactive Power BI dashboards turning fragmented spreadsheets into weekly clarity.",
-    deliverables: [
-      "Audit & cleaning of source CSV / Excel datasets",
-      "Standardized data model for sales, pipeline, or operations",
-      "Interactive Power BI dashboard (up to 3 focused report views)",
-      "Walkthrough & handover documentation",
+      "Comprehensive digital presence, higher-cadence organic content across Instagram, YouTube Shorts, and X, up to 2 Instagram campaigns, and dual automation workflows.",
+    includedBlocks: [
+      {
+        category: "Social Media (Organic)",
+        items: [
+          "12 posts per month",
+          "8 reels per month",
+          "Instagram publishing",
+          "YouTube Shorts publishing",
+          "X publishing",
+          "Content calendar, captions & creative planning",
+        ],
+      },
+      {
+        category: "Instagram Advertising (Paid Ads: Instagram Only)",
+        items: [
+          "Up to 2 active Instagram campaigns",
+          "Campaign setup & basic management",
+          "Monthly performance reporting",
+        ],
+      },
+      {
+        category: "Website",
+        items: [
+          "Premium website up to 8 pages",
+          "Advanced UI/UX & responsive architecture",
+          "Custom domain connection & WhatsApp integration",
+          "Contact forms, basic SEO, website maintenance & launch support",
+        ],
+      },
+      {
+        category: "Automation (Scope-Bounded)",
+        items: [
+          "Up to 2 basic business automations",
+          "Lead capture, Google Sheets workflows, email & follow-up notifications",
+          "Maximum 1,000 combined workflow executions per month",
+        ],
+      },
+      {
+        category: "Reporting & Support",
+        items: [
+          "Monthly performance dashboard",
+          "Monthly business activity report",
+          "Priority support",
+        ],
+      },
     ],
-    projectScope:
-      "Initial BI project scope for businesses consolidating recurring operational or sales spreadsheets.",
-    durationEstimate: "7–12 working days depending on source data cleanliness",
-    revisions: "2 layout & metric-definition refinement rounds",
-    support: "14 days post-delivery formula & refresh assistance",
-    exclusions: "Enterprise data warehouse migrations, paid ERP connectors",
-    thirdPartyCharges: "Power BI Pro / Fabric licenses billed directly by Microsoft if required",
-    paymentTerms: "50% on kickoff, 50% on dashboard delivery",
-  },
-  {
-    id: "starkven-automation",
-    code: "PKG—04",
-    name: "STARKVEN Automation",
-    billingType: "one-time",
-    startingPriceInr: 5000,
-    priceLabel: "₹5,000",
-    summary:
-      "Practical workflow automation connecting website enquiries, notifications, spreadsheets, and FAQ triage.",
-    deliverables: [
-      "1 core end-to-end workflow (e.g., enquiry -> sheet/CRM -> alert)",
-      "Structured input validation & error handling",
-      "Automated email/notification templates",
-      "Testing & operational handover guide",
+    notIncluded: [
+      "Domain registration & paid hosting upgrades",
+      "Instagram advertising budget",
+      "AI API usage & WhatsApp Business Platform/API charges",
+      "Premium third-party subscriptions",
     ],
-    projectScope:
-      "Starter automation project scope; multi-system or custom AI assistant workflows are quoted per requirement.",
-    durationEstimate: "5–10 working days",
-    revisions: "2 workflow logic & message refinement rounds",
-    support: "14 days post-launch monitoring & handover support",
-    exclusions: "Custom model training, third-party SaaS subscription fees",
-    thirdPartyCharges: "API usage (LLM tokens, WhatsApp Business API, automation tools) billed at actuals",
-    paymentTerms: "50% on kickoff, 50% on workflow activation",
+    automationExecutionLimit: 1000,
   },
 ];
 
+export const PRICING_DISCLOSURES: string[] = [
+  "Instagram advertising budget is not included in package fees.",
+  "Customers pay Meta directly using their own advertising account.",
+  "Suggested initial advertising test: ₹300/day for 7 days (a suggested test budget, not a guaranteed platform minimum; actual minimums vary by account and campaign settings).",
+  "Paid advertising included in packages covers Instagram only—YouTube and X paid ads are not included.",
+  "Organic content publishing covers Instagram, YouTube Shorts, and X according to the selected package.",
+  "Domain registration is paid separately by the customer; the customer owns their domain and registrar account.",
+  "Hosting charges are separate unless explicitly included in an agreed arrangement.",
+  "AI API usage, WhatsApp Business Platform/API charges, paid automation tools, and premium integrations are separately billed.",
+  "GST or applicable taxes are handled transparently on final invoices.",
+  "Additional work outside package scope requires explicit customer approval.",
+];
+
 /**
- * Configurable promotional offers (managed via Admin in Phase 5).
- * Intentionally empty until genuine offers are activated — never fabricate discounts.
+ * Centrally stored configurable promotional offers (editable from Admin in Phase 5).
+ * Empty until genuine offers are activated — never fabricate discounts or countdowns.
  */
 export const ACTIVE_PROMOTIONS: PromotionalOffer[] = [];

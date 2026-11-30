@@ -17,174 +17,175 @@ export interface ProcessStage {
 }
 
 export interface FaqItem {
+  topic: string;
   question: string;
   answer: string;
 }
 
 export const GROWTH_BENEFITS: GrowthBenefit[] = [
   {
-    title: "Professional Website",
+    title: "Stronger Digital Presence",
     summary:
-      "Builds immediate credibility, communicates your services clearly, and gives visitors an effortless way to enquire.",
-    practicalOutcome: "Replaces outdated pages with fast, mobile-ready positioning.",
+      "Establish a cohesive, trustworthy brand impression across your website and social channels.",
+    practicalOutcome: "Replaces fragmented links with clear positioning.",
   },
   {
-    title: "Search Engine Foundations (SEO)",
+    title: "Consistent Online Content",
     summary:
-      "Structures headings, metadata, and service pages so customers can discover relevant business information through search engines.",
-    practicalOutcome: "Clean technical discoverability without artificial ranking guarantees.",
+      "Maintain regular publishing across Instagram, YouTube Shorts, and X according to your package.",
+    practicalOutcome: "Repeatable monthly content calendar and creative direction.",
   },
   {
-    title: "Social Media Systems",
+    title: "Better Customer Enquiry Management",
     summary:
-      "Builds a consistent brand presence, communicates active offers, and helps your team understand audience engagement.",
-    practicalOutcome: "Repeatable weekly publishing backed by clear creative direction.",
+      "Capture website enquiries cleanly with WhatsApp buttons, validated forms, and automated notifications.",
+    practicalOutcome: "Fewer missed enquiries and faster follow-ups.",
   },
   {
-    title: "Workflow Automation",
+    title: "Professional Business Website",
     summary:
-      "Reduces repetitive manual copy-pasting and helps organise incoming customer enquiries across forms, sheets, and calendars.",
-    practicalOutcome: "Faster, more consistent acknowledgements and fewer missed follow-ups.",
+      "Give visitors fast mobile access to your services, pricing clarity, and contact options.",
+    practicalOutcome: "Works 24/7 as a clear digital storefront.",
   },
   {
-    title: "Analytics & BI",
+    title: "More Organised Business Processes",
     summary:
-      "Helps business owners understand website performance, lead sources, and operational numbers to make informed decisions.",
-    practicalOutcome: "Replaces fragmented manual spreadsheets with clear weekly views.",
+      "Reduce manual copy-pasting with scope-bounded Google Sheets and email notification workflows.",
+    practicalOutcome: "Saves team time on repetitive intake tasks.",
   },
   {
-    title: "Lead Management",
+    title: "Better Reporting & Visibility",
     summary:
-      "Organises incoming enquiries in one place so sales and service teams can track status and follow-ups cleanly.",
-    practicalOutcome: "Clear accountability from initial enquiry to project kickoff.",
+      "Review monthly activity reports, campaign summaries, and clean BI dashboards.",
+    practicalOutcome: "Data-informed decisions without guaranteed-ranking gimmicks.",
   },
 ];
 
 export const INDUSTRIES_SERVED: IndustryCase[] = [
   {
     industry: "Real Estate",
-    problem: "Cluttered property portals and slow mobile pages lose serious buyer enquiries.",
-    solution: "Editorial project showcases with configuration filters and direct site-visit routing.",
+    problem: "Cluttered portals and slow mobile pages lose serious buyer enquiries.",
+    solution: "Editorial project showcases with unit filters and direct site-visit routing.",
   },
   {
     industry: "Education & Coaching",
-    problem: "Parents and students call repeatedly for batch timings and syllabus details buried in PDFs.",
-    solution: "Structured course portals with clear batch schedules and guided admission intake.",
+    problem: "Students and parents repeatedly call for batch timings buried in PDFs.",
+    solution: "Structured course portals with clear schedules and guided admission forms.",
   },
   {
-    industry: "Restaurants & Hospitality",
-    problem: "Unreadable image menus and over-reliance on third-party apps weaken direct brand loyalty.",
-    solution: "Mobile-first digital menus, local search clarity, and direct table/event enquiries.",
+    industry: "Restaurants",
+    problem: "Unreadable image menus and aggregator dependency weaken direct brand loyalty.",
+    solution: "Mobile-first digital menus, local SEO hygiene, and direct table enquiries.",
   },
   {
     industry: "Consultants",
-    problem: "Generic websites fail to communicate domain authority or qualify prospective clients.",
-    solution: "Editorial positioning, clear service scopes, and structured discovery call intake.",
+    problem: "Generic websites fail to communicate expertise or qualify discovery calls.",
+    solution: "Editorial positioning, clear service scopes, and structured enquiry intake.",
   },
   {
-    industry: "Startups",
-    problem: "Early teams need to ship credible product sites and internal workflows quickly without bloat.",
-    solution: "Modular Next.js architecture that scales smoothly from launch site to customer portal.",
+    industry: "Startups & SMBs",
+    problem: "Growing teams need credible web presence and organized lead workflows fast.",
+    solution: "Modular Next.js foundations that scale cleanly into a customer portal.",
   },
   {
-    industry: "E-Commerce",
-    problem: "Poor product discovery, slow mobile checkout pages, and disconnected sales spreadsheets.",
-    solution: "High-clarity storefronts paired with automated order and revenue reporting.",
-  },
-  {
-    industry: "Local Businesses",
-    problem: "Weak local search visibility and manual WhatsApp/phone enquiry tracking.",
-    solution: "Local SEO foundations, clear service pages, and organized enquiry capture.",
+    industry: "E-Commerce & Local Businesses",
+    problem: "Weak local discoverability and scattered spreadsheet sales tracking.",
+    solution: "Clean service pages, local SEO foundations, and automated BI reporting.",
   },
 ];
 
-export const SEVEN_STAGE_PROCESS: ProcessStage[] = [
+export const HOW_WE_WORK_STEPS: ProcessStage[] = [
   {
     step: "01",
     title: "Discovery",
-    description: "Understand your business model, customers, and operational bottlenecks.",
+    description: "Understand your business, audience, and operational bottlenecks.",
   },
   {
     step: "02",
-    title: "Strategy",
-    description: "Define site architecture, service positioning, and technical requirements.",
+    title: "Planning",
+    description: "Define package scope, site architecture, content plan, and milestones.",
   },
   {
     step: "03",
-    title: "Proposal",
-    description: "Agree on clear deliverables, starting scope, timeline, and payment milestones.",
+    title: "Design",
+    description: "Craft responsive layouts, typography hierarchy, and 2D motion.",
   },
   {
     step: "04",
-    title: "Design",
-    description: "Craft responsive 2D editorial layouts, mockups, and restrained motion.",
+    title: "Development",
+    description: "Build with Next.js, TypeScript, SEO structure, and workflow automation.",
   },
   {
     step: "05",
-    title: "Development",
-    description: "Engineer with TypeScript, Next.js, and verified security/SEO foundations.",
+    title: "Launch",
+    description: "Cross-device testing, domain connection, and production deployment.",
   },
   {
     step: "06",
-    title: "Launch",
-    description: "Cross-device testing, indexing checks, and clean production deployment.",
-  },
-  {
-    step: "07",
-    title: "Support",
-    description: "Post-launch handover, maintenance options, and ongoing portal visibility.",
+    title: "Improvement",
+    description: "Monthly reporting, content iteration, and ongoing portal visibility.",
   },
 ];
 
 export const AGENCY_FAQS: FaqItem[] = [
   {
-    question: "Are the listed package prices fixed for every business?",
+    topic: "Pricing",
+    question: "How are STARKVEN packages structured and priced?",
     answer:
-      "The prices shown (such as ₹7,999 for STARKVEN Launch Website) are starting prices for standard initial scopes. Final pricing is confirmed in a written proposal after Discovery based on your exact pages, integrations, and workflows.",
+      "We offer three clear packages—Launch (₹4,999 setup + ₹4,999/mo), Growth (₹7,999 setup + ₹8,999/mo), and Gold (₹14,999 setup + ₹14,999/mo). One-time setup fees and monthly service fees are always displayed separately, and GST/taxes apply as applicable.",
   },
   {
-    question: "How do payment terms work?",
+    topic: "Advertising costs",
+    question: "Is my Instagram ad budget included in the monthly fee?",
     answer:
-      "One-time projects typically follow a 50% initiation milestone and 50% prior to production launch. Monthly retainers such as STARKVEN Growth are billed in advance of each monthly cycle.",
+      "No. Paid advertising in our packages covers Instagram campaign setup and basic management only (not YouTube or X paid ads). Your advertising budget is paid directly by you to Meta via your own ad account. We suggest an initial test budget such as ₹300/day for 7 days, though actual platform minimums vary.",
   },
   {
-    question: "What are typical project timelines?",
+    topic: "Website domain",
+    question: "Who buys and owns the website domain?",
     answer:
-      "Starter websites usually take 10–14 working days after content and brand asset sign-off. Automation and BI projects typically take 5–12 working days depending on data complexity.",
+      "You purchase and own your domain registration directly in your registrar account. Domain connection and DNS configuration are included in STARKVEN Growth and Gold; Launch includes a free deployment subdomain.",
   },
   {
-    question: "How many revisions are included?",
+    topic: "Hosting",
+    question: "Are hosting charges included?",
     answer:
-      "Each starter package includes 2 structured revision rounds. Additional scope or post-approval layout changes are scoped transparently before work begins.",
+      "Starter deployments can use included free-tier hosting where eligible. Paid hosting upgrades or dedicated hosting environments are billed separately unless explicitly included in a written agreement.",
   },
   {
-    question: "Is ongoing maintenance included?",
+    topic: "Revisions",
+    question: "How do design and content revisions work?",
     answer:
-      "Every launch includes 14 days of post-launch handover and bug-fix support. Ongoing monthly maintenance, content updates, and feature additions can be added as a separate plan.",
+      "Each website and monthly content batch includes structured revision rounds agreed during project planning. Requests outside the agreed scope are quoted transparently for your approval before work starts.",
   },
   {
-    question: "Who owns the website, code, and domain?",
+    topic: "Delivery",
+    question: "What are typical delivery timelines?",
     answer:
-      "You own your domain, brand assets, content, and agreed project deliverables upon final milestone settlement. We recommend customer-owned hosting and database accounts.",
+      "Launch one-page websites typically deliver within 7–10 working days after content sign-off. Growth (up to 5 pages) and Gold (up to 8 pages) typically take 12–21 working days depending on scope and assets.",
   },
   {
-    question: "What third-party charges should we expect?",
+    topic: "Automation",
+    question: "What are the limits on included business automations?",
     answer:
-      "Third-party costs—such as domain registration, hosting, email workspace, Power BI licenses, paid ad spend, or AI/WhatsApp API usage—are billed directly to your accounts at actuals.",
+      "STARKVEN Growth includes 1 basic automation (up to 300 workflow executions/month). STARKVEN Gold includes up to 2 basic automations (up to 1,000 combined executions/month). Paid AI APIs, WhatsApp Business API charges, and third-party automation subscriptions are billed separately.",
   },
   {
-    question: "Can you help with hosting and deployment setup?",
+    topic: "Monthly services",
+    question: "Which platforms are covered under monthly social media?",
     answer:
-      "Yes. We configure deployment on your chosen hosting provider, connect your domain and SSL, and hand over full access without locking you into proprietary hosting.",
+      "Organic content publishing covers Instagram and YouTube Shorts in Launch, and Instagram, YouTube Shorts, and X in Growth and Gold. Paid ad management included in packages is strictly for Instagram.",
   },
   {
-    question: "Do you guarantee search rankings, leads, or sales?",
+    topic: "Payment",
+    question: "How do setup and monthly payments work?",
     answer:
-      "No ethical agency can guarantee search engine rankings, viral reach, or revenue figures. We guarantee clean technical execution, honest reporting, and structured conversion paths.",
+      "Setup fees are settled at project kickoff/milestones, and monthly service retainers are billed in advance of each monthly cycle. Any optional third-party costs are approved by you first.",
   },
   {
-    question: "How do we get started and track progress?",
+    topic: "Customer dashboard",
+    question: "What will the STARKVEN Customer Dashboard provide?",
     answer:
-      "Start by submitting a brief in the Contact section or creating an account for the upcoming Client Portal. Once a project begins, milestones, deliverables, and updates are tracked transparently.",
+      "In upcoming phases, verified clients will log into /portal to track project milestones, deliverables, website status, authorized Instagram insights, automation usage, and monthly reports.",
   },
 ];

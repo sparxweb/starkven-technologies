@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import { motion } from "framer-motion";
 import { AUTH_NAV_ITEMS, PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -20,69 +22,39 @@ export function BrandMark() {
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="28" height="28" rx="6" className="fill-text-primary" />
+      <rect width="28" height="28" rx="6" className="fill-[#101014] dark:fill-[#1C1C24]" />
       <path d="M7.5 19L13.2 9H19.4L13.7 19H7.5Z" className="fill-accent" />
-      <rect x="16.2" y="15.5" width="4.3" height="3.5" className="fill-bg" />
+      <rect x="16.2" y="15.5" width="4.3" height="3.5" className="fill-accent-lime" />
     </svg>
   );
 }
 
 export function Navbar() {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>("home");
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sectionIds = PRIMARY_NAV_ITEMS.map((item) => item.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.25, 0.5],
-      }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
   }, []);
 
   return (
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 transition-colors duration-200",
+          "sticky top-0 z-40 transition-all duration-200",
           scrolled
-            ? "border-b border-border bg-surface/94 backdrop-blur-md"
+            ? "border-b border-border bg-surface/94 backdrop-blur-md shadow-xs"
             : "border-b border-transparent bg-bg/85 backdrop-blur-xs"
         )}
       >
         <Container size="wide">
           <div className="flex h-16 items-center justify-between gap-3 sm:h-[74px]">
             <Link
-              href="/#home"
+              href="/"
               className="flex shrink-0 items-center gap-2.5 text-text-primary transition-opacity hover:opacity-80"
             >
               <BrandMark />
@@ -99,20 +71,31 @@ export function Navbar() {
             <nav aria-label="Primary navigation" className="hidden xl:block">
               <ul className="flex items-center gap-0.5">
                 {PRIMARY_NAV_ITEMS.map((item) => {
-                  const isActive = activeSection === item.id;
+                  const isActive =
+                    item.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(item.href);
+
                   return (
-                    <li key={item.id}>
+                    <li key={item.href}>
                       <Link
                         href={item.href}
-                        aria-current={isActive ? "location" : undefined}
+                        aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "inline-flex items-center rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap",
+                          "relative inline-flex items-center rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap",
                           isActive
-                            ? "text-accent bg-accent-soft/75"
+                            ? "text-accent"
                             : "text-text-secondary hover:text-text-primary hover:bg-surface-subtle"
                         )}
                       >
-                        {item.label}
+                        {isActive ? (
+                          <motion.span
+                            layoutId="nav-active-pill"
+                            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                            className="absolute inset-0 rounded-md bg-accent-soft/85 -z-10"
+                          />
+                        ) : null}
+                        <span>{item.label}</span>
                       </Link>
                     </li>
                   );
@@ -132,8 +115,8 @@ export function Navbar() {
                 <Button href={AUTH_NAV_ITEMS.signup.href} variant="secondary" size="sm">
                   <span className="whitespace-nowrap">{AUTH_NAV_ITEMS.signup.label}</span>
                 </Button>
-                <Button href={AUTH_NAV_ITEMS.portal.href} size="sm">
-                  <span className="whitespace-nowrap">{AUTH_NAV_ITEMS.portal.label}</span>
+                <Button href="/contact" size="sm">
+                  <span className="whitespace-nowrap">Start a Project</span>
                 </Button>
               </div>
               <button
@@ -152,7 +135,7 @@ export function Navbar() {
 
       <MobileNavigation
         open={mobileOpen}
-        activeSection={activeSection}
+        pathname={pathname}
         onClose={() => setMobileOpen(false)}
       />
     </>

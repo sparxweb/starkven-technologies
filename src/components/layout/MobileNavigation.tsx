@@ -10,30 +10,21 @@ import { cn } from "@/lib/cn";
 
 interface MobileNavigationProps {
   open: boolean;
-  activeSection: string;
+  pathname: string;
   onClose: () => void;
 }
 
-export function MobileNavigation({
-  open,
-  activeSection,
-  onClose,
-}: MobileNavigationProps) {
+export function MobileNavigation({ open, pathname, onClose }: MobileNavigationProps) {
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!open) return;
-
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
+      if (event.key === "Escape") onClose();
     };
-
     document.addEventListener("keydown", handleKeyDown);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
@@ -55,7 +46,7 @@ export function MobileNavigation({
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-text-primary/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#101014]/45 backdrop-blur-xs"
           />
 
           <motion.nav
@@ -80,10 +71,11 @@ export function MobileNavigation({
             </div>
 
             <ul className="mt-4 grid grid-cols-2 gap-1.5">
-              {PRIMARY_NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
+              {[...PRIMARY_NAV_ITEMS, { label: "FAQ", href: "/faq" }].map((item) => {
+                const isActive =
+                  item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (
-                  <li key={item.id}>
+                  <li key={item.href}>
                     <Link
                       href={item.href}
                       onClick={onClose}
@@ -119,11 +111,11 @@ export function MobileNavigation({
                 {AUTH_NAV_ITEMS.signup.label}
               </Button>
               <Button
-                href={AUTH_NAV_ITEMS.portal.href}
+                href="/contact"
                 onClick={onClose}
                 className="w-full justify-center"
               >
-                <span>{AUTH_NAV_ITEMS.portal.label}</span>
+                <span>Start a Project</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>

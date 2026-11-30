@@ -1,154 +1,112 @@
 "use client";
 
-import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { ABOUT_CONTENT } from "@/config/homepage";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { HOW_WE_WORK_STEPS } from "@/config/growth";
+import { SERVICE_DIVISIONS } from "@/config/homepage";
 import { Container } from "@/components/ui/Container";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+import { Button } from "@/components/ui/Button";
+import Link from "next/link";
 
 export function AboutSection() {
-  const scopeRef = useRef<HTMLElement | null>(null);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".about-reveal", {
-          y: 26,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: scopeRef.current,
-            start: "top 75%",
-            once: true,
-          },
-        });
-      });
-
-      return () => mm.revert();
-    },
-    { scope: scopeRef }
-  );
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <section
-      id="about"
-      ref={scopeRef}
-      className="scroll-mt-20 border-b border-border bg-surface py-20 sm:py-28 lg:py-32"
+      id="divisions"
+      className="scroll-mt-20 border-b border-border bg-bg py-20 sm:py-28 lg:py-32"
     >
       <Container size="wide">
-        {/* Split Editorial Header */}
+        {/* Agency Introduction */}
         <div className="grid gap-10 border-b border-border pb-14 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-7">
-            <p className="about-reveal font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-              {ABOUT_CONTENT.eyebrow}
+          <div className="lg:col-span-6">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+              Agency Introduction
             </p>
-            <h2 className="about-reveal text-chapter-title mt-4 text-text-primary">
-              Good ideas deserve{" "}
-              <span className="font-editorial-serif italic text-accent">
-                better
-              </span>{" "}
-              execution.
+            <h2 className="text-chapter-title mt-3 text-text-primary">
+              One emerging studio uniting design, growth, automation &amp; data.
             </h2>
           </div>
 
-          <div className="flex flex-col justify-end lg:col-span-5">
-            <p className="about-reveal text-base leading-relaxed text-text-secondary sm:text-lg">
-              {ABOUT_CONTENT.intro}
+          <div className="flex flex-col justify-between gap-6 lg:col-span-6">
+            <p className="text-base leading-relaxed text-text-secondary sm:text-lg">
+              STARKVEN Technologies is an emerging digital growth and technology agency
+              based in Hyderabad, serving businesses across India and internationally. We
+              replace fragmented vendors with four connected divisions—without invented
+              awards, fake client counts, or unrealistic promises.
             </p>
-          </div>
-        </div>
-
-        {/* Why Design & Engineering Belong Together + Vision / Mission */}
-        <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="about-reveal rounded-2xl border border-border bg-bg p-7 sm:p-10 lg:col-span-6">
-            <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
-              Philosophy
-            </span>
-            <h3 className="mt-3 font-display text-2xl font-bold text-text-primary">
-              {ABOUT_CONTENT.whyTogetherTitle}
-            </h3>
-            <p className="mt-4 text-sm leading-relaxed text-text-secondary sm:text-base">
-              {ABOUT_CONTENT.whyTogetherBody}
-            </p>
-          </div>
-
-          <div className="grid gap-6 lg:col-span-6">
-            <div className="about-reveal rounded-2xl border border-border bg-bg p-7">
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
-                Our Vision
-              </span>
-              <p className="mt-2.5 font-heading text-lg font-semibold leading-snug text-text-primary">
-                {ABOUT_CONTENT.vision}
-              </p>
-            </div>
-            <div className="about-reveal rounded-2xl border border-border bg-bg p-7">
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
-                Our Mission
-              </span>
-              <p className="mt-2.5 font-heading text-lg font-semibold leading-snug text-text-primary">
-                {ABOUT_CONTENT.mission}
-              </p>
+            <div>
+              <Button href="/about" variant="outline" size="md">
+                <span>Read Our Story &amp; Principles</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
             </div>
           </div>
         </div>
 
-        {/* Working Principles (Editorial Horizontal List) */}
-        <div className="mt-16">
-          <p className="about-reveal font-mono text-xs uppercase tracking-[0.16em] text-text-muted">
-            Working Principles
-          </p>
-          <div className="mt-6 grid gap-8 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-4">
-            {ABOUT_CONTENT.principles.map((principle) => (
-              <div key={principle.code} className="about-reveal space-y-2.5">
-                <span className="font-mono text-xs font-semibold text-accent">
-                  {principle.code}
+        {/* Four Business Divisions Overview */}
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {SERVICE_DIVISIONS.map((div, idx) => (
+            <motion.div
+              key={div.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.4, delay: idx * 0.06 }}
+              className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-accent"
+            >
+              <div>
+                <span className="font-mono text-xs font-bold text-accent">
+                  {div.number}
                 </span>
-                <h3 className="font-heading text-lg font-bold text-text-primary">
-                  {principle.title}
+                <h3 className="mt-2.5 font-sora text-lg font-bold text-text-primary">
+                  {div.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-text-secondary">
-                  {principle.description}
+                <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+                  {div.tagline}
                 </p>
               </div>
-            ))}
-          </div>
+              <Link
+                href={`/services/${div.slug}`}
+                className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
+              >
+                <span>Explore division</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </motion.div>
+          ))}
         </div>
 
-        {/* Process Narrative */}
-        <div className="about-reveal mt-16 rounded-2xl border border-border bg-bg p-7 sm:p-10">
+        {/* How We Work: 6-Stage Timeline */}
+        <div className="mt-16 rounded-2xl border border-border bg-surface p-7 sm:p-10">
           <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-end">
             <div>
-              <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
-                How We Approach Projects
-              </span>
-              <h3 className="mt-2 font-display text-2xl font-bold text-text-primary">
-                From First Discovery to Production Refinement
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+                How We Work
+              </p>
+              <h3 className="mt-2 font-sora text-2xl font-bold text-text-primary">
+                Discovery -&gt; Planning -&gt; Design -&gt; Development -&gt; Launch -&gt; Improvement
               </h3>
             </div>
-            <p className="max-w-md text-xs leading-relaxed text-text-muted sm:text-sm">
-              Every engagement follows a clear, collaborative sequence without bloated
-              agency handoffs.
+            <p className="max-w-sm text-xs leading-relaxed text-text-muted">
+              Structured milestones from initial brief to post-launch reporting.
             </p>
           </div>
 
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
-            {ABOUT_CONTENT.processNarrative.map((stage) => (
-              <div key={stage.step} className="space-y-1.5">
-                <span className="font-mono text-xs font-semibold text-accent">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+            {HOW_WE_WORK_STEPS.map((stage) => (
+              <div
+                key={stage.step}
+                className="rounded-xl border border-border bg-bg p-4"
+              >
+                <span className="font-mono text-xs font-bold text-accent">
                   {stage.step}
                 </span>
-                <p className="font-heading text-base font-bold text-text-primary">
+                <p className="mt-2 font-heading text-sm font-bold text-text-primary">
                   {stage.title}
                 </p>
-                <p className="text-xs leading-relaxed text-text-secondary">
-                  {stage.detail}
+                <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                  {stage.description}
                 </p>
               </div>
             ))}

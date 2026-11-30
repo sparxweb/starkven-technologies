@@ -11,8 +11,8 @@ export function Footer() {
     <footer className="border-t border-border bg-surface text-text-secondary">
       <Container size="wide">
         <div className="grid gap-12 py-16 md:grid-cols-12 md:py-20">
-          <div className="space-y-4 md:col-span-5">
-            <Link href="/#home" className="inline-flex items-center gap-2.5 text-text-primary">
+          <div className="space-y-4 md:col-span-4">
+            <Link href="/" className="inline-flex items-center gap-2.5 text-text-primary">
               <BrandMark />
               <div className="flex flex-col leading-none">
                 <span className="font-display text-sm font-bold tracking-[0.06em] uppercase">
@@ -41,16 +41,29 @@ export function Footer() {
                 </a>
               </p>
             </div>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {SITE_CONFIG.socialLinks.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded border border-border bg-bg px-2.5 py-1 text-[11px] font-medium text-text-secondary transition-colors hover:border-accent hover:text-accent"
+                >
+                  {social.label}
+                </a>
+              ))}
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8">
             <div>
               <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-text-primary">
-                Explore
+                Company
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm">
-                {FOOTER_NAVIGATION.explore.map((item) => (
-                  <li key={item.label}>
+                {FOOTER_NAVIGATION.company.map((item) => (
+                  <li key={item.href}>
                     <Link
                       href={item.href}
                       className="transition-colors hover:text-accent"
@@ -64,11 +77,11 @@ export function Footer() {
 
             <div>
               <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-text-primary">
-                Divisions
+                Services
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm">
-                {FOOTER_NAVIGATION.divisions.map((item) => (
-                  <li key={item.label}>
+                {FOOTER_NAVIGATION.services.map((item) => (
+                  <li key={item.href}>
                     <Link
                       href={item.href}
                       className="transition-colors hover:text-accent"
@@ -82,11 +95,11 @@ export function Footer() {
 
             <div className="col-span-2 sm:col-span-1">
               <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-text-primary">
-                Client Platform
+                Portal &amp; Legal
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm">
-                {FOOTER_NAVIGATION.portal.map((item) => (
-                  <li key={item.label}>
+                {FOOTER_NAVIGATION.legalAndPortal.map((item) => (
+                  <li key={item.href}>
                     <Link
                       href={item.href}
                       className="transition-colors hover:text-accent"

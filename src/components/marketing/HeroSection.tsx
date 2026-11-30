@@ -1,254 +1,192 @@
 "use client";
 
 import { useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ArrowDownRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { ArrowDown, ArrowUpRight, CheckCircle2, Layers } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 
-gsap.registerPlugin(useGSAP);
-
 export function HeroSection() {
-  const scopeRef = useRef<HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (prefersReducedMotion || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 14;
+    mouseX.set(nx);
+    mouseY.set(ny);
+  };
 
-        tl.from(".hero-wordmark", {
-          y: 16,
-          opacity: 0,
-          duration: 0.55,
-        })
-          .from(
-            ".hero-line",
-            {
-              y: 36,
-              opacity: 0,
-              duration: 0.72,
-              stagger: 0.1,
-            },
-            "-=0.25"
-          )
-          .from(
-            ".hero-sub",
-            {
-              y: 18,
-              opacity: 0,
-              duration: 0.6,
-            },
-            "-=0.35"
-          )
-          .from(
-            ".hero-cta",
-            {
-              y: 14,
-              opacity: 0,
-              duration: 0.5,
-            },
-            "-=0.3"
-          )
-          .from(
-            ".hero-visual-mask",
-            {
-              clipPath: "inset(8% 0% 8% 0% round 12px)",
-              opacity: 0,
-              y: 22,
-              duration: 0.85,
-            },
-            "-=0.45"
-          )
-          .from(
-            ".hero-float-card",
-            {
-              y: 18,
-              opacity: 0,
-              duration: 0.55,
-            },
-            "-=0.4"
-          );
-      });
-
-      return () => mm.revert();
-    },
-    { scope: scopeRef }
-  );
+  const handlePointerLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   return (
     <section
-      id="home"
-      ref={scopeRef}
-      className="scroll-mt-20 relative border-b border-border bg-bg pt-10 pb-16 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative overflow-hidden border-b border-border bg-bg pt-10 pb-16 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28"
     >
       <Container size="wide">
-        {/* Top Editorial Wordmark & Capability Strip */}
-        <div className="hero-wordmark flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
+        {/* Top Agency Metadata Strip */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5"
+        >
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-            <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-text-secondary">
-              {SITE_CONFIG.name} · {SITE_CONFIG.tagline}
+            <span className="h-2.5 w-2.5 rounded-xs bg-accent" aria-hidden="true" />
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-text-primary">
+              {SITE_CONFIG.name} · Hyderabad &amp; Global
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {["Web Engineering", "Digital Growth", "AI Automation", "Data & BI"].map(
-              (cap) => (
-                <span
-                  key={cap}
-                  className="rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-medium text-text-secondary"
-                >
-                  {cap}
-                </span>
-              )
-            )}
+            <span className="rounded-full bg-[#101014] px-3 py-1 font-mono text-[11px] font-semibold text-[#C8F542]">
+              {SITE_CONFIG.tagline}
+            </span>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Main Typographic Hero Composition */}
-        <div className="mt-10 grid items-start gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-10 grid items-center gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
+          {/* Left Typographic Hero */}
           <div className="min-w-0 lg:col-span-7">
-            <h1 className="text-hero-display text-text-primary">
-              <span className="hero-line block">Your Business Deserves</span>
-              <span className="hero-line block">
-                A{" "}
-                <span className="font-editorial-serif italic text-accent">
-                  Stronger
-                </span>{" "}
-                Digital Future.
-              </span>
-            </h1>
+            <motion.h1
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="text-hero-display text-text-primary"
+            >
+              Build Your{" "}
+              <span className="text-accent">Digital Presence.</span>
+              <br />
+              Accelerate Your Business.
+            </motion.h1>
 
-            <p className="hero-sub mt-7 max-w-[54ch] text-base leading-relaxed text-text-secondary sm:text-xl">
-              We design digital experiences, build intelligent systems and create
-              growth-focused solutions that help businesses move forward.
-            </p>
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.18 }}
+              className="mt-7 max-w-[54ch] text-base leading-relaxed text-text-secondary sm:text-xl"
+            >
+              From premium websites and creative content to business automation and data
+              intelligence, STARKVEN helps businesses build stronger digital foundations.
+            </motion.p>
 
-            <div className="hero-cta mt-9 flex flex-wrap items-center gap-4">
-              <Button href="#contact" size="lg">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.26 }}
+              className="mt-9 flex flex-wrap items-center gap-3.5"
+            >
+              <Button href="/services" size="lg">
+                <span>Explore Our Services</span>
+              </Button>
+              <Button href="/packages" variant="secondary" size="lg">
+                <span>Explore Packages</span>
+              </Button>
+              <Button href="/contact" variant="outline" size="lg">
                 <span>Start a Project</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button href="#services" variant="secondary" size="lg">
-                <span>Explore Our Services</span>
-                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
+            </motion.div>
 
-            <div className="hero-sub mt-12 grid max-w-xl grid-cols-2 gap-6 border-t border-border pt-6 sm:grid-cols-3">
-              <div>
-                <p className="font-heading text-xs font-bold uppercase tracking-[0.12em] text-text-primary">
-                  Digital Presence
-                </p>
-                <p className="mt-1 text-xs text-text-muted">
-                  Fast, search-ready websites
-                </p>
-              </div>
-              <div>
-                <p className="font-heading text-xs font-bold uppercase tracking-[0.12em] text-text-primary">
-                  Workflow Systems
-                </p>
-                <p className="mt-1 text-xs text-text-muted">
-                  Lead capture &amp; AI automation
-                </p>
-              </div>
-              <div>
-                <p className="font-heading text-xs font-bold uppercase tracking-[0.12em] text-text-primary">
-                  Decision Clarity
-                </p>
-                <p className="mt-1 text-xs text-text-muted">
-                  Power BI &amp; automated reporting
-                </p>
-              </div>
-            </div>
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.35 }}
+              className="mt-12 flex flex-wrap items-center gap-6 border-t border-border pt-6 text-xs text-text-muted"
+            >
+              <span>01 Web &amp; Digital Presence</span>
+              <span>02 Digital Marketing &amp; Growth</span>
+              <span>03 AI &amp; Business Automation</span>
+              <span>04 Data &amp; Business Intelligence</span>
+            </motion.div>
           </div>
 
-          {/* Sophisticated 2D Editorial Browser & Interface Composition (No 3D) */}
-          <div className="min-w-0 lg:col-span-5">
-            <div className="hero-visual-mask relative rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-6">
-              {/* Browser Chrome */}
-              <div className="flex items-center justify-between border-b border-border pb-3.5">
+          {/* Right Layered 2D Agency Studio Composition (No 3D) */}
+          <div ref={stageRef} className="min-w-0 lg:col-span-5">
+            <motion.div
+              style={prefersReducedMotion ? undefined : { x: smoothX, y: smoothY }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative rounded-2xl border border-border bg-[#111116] p-5 text-[#F6F5F1] shadow-xl sm:p-7"
+            >
+              <div className="flex items-center justify-between border-b border-[#2A2A35] pb-3.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#7357FF]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#C8F542]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#3C3C4B]" />
                 </div>
-                <span className="rounded bg-surface-subtle px-2.5 py-0.5 font-mono text-[10px] text-text-muted">
-                  starkven.studio / architecture
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#85858F]">
+                  STARKVEN // DIGITAL FOUNDATION
                 </span>
               </div>
 
-              {/* Editorial Interface Preview */}
-              <div className="mt-4 space-y-4">
-                <div className="rounded-xl border border-border bg-bg p-5">
-                  <span className="inline-block rounded-sm bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
-                    Digital Growth Platform
-                  </span>
-                  <p className="mt-3 font-display text-lg font-bold leading-snug text-text-primary sm:text-xl">
-                    Connected Web, Automation &amp; Intelligence
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                    Designed as one cohesive digital system—from first visitor impression
-                    to automated enquiry routing.
-                  </p>
-
-                  <div className="mt-4 grid grid-cols-3 gap-2.5">
-                    <div className="rounded-md border border-border bg-surface p-2.5">
-                      <p className="font-mono text-[10px] text-text-muted">01 / WEB</p>
-                      <p className="mt-1 font-heading text-xs font-bold text-text-primary">
-                        Next.js SSR
-                      </p>
-                    </div>
-                    <div className="rounded-md border border-border bg-surface p-2.5">
-                      <p className="font-mono text-[10px] text-text-muted">02 / FLOW</p>
-                      <p className="mt-1 font-heading text-xs font-bold text-text-primary">
-                        AI Triage
-                      </p>
-                    </div>
-                    <div className="rounded-md border border-border bg-surface p-2.5">
-                      <p className="font-mono text-[10px] text-text-muted">03 / DATA</p>
-                      <p className="mt-1 font-heading text-xs font-bold text-text-primary">
-                        Power BI
-                      </p>
-                    </div>
+              <div className="mt-5 space-y-4">
+                <div className="rounded-xl border border-[#2A2A35] bg-[#1C1C24] p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded bg-[#7357FF]/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#C8F542]">
+                      INTEGRATED DELIVERY
+                    </span>
+                    <Layers className="h-4 w-4 text-[#7357FF]" aria-hidden="true" />
                   </div>
+                  <p className="mt-3 font-sora text-lg font-bold leading-snug">
+                    Website + Content + Automation + BI
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#C8C8D2]">
+                    Transparent starting packages from ₹4,999 with real enquiry capture
+                    and upcoming client portal visibility.
+                  </p>
                 </div>
 
-                {/* Overlapping 2D System Verification Card */}
-                <div className="hero-float-card rounded-xl border border-border bg-surface-subtle p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-heading text-xs font-bold text-text-primary">
-                      Engineering Checklist
-                    </span>
-                    <span className="font-mono text-[10px] text-accent">
-                      CONCEPT PREVIEW
-                    </span>
-                  </div>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {[
-                      "Semantic HTML & SEO",
-                      "Mobile-First Responsive",
-                      "Automated Lead Intake",
-                      "Decision-Ready BI",
-                    ].map((item) => (
-                      <div
-                        key={item}
-                        className="flex items-center gap-2 rounded bg-surface px-2.5 py-1.5 text-[11px] text-text-secondary"
-                      >
-                        <CheckCircle2
-                          className="h-3.5 w-3.5 shrink-0 text-accent"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[
+                    { title: "Organic Publishing", sub: "Instagram · YouTube · X" },
+                    { title: "Paid Ads Scope", sub: "Instagram Campaigns Only" },
+                    { title: "Workflow Limits", sub: "300 – 1,000 Runs / Mo" },
+                    { title: "Client Ownership", sub: "Domain & Ad Account Yours" },
+                  ].map((item) => (
+                    <div
+                      key={item.title}
+                      className="flex items-start gap-2.5 rounded-xl border border-[#2A2A35] bg-[#16161D] p-3.5"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C8F542]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-heading text-xs font-bold text-[#F6F5F1]">
+                          {item.title}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#85858F]">{item.sub}</p>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-[#2A2A35] pt-4 text-[11px] font-mono text-[#85858F]">
+                <span>NO FAKE METRICS · TRANSPARENT SCOPE</span>
+                <a
+                  href="#divisions"
+                  className="inline-flex items-center gap-1 text-[#C8F542] hover:underline"
+                >
+                  <span>Scroll</span>
+                  <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+            </motion.div>
           </div>
         </div>
       </Container>

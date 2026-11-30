@@ -2,38 +2,42 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Default: Warm Ivory Editorial Studio Palette */
+/* Primary Identity: Warm Ivory + Near-Black + Electric Violet + Acid Lime */
 :root {
-  --bg: #F7F6F1;
+  --bg: #F6F5F1;
   --surface: #FFFFFF;
-  --surface-subtle: #EEECE4;
-  --text-primary: #15171B;
-  --text-secondary: #30343B;
-  --text-muted: #747983;
-  --accent: #365CFF;
-  --accent-hover: #2748D8;
-  --accent-soft: #E8EDFF;
+  --surface-subtle: #ECEAE3;
+  --text-primary: #101014;
+  --text-secondary: #32323D;
+  --text-muted: #6E6E78;
+  --accent: #7357FF;
+  --accent-hover: #5E42EB;
+  --accent-soft: #EFEBFF;
   --accent-foreground: #FFFFFF;
-  --border: #E5E3DD;
-  --border-strong: #CFCBC1;
-  --ring: #365CFF;
+  --accent-lime: #C8F542;
+  --accent-lime-ink: #101014;
+  --border: #E2E0D8;
+  --border-strong: #CCC9BE;
+  --ring: #7357FF;
 }
 
-/* Optional Dark Mode Toggle */
+/* Optional Dark Theme */
 html.dark {
-  --bg: #15171B;
-  --surface: #1D2026;
-  --surface-subtle: #252932;
-  --text-primary: #F7F6F1;
-  --text-secondary: #C4C8D0;
-  --text-muted: #8E94A0;
-  --accent: #5C7BFF;
-  --accent-hover: #748EFF;
-  --accent-soft: #1E2744;
+  --bg: #111116;
+  --surface: #1C1C24;
+  --surface-subtle: #24242F;
+  --text-primary: #F6F5F1;
+  --text-secondary: #C8C8D2;
+  --text-muted: #85858F;
+  --accent: #7357FF;
+  --accent-hover: #876FFF;
+  --accent-soft: #251F47;
   --accent-foreground: #FFFFFF;
-  --border: #2B303A;
-  --border-strong: #3E4552;
-  --ring: #5C7BFF;
+  --accent-lime: #C8F542;
+  --accent-lime-ink: #101014;
+  --border: #2A2A35;
+  --border-strong: #3C3C4B;
+  --ring: #7357FF;
 }
 
 @theme inline {
@@ -47,14 +51,16 @@ html.dark {
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-lime: var(--accent-lime);
+  --color-accent-lime-ink: var(--accent-lime-ink);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-ring: var(--ring);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-manrope), ui-sans-serif, sans-serif;
-  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sora: var(--font-sora), var(--font-space-grotesk), ui-sans-serif, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-sora), ui-sans-serif, sans-serif;
 }
 
 html {
@@ -82,49 +88,46 @@ h1, h2, h3, h4, h5, h6 {
 
 .text-hero-display {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5.4vw, 4.85rem);
+  font-size: clamp(2.25rem, 5.2vw, 4.75rem);
   line-height: 1.02;
   font-weight: 700;
   letter-spacing: -0.035em;
 }
 
 .text-chapter-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.85rem, 3.8vw, 3.25rem);
+  font-family: var(--font-sora);
+  font-size: clamp(1.85rem, 3.6vw, 3.15rem);
   line-height: 1.08;
   font-weight: 700;
   letter-spacing: -0.03em;
 }
 
 .text-section-title {
-  font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
-  line-height: 1.16;
-  font-weight: 700;
+  font-family: var(--font-sora);
+  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+  line-height: 1.15;
+  font-weight: 600;
   letter-spacing: -0.025em;
 }
 
-.font-editorial-serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
-}
-
-/* Intentional Dark Editorial Contrast Band (~25% of page rhythm) */
-.section-dark-contrast {
-  --bg: #15171B;
-  --surface: #1D2026;
-  --surface-subtle: #252932;
-  --text-primary: #F7F6F1;
-  --text-secondary: #C6CAD2;
-  --text-muted: #8E94A0;
-  --accent: #5C7BFF;
-  --accent-hover: #748EFF;
-  --accent-soft: #1E2744;
+/* Dark Studio Contrast Section */
+.section-dark-studio {
+  --bg: #111116;
+  --surface: #1C1C24;
+  --surface-subtle: #24242F;
+  --text-primary: #F6F5F1;
+  --text-secondary: #C8C8D2;
+  --text-muted: #85858F;
+  --accent: #7357FF;
+  --accent-hover: #876FFF;
+  --accent-soft: #251F47;
   --accent-foreground: #FFFFFF;
-  --border: #2B303A;
-  --border-strong: #3E4552;
-  background-color: #15171B;
-  color: #F7F6F1;
+  --accent-lime: #C8F542;
+  --accent-lime-ink: #101014;
+  --border: #2A2A35;
+  --border-strong: #3C3C4B;
+  background-color: #111116;
+  color: #F6F5F1;
 }
 
 :focus-visible {

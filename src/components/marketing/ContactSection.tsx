@@ -1,9 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { useState } from "react";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { Container } from "@/components/ui/Container";
@@ -12,46 +9,22 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-const SERVICE_INTERESTS = [
+const SERVICE_OPTIONS = [
   "Web & Digital Presence",
   "Digital Marketing & Growth",
   "AI & Business Automation",
   "Data & Business Intelligence",
+  "STARKVEN Launch / Growth / Gold Package",
 ] as const;
 
 export function ContactSection() {
-  const scopeRef = useRef<HTMLElement | null>(null);
-  const [selectedService, setSelectedService] = useState<string>(SERVICE_INTERESTS[0]);
+  const [selectedService, setSelectedService] = useState<string>(SERVICE_OPTIONS[0]);
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [budget, setBudget] = useState("");
   const [message, setMessage] = useState("");
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".contact-reveal", {
-          y: 24,
-          opacity: 0,
-          duration: 0.65,
-          stagger: 0.1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: scopeRef.current,
-            start: "top 75%",
-            once: true,
-          },
-        });
-      });
-
-      return () => mm.revert();
-    },
-    { scope: scopeRef }
-  );
 
   const mailtoSubject = encodeURIComponent(
     `Project Enquiry (${selectedService}) — ${SITE_CONFIG.name}`
@@ -61,9 +34,11 @@ export function ContactSection() {
       `Name: ${name || "(Not provided)"}`,
       `Business: ${business || "(Not provided)"}`,
       `Email: ${email || "(Not provided)"}`,
-      `Service Interest: ${selectedService}`,
+      `Phone: ${phone || "(Not provided)"}`,
+      `Required Service: ${selectedService}`,
+      `Budget Range: ${budget || "(Not provided)"}`,
       "",
-      "Project Description:",
+      "Message:",
       message || "(Write your requirements here)",
     ].join("\n")
   );
@@ -71,30 +46,25 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      ref={scopeRef}
       className="scroll-mt-20 bg-surface py-20 sm:py-28 lg:py-32"
     >
       <Container size="wide">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="flex flex-col justify-between lg:col-span-5">
             <div>
-              <p className="contact-reveal font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                Contact
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+                Start a Project
               </p>
-              <h2 className="contact-reveal text-hero-display mt-4 text-text-primary">
-                Have a project in mind?
-                <br />
-                <span className="font-editorial-serif italic text-accent">
-                  Let&apos;s make it happen.
-                </span>
+              <h2 className="text-hero-display mt-4 text-text-primary">
+                Ready to build a stronger digital foundation?
               </h2>
-              <p className="contact-reveal mt-6 max-w-[46ch] text-base leading-relaxed text-text-secondary sm:text-lg">
-                Tell us what you want to build, improve, or automate. We will review
-                your goals and outline a practical path forward.
+              <p className="mt-6 max-w-[46ch] text-base leading-relaxed text-text-secondary sm:text-lg">
+                Tell us about your business, selected package, or automation goals.
+                We will review your brief and follow up with clear next steps.
               </p>
             </div>
 
-            <div className="contact-reveal mt-10 space-y-4 border-t border-border pt-7">
+            <div className="mt-10 space-y-4 border-t border-border pt-7">
               <div>
                 <p className="font-mono text-xs uppercase tracking-wider text-text-muted">
                   Direct Email
@@ -110,32 +80,33 @@ export function ContactSection() {
               <p className="text-xs leading-relaxed text-text-muted">
                 {SITE_CONFIG.location}
               </p>
-              <div className="rounded-lg border border-border bg-bg p-4 text-xs leading-relaxed text-text-secondary">
-                <strong className="text-text-primary">Next Steps:</strong> Share your
-                project brief using the form to compose an email draft directly to our
-                team. Direct database submission will be enabled in Phase 2.
+              <div className="rounded-xl border border-border bg-bg p-4 text-xs leading-relaxed text-text-secondary">
+                <strong className="text-text-primary">Honest Status:</strong> Database
+                enquiry persistence and automated lead workflows connect in Phase 3
+                (Supabase). In Phase 1, this form prepares a direct email draft to our
+                team without faking server submission.
               </div>
             </div>
           </div>
 
-          <div className="contact-reveal lg:col-span-7">
+          <div className="lg:col-span-7">
             <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8 lg:p-10">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-                <h3 className="font-heading text-lg font-bold text-text-primary">
-                  Start a Project Brief
+                <h3 className="font-sora text-lg font-bold text-text-primary">
+                  Project Enquiry Form
                 </h3>
-                <span className="rounded bg-accent-soft px-2.5 py-1 font-mono text-[11px] font-medium text-accent">
-                  Awaiting Phase 2 Backend API
+                <span className="rounded bg-accent-soft px-2.5 py-1 font-mono text-[11px] font-semibold text-accent">
+                  DB Persistence: Phase 3
                 </span>
               </div>
 
-              <div className="mt-6 space-y-5">
+              <div className="mt-6 space-y-4">
                 <div>
-                  <p className="mb-2.5 text-sm font-medium text-text-primary">
-                    Service Interest
+                  <p className="mb-2 text-sm font-medium text-text-primary">
+                    Required Service / Package
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {SERVICE_INTERESTS.map((service) => {
+                    {SERVICE_OPTIONS.map((service) => {
                       const active = selectedService === service;
                       return (
                         <button
@@ -144,7 +115,7 @@ export function ContactSection() {
                           onClick={() => setSelectedService(service)}
                           aria-pressed={active}
                           className={cn(
-                            "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                            "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                             active
                               ? "border-accent bg-accent text-accent-foreground"
                               : "border-border bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary"
@@ -166,25 +137,43 @@ export function ContactSection() {
                     onChange={(e) => setName(e.target.value)}
                   />
                   <Input
-                    label="Business Details"
+                    label="Business Name"
                     name="business"
-                    placeholder="Company / industry (optional)"
+                    placeholder="Company or brand"
                     value={business}
                     onChange={(e) => setBusiness(e.target.value)}
                   />
                 </div>
 
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input
+                    label="Email Address"
+                    name="email"
+                    type="email"
+                    placeholder="you@company.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <Input
+                    label="Phone / WhatsApp"
+                    name="phone"
+                    type="tel"
+                    placeholder="+91 ..."
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                </div>
+
                 <Input
-                  label="Email Address"
-                  name="email"
-                  type="email"
-                  placeholder="you@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  label="Estimated Budget Range"
+                  name="budget"
+                  placeholder="e.g. ₹10,000 – ₹25,000 or Monthly Package"
+                  value={budget}
+                  onChange={(e) => setBudget(e.target.value)}
                 />
 
                 <Textarea
-                  label="Project Description"
+                  label="Message / Project Details"
                   name="message"
                   placeholder="Describe your website, marketing, automation, or BI requirements..."
                   value={message}
@@ -197,12 +186,9 @@ export function ContactSection() {
                     size="lg"
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />
-                    <span>Open Email Enquiry Draft</span>
+                    <span>Open Pre-Filled Email Enquiry</span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
-                  <p className="text-xs text-text-muted">
-                    No fake submission—opens your mail client with your brief pre-filled.
-                  </p>
                 </div>
               </div>
             </div>

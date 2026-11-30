@@ -1,14 +1,16 @@
 export interface ServiceDivisionDetail {
   id: string;
+  slug: string;
   number: string;
   title: string;
+  tagline: string;
   description: string;
   businessProblem: string;
   proposedSolution: string;
-  whyItMatters: string;
+  limitations: string;
+  pricingApproach: string;
   deliverables: string[];
   visualType: "browser" | "campaign" | "workflow" | "analytics";
-  ctaLabel: string;
 }
 
 export interface ConceptProject {
@@ -16,15 +18,15 @@ export interface ConceptProject {
   index: string;
   title: string;
   category: string;
-  label: string;
+  statusLabel: "Concept Demonstration" | "Internal Project";
   layout: "featured" | "asymmetric" | "device" | "pipeline" | "dashboard" | "assistant";
-  concept: string;
+  description: string;
   targetBusiness: string;
   problem: string;
-  solution: string;
+  strategy: string;
+  implementation: string;
   features: string[];
   techApproach: string[];
-  whatItProves: string;
 }
 
 export interface InsightArticle {
@@ -37,172 +39,117 @@ export interface InsightArticle {
   keyPoints: string[];
 }
 
-export const ABOUT_CONTENT = {
-  eyebrow: "About STARKVEN",
-  headline: "Good ideas deserve better execution.",
-  intro:
-    "STARKVEN Technologies is an emerging digital growth and technology agency. We help businesses establish a credible digital presence, streamline customer acquisition, automate repetitive workflows, and turn operational data into clear decisions.",
-  whyTogetherTitle: "Why Design & Engineering Belong Together",
-  whyTogetherBody:
-    "When visual design is separated from software engineering, businesses end up with websites that look polished in static slides but break on mobile, load slowly, or fail to connect with real operations. At STARKVEN, editorial design and systems engineering happen in the same room.",
-  vision:
-    "To build practical, enduring digital systems that help ambitious businesses operate with clarity and confidence.",
-  mission:
-    "To unite thoughtful interface design, reliable web engineering, practical AI automation, and structured business intelligence into one cohesive partner.",
-  principles: [
-    {
-      code: "01",
-      title: "Clarity Over Decoration",
-      description:
-        "We use typography, hierarchy, and whitespace to make your value proposition unmistakable within seconds.",
-    },
-    {
-      code: "02",
-      title: "Systems That Connect",
-      description:
-        "A website should not sit isolated from your business. Enquiries, follow-ups, and reporting should flow together cleanly.",
-    },
-    {
-      code: "03",
-      title: "Honest, Emerging Craft",
-      description:
-        "We never invent client rosters, awards, or inflated metrics. Every project is scoped around real deliverables and maintainable code.",
-    },
-    {
-      code: "04",
-      title: "Built for Growth",
-      description:
-        "Start with a high-performing web presence and expand cleanly into automation workflows, CRM pipelines, or BI dashboards.",
-    },
-  ],
-  processNarrative: [
-    {
-      step: "01",
-      title: "Discovery",
-      detail: "Understand the business model, customer journey, and operational friction.",
-    },
-    {
-      step: "02",
-      title: "Architecture",
-      detail: "Define information hierarchy, SEO structure, and technical scope.",
-    },
-    {
-      step: "03",
-      title: "Design",
-      detail: "Craft editorial layouts, responsive mockups, and restrained 2D motion.",
-    },
-    {
-      step: "04",
-      title: "Engineering",
-      detail: "Build with clean TypeScript, fast server rendering, and accessible markup.",
-    },
-    {
-      step: "05",
-      title: "Launch & Refine",
-      detail: "Verify across real devices and iterate based on live usage.",
-    },
-  ],
-} as const;
-
 export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
   {
-    id: "web-digital-presence",
+    id: "web-development",
+    slug: "web-development",
     number: "01",
     title: "Web & Digital Presence",
+    tagline: "Responsive business websites engineered for clarity, speed, and conversion.",
     description:
-      "We design and engineer responsive business websites, landing pages, and industry-specific portals built for speed, clarity, and search readiness.",
+      "From single-page launch sites to multi-page business platforms, we build fast, mobile-first websites with WhatsApp enquiry integration, validated contact forms, and clean technical SEO.",
     businessProblem:
-      "Prospective customers judge credibility within seconds. Slow templates, cluttered navigation, and vague messaging cost businesses qualified enquiries every day.",
+      "Outdated templates, slow mobile load times, and unclear service pages cause prospective clients to leave before making contact.",
     proposedSolution:
-      "Custom Next.js web architecture with editorial typography, mobile-first layouts, clean technical SEO, and structured conversion paths.",
-    whyItMatters:
-      "A well-engineered website acts as your most reliable 24/7 representative across desktop and mobile.",
+      "Custom Next.js App Router architecture with editorial typography, responsive device layouts, and structured enquiry capture.",
+    limitations:
+      "Domain registration, paid hosting upgrades, and paid third-party plugins/APIs are separate from agency setup fees.",
+    pricingApproach:
+      "Included in STARKVEN Launch (1-page), Growth (up to 5 pages), and Gold (up to 8 pages), or scoped as a custom build.",
     deliverables: [
-      "Business websites",
-      "Landing pages",
-      "Portfolio websites",
+      "Landing page development",
+      "Business website development",
       "Real estate websites",
-      "Coaching & education websites",
       "Restaurant websites",
-      "Responsive redesign",
-      "Technical SEO foundations",
+      "Coaching institute websites",
+      "Portfolio websites",
+      "Website redesign & maintenance",
+      "WhatsApp integration & contact forms",
+      "Basic SEO & responsive design",
     ],
     visualType: "browser",
-    ctaLabel: "Discuss Web & Digital Presence",
   },
   {
-    id: "digital-marketing-growth",
+    id: "digital-marketing",
+    slug: "digital-marketing",
     number: "02",
     title: "Digital Marketing & Growth",
+    tagline: "Structured organic publishing and focused Instagram campaign management.",
     description:
-      "Structured content systems, creative direction, local search foundations, and campaign landing pages designed to build consistent visibility.",
+      "Consistent creative direction across Instagram, YouTube Shorts, and X (per package), paired with basic Instagram ad campaign setup and transparent monthly activity reporting.",
     businessProblem:
-      "Many businesses post inconsistently without a content calendar, clear visual identity, or dedicated landing pages to capture interest.",
+      "Businesses struggle with irregular posting, disjointed visuals, and unmeasured campaign activity.",
     proposedSolution:
-      "Coordinated content planning, branded creative graphics, local SEO hygiene, and transparent digital performance reporting.",
-    whyItMatters:
-      "Consistent, well-structured communication compounds brand familiarity across local and digital channels without relying on empty ranking promises.",
+      "Planned content calendars, branded graphics, short-form reels, and Instagram-only paid campaign setup backed by monthly reporting.",
+    limitations:
+      "Paid advertising included in packages is strictly for Instagram only (YouTube and X paid ads are not included). Ad spend is paid directly by the client to Meta, and we never guarantee rankings, followers, or sales.",
+    pricingApproach:
+      "Bundled monthly in STARKVEN Launch (₹4,999/mo), Growth (₹8,999/mo), and Gold (₹14,999/mo).",
     deliverables: [
-      "Social media content",
-      "Creative graphics",
-      "Reels & content planning",
-      "Content calendars",
-      "Basic SEO",
-      "Local SEO",
-      "Campaign landing pages",
-      "Performance reports",
+      "Instagram posts & Instagram reels",
+      "YouTube Shorts & X organic posts (by package)",
+      "Content calendars & captions",
+      "Creative designs",
+      "Instagram ad campaign setup",
+      "Basic Instagram campaign management",
+      "Monthly activity reports",
     ],
     visualType: "campaign",
-    ctaLabel: "Discuss Digital Marketing",
   },
   {
-    id: "ai-business-automation",
+    id: "business-automation",
+    slug: "business-automation",
     number: "03",
     title: "AI & Business Automation",
+    tagline: "Scope-bounded workflows that organize enquiries and reduce repetitive tasks.",
     description:
-      "Practical workflow automation and grounded FAQ assistants that capture leads, schedule appointments, and eliminate repetitive manual data entry.",
+      "Practical automation connecting website enquiries to Supabase, Google Sheets, email notifications, and appointment workflows—with AI-powered assistants available as separately quoted upgrades.",
     businessProblem:
-      "Small and mid-sized teams lose hours copying enquiries between forms, spreadsheets, and calendars—and miss after-hours customer questions.",
+      "Teams waste hours manually copying leads between forms, sheets, and emails, leading to delayed follow-ups.",
     proposedSolution:
-      "Connected 2D workflow pipelines that validate incoming enquiries, answer routine FAQs from verified business docs, trigger notifications, and update records automatically.",
-    whyItMatters:
-      "Faster, consistent responses improve customer experience while freeing your team to focus on high-value client work.",
+      "Provider-abstracted automation pipelines (supporting webhooks, Make, or n8n) with tracked run counts and clear monthly execution caps.",
+    limitations:
+      "Basic automation is capped at 300 runs/month (Growth) or 1,000 runs/month (Gold). AI-powered workflows require explicit usage limits, customer approval, and separate API billing.",
+    pricingApproach:
+      "1 basic workflow included in Growth, up to 2 in Gold; custom AI workflows quoted separately.",
     deliverables: [
-      "Customer enquiry automation",
-      "FAQ assistants",
-      "Lead capture workflows",
+      "Website enquiry automation",
+      "Lead capture & Google Sheets workflows",
+      "Email & follow-up notifications",
       "Appointment workflows",
-      "Notifications",
-      "Spreadsheet automation",
-      "Document workflows",
+      "Basic FAQ assistants",
+      "Customer enquiry routing",
       "Business process automation",
+      "AI-powered workflows (separate quote)",
     ],
     visualType: "workflow",
-    ctaLabel: "Discuss AI & Automation",
   },
   {
-    id: "data-business-intelligence",
+    id: "data-intelligence",
+    slug: "data-intelligence",
     number: "04",
     title: "Data & Business Intelligence",
+    tagline: "Clean spreadsheets and interactive Power BI dashboards for clearer decisions.",
     description:
-      "Data cleaning, Excel automation, and interactive Power BI dashboards that transform scattered spreadsheets into decision-ready operational clarity.",
+      "We clean fragmented operational data, automate recurring Excel tasks, and design Power BI dashboards and monthly sales/performance reports.",
     businessProblem:
-      "Leadership teams spend hours reconciling inconsistent CSVs and manual Excel sheets every week without a unified view of revenue or pipeline health.",
+      "Founders and managers spend hours every week reconciling inconsistent CSVs and manual Excel sheets.",
     proposedSolution:
-      "Standardized data models, automated spreadsheet preparation, and executive Power BI dashboards tailored to your core KPIs.",
-    whyItMatters:
-      "Clean, timely reporting lets founders and managers spot bottlenecks early and make grounded operational decisions.",
+      "Standardized data cleaning pipelines, automated Excel preparation, and clear Power BI KPI visualizations.",
+    limitations:
+      "Microsoft Power BI Pro / Fabric licenses and paid ERP/CRM connectors remain separately billed if required.",
+    pricingApproach:
+      "Scoped per dashboard or reporting requirement; monthly performance reporting included in Growth and Gold.",
     deliverables: [
       "Excel automation",
       "Data cleaning",
       "Power BI dashboards",
-      "Business reporting",
-      "KPI monitoring",
+      "Business reports",
       "Data visualisation",
-      "Business insights",
+      "Sales reporting",
+      "Monthly performance analysis",
     ],
     visualType: "analytics",
-    ctaLabel: "Discuss Data & BI",
   },
 ];
 
@@ -212,138 +159,138 @@ export const CONCEPT_PROJECTS: ConceptProject[] = [
     index: "01",
     title: "Real Estate Growth Website",
     category: "Web & Lead Architecture",
-    label: "Concept Demonstration",
+    statusLabel: "Concept Demonstration",
     layout: "featured",
-    concept:
-      "Editorial property showcase and neighbourhood discovery platform built for residential and commercial developers.",
-    targetBusiness: "Real Estate Agencies & Property Developers",
+    description:
+      "Editorial property showcase and neighbourhood discovery platform engineered for residential developers and agencies.",
+    targetBusiness: "Real Estate Agencies & Developers",
     problem:
-      "Property buyers struggle with slow, ad-cluttered listing portals that hide floor plans and delay site-visit scheduling.",
-    solution:
-      "A clean, fast-loading showcase featuring configuration filters, locality context, and direct site-visit enquiry routing.",
+      "Cluttered listing portals load slowly on mobile and hide floor-plan clarity behind intrusive ads.",
+    strategy:
+      "Prioritize neighbourhood context, unit configuration filters, and direct site-visit scheduling.",
+    implementation:
+      "Built with Next.js App Router, responsive gallery grids, and structured WhatsApp + form enquiry capture.",
     features: [
       "Configuration & budget filtering",
       "Neighbourhood & connectivity highlights",
       "Structured brochure & site-visit intake",
     ],
-    techApproach: ["Next.js App Router", "TypeScript", "Tailwind CSS", "Technical SEO"],
-    whatItProves:
-      "Demonstrates how STARKVEN structures high-trust property storytelling alongside frictionless mobile lead capture.",
+    techApproach: ["Next.js", "TypeScript", "Tailwind CSS", "Technical SEO"],
   },
   {
     slug: "education-admission-website",
     index: "02",
     title: "Education Admission Website",
     category: "Web & Enrollment Flow",
-    label: "Concept Demonstration",
+    statusLabel: "Concept Demonstration",
     layout: "asymmetric",
-    concept:
-      "Program discovery and admission intake portal for coaching institutes and training centres.",
-    targetBusiness: "Coaching Centres & Educational Institutions",
+    description:
+      "Course discovery and admission enquiry portal designed for coaching institutes and training centres.",
+    targetBusiness: "Coaching Institutes & Educational Centres",
     problem:
-      "Students and parents repeatedly call for basic batch timings, syllabus outlines, and admission steps buried in static PDFs.",
-    solution:
-      "An accessible academic portal presenting clear course comparisons, batch schedules, and guided counselling requests.",
+      "Parents and students repeatedly call for batch timings and syllabus outlines buried inside static PDFs.",
+    strategy:
+      "Organize courses, schedules, and counselling requests into a clear, mobile-first structure.",
+    implementation:
+      "Structured curriculum matrix paired with accessible multi-field admission enquiry capture.",
     features: [
-      "Course & batch schedule matrix",
-      "Guided admission enquiry form",
-      "Mobile-first readability for parents",
+      "Course & batch schedule comparison",
+      "Guided admission enquiry capture",
+      "Mobile-first readability",
     ],
     techApproach: ["Next.js", "Semantic HTML", "Accessible Forms", "Schema Markup"],
-    whatItProves:
-      "Demonstrates information architecture that reduces repetitive admission queries and clarifies academic offerings.",
   },
   {
     slug: "restaurant-digital-presence",
     index: "03",
     title: "Restaurant Digital Presence",
     category: "Hospitality & Local SEO",
-    label: "Concept Demonstration",
+    statusLabel: "Concept Demonstration",
     layout: "device",
-    concept:
-      "Mobile-first restaurant brand site pairing scannable digital menus with direct table and catering enquiries.",
-    targetBusiness: "Restaurants, Cafes & Hospitality Brands",
+    description:
+      "Mobile-first restaurant brand site pairing scannable digital menus with direct table and event enquiries.",
+    targetBusiness: "Restaurants, Cafes & Hospitality",
     problem:
-      "Many restaurants depend solely on third-party aggregator listings or zoomed-in PDF menus that frustrate mobile diners.",
-    solution:
-      "A lightweight editorial website with categorized digital menus, hours, location clarity, and direct reservation intake.",
+      "Restaurants relying on zoomed-in image menus or third-party apps lose direct guest engagement.",
+    strategy:
+      "Deliver fast-loading categorized menus, clear location hours, and direct booking links.",
+    implementation:
+      "Lightweight responsive UI with Framer Motion transitions and local search metadata.",
     features: [
-      "Fast, readable mobile menu sections",
-      "Table & private event enquiry flow",
-      "Local search metadata foundations",
+      "Scannable mobile menu sections",
+      "Table & private dining enquiry flow",
+      "Local search foundations",
     ],
-    techApproach: ["Responsive UI", "Next.js Image", "Local SEO", "GSAP Reveals"],
-    whatItProves:
-      "Demonstrates brand-consistent hospitality design that encourages direct guest engagement.",
+    techApproach: ["Responsive UI", "Next.js Image", "Local SEO", "Framer Motion"],
   },
   {
     slug: "lead-management-system",
     index: "04",
     title: "Lead Management System",
     category: "Workflow & Operations",
-    label: "Concept Demonstration",
+    statusLabel: "Internal Project",
     layout: "pipeline",
-    concept:
-      "Centralized enquiry intake and stage-tracking workspace built for small sales and service teams.",
+    description:
+      "Centralized enquiry intake and stage-tracking workspace built to prevent missed follow-ups.",
     targetBusiness: "Consultants, Agencies & Service SMBs",
     problem:
-      "Enquiries arriving across web forms, WhatsApp, and email get lost or forgotten without a single source of truth.",
-    solution:
-      "A structured pipeline tracking enquiries from initial receipt through proposal, approval, and active delivery.",
+      "Enquiries arriving across forms, WhatsApp, and email get scattered without unified ownership.",
+    strategy:
+      "Route validated submissions into a single stage-based pipeline with automated notifications.",
+    implementation:
+      "Designed for Supabase PostgreSQL + Row Level Security + provider-abstracted webhook alerts.",
     features: [
       "Stage-based enquiry tracking",
       "Validated server-side intake",
-      "Role-scoped customer & team access",
+      "Role-scoped visibility",
     ],
     techApproach: ["PostgreSQL", "Row Level Security", "Server Actions", "TypeScript"],
-    whatItProves:
-      "Demonstrates STARKVEN's ability to connect public marketing sites to secure, database-backed operational workflows.",
   },
   {
     slug: "business-intelligence-dashboard",
     index: "05",
     title: "Business Intelligence Dashboard",
     category: "Data & Analytics",
-    label: "Concept Demonstration",
+    statusLabel: "Concept Demonstration",
     layout: "dashboard",
-    concept:
-      "Executive KPI and revenue reporting workspace replacing manual weekly spreadsheet consolidation.",
-    targetBusiness: "Growing SMBs, Retail & Multi-Branch Teams",
+    description:
+      "Executive KPI and sales reporting workspace replacing manual weekly spreadsheet merges.",
+    targetBusiness: "SMBs, Retail & Multi-Branch Teams",
     problem:
-      "Managers spend hours merging inconsistent Excel exports every week and still lack clear visibility into margins and trends.",
-    solution:
-      "Automated data cleaning paired with an interactive Power BI dashboard surfacing revenue, pipeline, and category performance.",
+      "Managers lose hours each week reconciling inconsistent CSVs without unified trend visibility.",
+    strategy:
+      "Standardize source data cleaning first, then present focused weekly KPIs.",
+    implementation:
+      "Automated Excel/CSV preparation feeding a structured Power BI data model (demonstration sample data).",
     features: [
-      "Automated data cleaning pipeline",
-      "Revenue & category breakdown views",
-      "Weekly KPI variance tracking",
+      "Automated data cleaning",
+      "Revenue & category drill-downs",
+      "Weekly KPI variance view",
     ],
-    techApproach: ["Power BI", "Data Modelling", "Excel Automation", "ETL Workflows"],
-    whatItProves:
-      "Demonstrates practical data engineering and clear executive visualization using clearly labelled demonstration data.",
+    techApproach: ["Power BI", "Data Modelling", "Excel Automation", "ETL"],
   },
   {
     slug: "ai-customer-support-assistant",
     index: "06",
     title: "AI Customer Support Assistant",
     category: "AI & Automation",
-    label: "Concept Demonstration",
+    statusLabel: "Concept Demonstration",
     layout: "assistant",
-    concept:
-      "Grounded conversational assistant that answers routine service FAQs and captures structured enquiries 24/7.",
-    targetBusiness: "High-Enquiry Service Businesses & Startups",
+    description:
+      "Grounded FAQ assistant answering routine service questions and routing structured enquiries.",
+    targetBusiness: "High-Enquiry Service Businesses",
     problem:
-      "Small teams cannot answer repetitive timing, pricing, and process questions instantly outside business hours.",
-    solution:
-      "A scoped assistant grounded in verified business documentation that resolves common questions and routes complex requests to staff.",
+      "Small teams cannot answer repetitive timing and scope questions outside office hours.",
+    strategy:
+      "Constrain responses to verified business docs with explicit token/usage caps and human handoff.",
+    implementation:
+      "Structured prompt pipeline with intake capture and webhook escalation (separately quoted upgrade).",
     features: [
-      "Grounded FAQ responses from verified docs",
-      "Structured contact & requirement capture",
-      "Clean escalation summary for human teams",
+      "Grounded FAQ responses",
+      "Structured lead capture",
+      "Clean human handoff summary",
     ],
-    techApproach: ["LLM Workflows", "Structured Output", "Webhook Routing", "Validation"],
-    whatItProves:
-      "Demonstrates responsible, practical AI integration focused on real customer service utility.",
+    techApproach: ["Structured Output", "Usage Limits", "Webhook Routing", "Validation"],
   },
 ];
 
@@ -352,70 +299,56 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     slug: "why-every-business-needs-a-professional-website",
     category: "Web Engineering",
     statusLabel: "Editorial Preview",
-    title: "Why every business needs a professional website—even in an era of social feeds",
+    title: "Why every business needs a professional website—beyond social media profiles",
     summary:
-      "Social profiles are rented attention. A structured, fast website gives prospective clients clarity, credibility, and a reliable path to enquire.",
+      "Social feeds are rented attention. A fast, structured website gives prospective clients clarity and a reliable path to enquire.",
     readTime: "Preview · 4 min read",
     keyPoints: [
-      "Your website is the only digital channel where you control structure, messaging, and conversion flow completely.",
-      "Clear service explanations and fast mobile performance reduce friction for serious buyers.",
-      "Technical SEO foundations make your business discoverable when customers actively search for solutions.",
+      "Your website is the only channel where you control navigation, hierarchy, and conversion flow.",
+      "Clean mobile responsiveness and WhatsApp/form integration reduce enquiry friction.",
+      "Technical SEO foundations help customers discover your services when actively searching.",
     ],
   },
   {
-    slug: "how-automation-reduces-repetitive-business-work",
+    slug: "organic-vs-paid-instagram-strategy",
+    category: "Digital Growth",
+    statusLabel: "Editorial Preview",
+    title: "Separating organic content cadence from focused Instagram advertising",
+    summary:
+      "How small businesses can pair consistent organic posts across Instagram, YouTube Shorts, and X with disciplined Instagram ad tests.",
+    readTime: "Preview · 4 min read",
+    keyPoints: [
+      "Organic content builds familiarity and demonstrates expertise over time.",
+      "Starting with a modest, transparent Instagram test budget (e.g., ₹300/day for 7 days) lets you observe real response before scaling.",
+      "Always keep ad spend under your own Meta ad account for full ownership and billing clarity.",
+    ],
+  },
+  {
+    slug: "how-automation-reduces-repetitive-work",
     category: "AI & Automation",
     statusLabel: "Editorial Preview",
-    title: "How practical automation reduces repetitive business work without overcomplicating operations",
+    title: "Practical enquiry automation before complex AI",
     summary:
-      "Before adopting complex AI, most growing teams benefit immediately from automating enquiry routing, confirmations, and spreadsheet updates.",
+      "Connecting website forms to Google Sheets, Supabase, and instant email alerts eliminates manual copy-pasting immediately.",
     readTime: "Preview · 5 min read",
     keyPoints: [
-      "Identify manual copy-paste handoffs between website forms, messaging apps, and spreadsheets.",
-      "Use structured validation and notifications so every enquiry receives a timely acknowledgement.",
-      "Keep human oversight in the loop for pricing, proposals, and nuanced client conversations.",
+      "Start with deterministic, low-cost workflows before introducing paid AI APIs.",
+      "Track workflow execution counts and failures so limits are never exceeded silently.",
+      "Reserve AI workflows for clearly scoped FAQ or triage tasks with customer approval.",
     ],
   },
   {
     slug: "turning-business-data-into-useful-decisions",
     category: "Business Intelligence",
     statusLabel: "Editorial Preview",
-    title: "Turning scattered business data into useful weekly decisions",
+    title: "Turning scattered spreadsheets into weekly operational visibility",
     summary:
-      "Clean data definitions and simple, consistent dashboards matter far more than complex charts nobody checks.",
+      "Clean data definitions and focused Power BI views matter far more than overcrowded metric walls.",
     readTime: "Preview · 4 min read",
     keyPoints: [
-      "Standardize how leads, sales, and expenses are recorded before building visualizations.",
-      "Automate recurring Excel merges to eliminate manual formula errors.",
-      "Design executive views around a focused set of actionable operational metrics.",
-    ],
-  },
-  {
-    slug: "digital-growth-for-local-businesses",
-    category: "Digital Growth",
-    statusLabel: "Editorial Preview",
-    title: "Digital growth foundations for local businesses in competitive cities",
-    summary:
-      "How real estate agencies, coaching centres, and restaurants can pair local search clarity with consistent content systems.",
-    readTime: "Preview · 4 min read",
-    keyPoints: [
-      "Align website service pages with the exact neighbourhoods and services customers search for.",
-      "Maintain a realistic weekly content calendar rather than sporadic bursts.",
-      "Connect campaign links to dedicated, fast-loading landing pages.",
-    ],
-  },
-  {
-    slug: "what-makes-a-good-landing-page",
-    category: "Technology Strategy",
-    statusLabel: "Editorial Preview",
-    title: "What makes a good landing page convert without manipulative gimmicks",
-    summary:
-      "Strong hierarchy, honest proof of capability, clear scope, and an effortless enquiry path outperform artificial urgency.",
-    readTime: "Preview · 3 min read",
-    keyPoints: [
-      "Answer what you do, who it is for, and what problem it solves above the fold.",
-      "Replace vague buzzwords with concrete deliverables and realistic demonstrations.",
-      "Make the next step—booking a call or sending a brief—obvious and friction-free.",
+      "Standardize how enquiries, sales, and expenses are logged before charting.",
+      "Automate recurring Excel merges to remove manual formula errors.",
+      "Review a focused weekly dashboard to spot bottlenecks early.",
     ],
   },
 ];
