@@ -26,14 +26,14 @@ export const GROWTH_BENEFITS: GrowthBenefit[] = [
   {
     title: "Stronger Digital Presence",
     summary:
-      "Establish a cohesive, trustworthy brand impression across your website and social channels.",
+      "Establish a cohesive, credible agency-grade impression across your website and social channels.",
     practicalOutcome: "Replaces fragmented links with clear positioning.",
   },
   {
     title: "Consistent Online Content",
     summary:
-      "Maintain regular publishing across Instagram, YouTube Shorts, and X according to your package.",
-    practicalOutcome: "Repeatable monthly content calendar and creative direction.",
+      "Publish 30 core posts and 10 edited reels every month across Instagram, YouTube Shorts, and X per package.",
+    practicalOutcome: "Structured monthly content calendar and approval workflow.",
   },
   {
     title: "Better Customer Enquiry Management",
@@ -44,7 +44,7 @@ export const GROWTH_BENEFITS: GrowthBenefit[] = [
   {
     title: "Professional Business Website",
     summary:
-      "Give visitors fast mobile access to your services, pricing clarity, and contact options.",
+      "Give visitors fast mobile access to your services, transparent pricing, and contact options.",
     practicalOutcome: "Works 24/7 as a clear digital storefront.",
   },
   {
@@ -57,7 +57,7 @@ export const GROWTH_BENEFITS: GrowthBenefit[] = [
     title: "Better Reporting & Visibility",
     summary:
       "Review monthly activity reports, campaign summaries, and clean BI dashboards.",
-    practicalOutcome: "Data-informed decisions without guaranteed-ranking gimmicks.",
+    practicalOutcome: "Data-informed decisions without guaranteed-ranking claims.",
   },
 ];
 
@@ -132,60 +132,60 @@ export const AGENCY_FAQS: FaqItem[] = [
     topic: "Pricing",
     question: "How are STARKVEN packages structured and priced?",
     answer:
-      "We offer three clear packages—Launch (₹4,999 setup + ₹4,999/mo), Growth (₹7,999 setup + ₹8,999/mo), and Gold (₹14,999 setup + ₹14,999/mo). One-time setup fees and monthly service fees are always displayed separately, and GST/taxes apply as applicable.",
+      "We offer three clear packages—Launch (₹4,999 setup + ₹14,999/mo), Growth (₹9,999 setup + ₹24,999/mo), and Gold (₹19,999 setup + ₹39,999/mo). One-time setup fees and monthly service fees are always displayed separately, and applicable taxes such as GST apply.",
+  },
+  {
+    topic: "Content deliverables",
+    question: "Are 30 posts and 10 reels included in every package?",
+    answer:
+      "Yes. All three packages include 30 core social media feed creatives and 10 edited reels per month. Cross-posting the same approved content to supported platforms (Instagram, YouTube Shorts, and X per package) does not multiply the asset count. Clients supply raw video footage; original shoots, actors, locations, and travel are not included.",
   },
   {
     topic: "Advertising costs",
     question: "Is my Instagram ad budget included in the monthly fee?",
     answer:
-      "No. Paid advertising in our packages covers Instagram campaign setup and basic management only (not YouTube or X paid ads). Your advertising budget is paid directly by you to Meta via your own ad account. We suggest an initial test budget such as ₹300/day for 7 days, though actual platform minimums vary.",
+      "No. Paid advertising in our packages covers Instagram campaign setup and management only (not YouTube or X paid ads). Your advertising budget is paid directly by you to Meta from your own ad account. We suggest a starting test such as ₹300/day for 7 days, which is a suggested test budget rather than a universal Meta minimum.",
   },
   {
     topic: "Website domain",
     question: "Who buys and owns the website domain?",
     answer:
-      "You purchase and own your domain registration directly in your registrar account. Domain connection and DNS configuration are included in STARKVEN Growth and Gold; Launch includes a free deployment subdomain.",
+      "You purchase and own your domain registration directly in your registrar account. Custom domain connection is included in STARKVEN Growth and Gold; Launch includes a free deployment subdomain.",
   },
   {
     topic: "Hosting",
     question: "Are hosting charges included?",
     answer:
-      "Starter deployments can use included free-tier hosting where eligible. Paid hosting upgrades or dedicated hosting environments are billed separately unless explicitly included in a written agreement.",
+      "Starter deployments can use included free-tier hosting where eligible. Paid hosting upgrades are billed separately unless explicitly included in a written arrangement.",
   },
   {
     topic: "Revisions",
-    question: "How do design and content revisions work?",
+    question: "How do content and design revisions work?",
     answer:
-      "Each website and monthly content batch includes structured revision rounds agreed during project planning. Requests outside the agreed scope are quoted transparently for your approval before work starts.",
+      "Each monthly content batch includes two reasonable revision rounds through a structured content calendar and approval workflow. Additional revisions or out-of-scope work are quoted separately for your approval.",
   },
   {
     topic: "Delivery",
-    question: "What are typical delivery timelines?",
+    question: "What are typical website delivery timelines?",
     answer:
       "Launch one-page websites typically deliver within 7–10 working days after content sign-off. Growth (up to 5 pages) and Gold (up to 8 pages) typically take 12–21 working days depending on scope and assets.",
   },
   {
     topic: "Automation",
-    question: "What are the limits on included business automations?",
+    question: "What are the execution limits on included automations?",
     answer:
-      "STARKVEN Growth includes 1 basic automation (up to 300 workflow executions/month). STARKVEN Gold includes up to 2 basic automations (up to 1,000 combined executions/month). Paid AI APIs, WhatsApp Business API charges, and third-party automation subscriptions are billed separately.",
-  },
-  {
-    topic: "Monthly services",
-    question: "Which platforms are covered under monthly social media?",
-    answer:
-      "Organic content publishing covers Instagram and YouTube Shorts in Launch, and Instagram, YouTube Shorts, and X in Growth and Gold. Paid ad management included in packages is strictly for Instagram.",
+      "STARKVEN Growth includes 1 basic workflow (up to 300 executions/month). STARKVEN Gold includes up to 2 basic workflows (up to 1,000 combined executions/month). Paid AI APIs, WhatsApp Business API charges, and third-party automation tools are billed separately.",
   },
   {
     topic: "Payment",
     question: "How do setup and monthly payments work?",
     answer:
-      "Setup fees are settled at project kickoff/milestones, and monthly service retainers are billed in advance of each monthly cycle. Any optional third-party costs are approved by you first.",
+      "Setup fees are settled at project initiation, and monthly service fees are billed in advance of each monthly cycle. Any external paid services require customer approval.",
   },
   {
     topic: "Customer dashboard",
     question: "What will the STARKVEN Customer Dashboard provide?",
     answer:
-      "In upcoming phases, verified clients will log into /portal to track project milestones, deliverables, website status, authorized Instagram insights, automation usage, and monthly reports.",
+      "In upcoming phases, verified clients will log into /portal to track projects, deliverables, website status, authorized Instagram insights, content approvals, automation usage, and monthly reports.",
   },
 ];

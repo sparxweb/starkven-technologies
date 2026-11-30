@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 function ServicePreview({ type }: { type: ServiceDivisionDetail["visualType"] }) {
   if (type === "browser") {
     return (
-      <div className="rounded-xl border border-border bg-bg p-5">
+      <div className="rounded-lg border border-border bg-bg p-5">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <span className="font-mono text-[10px] font-semibold text-accent">
             RESPONSIVE WEB ARCHITECTURE
@@ -19,20 +19,20 @@ function ServicePreview({ type }: { type: ServiceDivisionDetail["visualType"] })
           <span className="font-mono text-[10px] text-text-muted">DESKTOP + MOBILE</span>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-12">
-          <div className="rounded-lg border border-border bg-surface p-4 sm:col-span-8">
+          <div className="rounded-md border border-border bg-surface p-4 sm:col-span-8">
             <span className="rounded bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-accent">
               CUSTOM BUSINESS SITE
             </span>
-            <p className="mt-2.5 font-sora text-base font-bold text-text-primary">
-              WhatsApp + Form + Technical SEO
+            <p className="mt-2.5 font-display text-base font-bold text-text-primary">
+              WhatsApp + Contact Form + Basic SEO
             </p>
             <p className="mt-1.5 text-xs text-text-secondary">
               Built for Real Estate, Coaching Institutes, Restaurants &amp; SMBs.
             </p>
           </div>
-          <div className="rounded-lg border border-border-strong bg-surface p-3 sm:col-span-4 flex flex-col justify-between">
+          <div className="rounded-md border border-border-strong bg-surface p-3 sm:col-span-4 flex flex-col justify-between">
             <div className="mx-auto h-1 w-8 rounded-full bg-border-strong" />
-            <div className="my-2 h-8 rounded bg-accent/15 border border-accent/30" />
+            <div className="my-2 h-8 rounded bg-accent/10 border border-accent/30" />
             <div className="rounded bg-accent py-1 text-center text-[10px] font-medium text-white">
               WhatsApp CTA
             </div>
@@ -44,13 +44,13 @@ function ServicePreview({ type }: { type: ServiceDivisionDetail["visualType"] })
 
   if (type === "campaign") {
     return (
-      <div className="rounded-xl border border-border bg-bg p-5">
+      <div className="rounded-lg border border-border bg-bg p-5">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <span className="font-mono text-[10px] font-semibold text-accent">
-            CONTENT &amp; INSTAGRAM ADS
+            30 POSTS + 10 REELS / MONTH
           </span>
           <span className="font-mono text-[10px] text-text-muted">
-            PAID: INSTAGRAM ONLY
+            PAID ADS: INSTAGRAM ONLY
           </span>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2.5">
@@ -59,8 +59,8 @@ function ServicePreview({ type }: { type: ServiceDivisionDetail["visualType"] })
             { ch: "YouTube", scope: "Shorts (Organic)" },
             { ch: "X", scope: "Posts (Organic)" },
           ].map((item) => (
-            <div key={item.ch} className="rounded-lg border border-border bg-surface p-3">
-              <p className="font-heading text-xs font-bold text-text-primary">{item.ch}</p>
+            <div key={item.ch} className="rounded-md border border-border bg-surface p-3">
+              <p className="font-display text-xs font-bold text-text-primary">{item.ch}</p>
               <p className="mt-1 text-[11px] text-text-secondary">{item.scope}</p>
             </div>
           ))}
@@ -71,7 +71,7 @@ function ServicePreview({ type }: { type: ServiceDivisionDetail["visualType"] })
 
   if (type === "workflow") {
     return (
-      <div className="rounded-xl border border-border bg-bg p-5">
+      <div className="rounded-lg border border-border bg-bg p-5">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <span className="font-mono text-[10px] font-semibold text-accent">
             INCLUDED AUTOMATION PIPELINE
@@ -84,10 +84,10 @@ function ServicePreview({ type }: { type: ServiceDivisionDetail["visualType"] })
           {["Enquiry", "Validate", "Supabase", "Sheets", "Email Alert"].map((step, i) => (
             <div
               key={step}
-              className="rounded-lg border border-border bg-surface p-2.5 text-center"
+              className="rounded-md border border-border bg-surface p-2.5 text-center"
             >
               <span className="font-mono text-[10px] text-accent">0{i + 1}</span>
-              <p className="mt-1 font-heading text-xs font-bold text-text-primary">
+              <p className="mt-1 font-display text-xs font-bold text-text-primary">
                 {step}
               </p>
             </div>
@@ -98,14 +98,14 @@ function ServicePreview({ type }: { type: ServiceDivisionDetail["visualType"] })
   }
 
   return (
-    <div className="rounded-xl border border-border bg-bg p-5">
+    <div className="rounded-lg border border-border bg-bg p-5">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <span className="font-mono text-[10px] font-semibold text-accent">
           POWER BI &amp; EXCEL AUTOMATION
         </span>
         <span className="font-mono text-[10px] text-text-muted">SAMPLE VIEW</span>
       </div>
-      <div className="mt-4 flex h-24 items-end gap-2 rounded-lg border border-border bg-surface p-3">
+      <div className="mt-4 flex h-24 items-end gap-2 rounded-md border border-border bg-surface p-3">
         {[40, 58, 52, 74, 68, 90, 82].map((h, i) => (
           <div
             key={i}
@@ -164,34 +164,29 @@ export function ServicesSection() {
                   aria-selected={active}
                   onClick={() => setActiveIndex(idx)}
                   className={cn(
-                    "w-full rounded-xl border p-5 text-left transition-all cursor-pointer",
+                    "w-full rounded-lg border p-5 text-left transition-all cursor-pointer",
                     active
-                      ? "border-accent bg-[#111116] text-[#F6F5F1] shadow-md"
+                      ? "border-accent bg-[#171717] text-[#F4F2EE] shadow-md"
                       : "border-border bg-bg text-text-primary hover:border-border-strong"
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span
-                      className={cn(
-                        "font-mono text-xs font-semibold",
-                        active ? "text-[#C8F542]" : "text-accent"
-                      )}
-                    >
+                    <span className="font-mono text-xs font-semibold text-accent">
                       {division.number}
                     </span>
                     <ArrowUpRight
                       className={cn(
                         "h-4 w-4",
-                        active ? "text-[#C8F542]" : "text-text-muted"
+                        active ? "text-accent" : "text-text-muted"
                       )}
                       aria-hidden="true"
                     />
                   </div>
-                  <h3 className="mt-2 font-sora text-lg font-bold">{division.title}</h3>
+                  <h3 className="mt-2 font-display text-lg font-bold">{division.title}</h3>
                   <p
                     className={cn(
                       "mt-1 text-xs",
-                      active ? "text-[#C8C8D2]" : "text-text-secondary"
+                      active ? "text-[#D4D1CB]" : "text-text-secondary"
                     )}
                   >
                     {division.tagline}
@@ -209,7 +204,7 @@ export function ServicesSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
                 transition={{ duration: 0.25 }}
-                className="flex h-full flex-col justify-between rounded-2xl border border-border bg-bg p-6 sm:p-8"
+                className="flex h-full flex-col justify-between rounded-xl border border-border bg-bg p-6 sm:p-8"
               >
                 <div className="space-y-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -221,7 +216,7 @@ export function ServicesSection() {
                     </span>
                   </div>
 
-                  <h3 className="font-sora text-2xl font-bold text-text-primary sm:text-3xl">
+                  <h3 className="font-display text-2xl font-bold text-text-primary sm:text-3xl">
                     {current.title}
                   </h3>
 
@@ -231,7 +226,7 @@ export function ServicesSection() {
 
                   <ServicePreview type={current.visualType} />
 
-                  <div className="grid gap-4 rounded-xl border border-border bg-surface p-4 text-xs sm:grid-cols-2">
+                  <div className="grid gap-4 rounded-lg border border-border bg-surface p-4 text-xs sm:grid-cols-2">
                     <div>
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
                         Scope &amp; Limitations

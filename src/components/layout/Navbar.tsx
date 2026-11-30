@@ -22,9 +22,9 @@ export function BrandMark() {
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="28" height="28" rx="6" className="fill-[#101014] dark:fill-[#1C1C24]" />
+      <rect width="28" height="28" rx="6" className="fill-[#111111] dark:fill-[#171717]" />
       <path d="M7.5 19L13.2 9H19.4L13.7 19H7.5Z" className="fill-accent" />
-      <rect x="16.2" y="15.5" width="4.3" height="3.5" className="fill-accent-lime" />
+      <rect x="16.2" y="15.5" width="4.3" height="3.5" className="fill-[#F4F2EE]" />
     </svg>
   );
 }
@@ -48,7 +48,7 @@ export function Navbar() {
           "sticky top-0 z-40 transition-all duration-200",
           scrolled
             ? "border-b border-border bg-surface/94 backdrop-blur-md shadow-xs"
-            : "border-b border-transparent bg-bg/85 backdrop-blur-xs"
+            : "border-b border-transparent bg-bg/90 backdrop-blur-xs"
         )}
       >
         <Container size="wide">
@@ -92,7 +92,7 @@ export function Navbar() {
                           <motion.span
                             layoutId="nav-active-pill"
                             transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                            className="absolute inset-0 rounded-md bg-accent-soft/85 -z-10"
+                            className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-accent"
                           />
                         ) : null}
                         <span>{item.label}</span>

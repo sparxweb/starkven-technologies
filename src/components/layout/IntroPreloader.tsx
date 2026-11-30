@@ -30,7 +30,7 @@ export function IntroPreloader() {
     } catch {
       // Ignore storage failures
     }
-    const timer = window.setTimeout(() => setDismissed(true), 620);
+    const timer = window.setTimeout(() => setDismissed(true), 580);
     return () => window.clearTimeout(timer);
   }, [mounted, shouldShow, prefersReducedMotion]);
 
@@ -41,27 +41,27 @@ export function IntroPreloader() {
       {visible ? (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.28, ease: "easeOut" } }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#101014] text-[#F6F5F1] pointer-events-none"
+          exit={{ opacity: 0, transition: { duration: 0.25, ease: "easeOut" } }}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#111111] text-[#F4F2EE] pointer-events-none"
           aria-hidden="true"
         >
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.22 }}
             className="flex items-center gap-3"
           >
-            <span className="h-3 w-3 rounded-xs bg-[#7357FF]" />
+            <span className="h-3 w-3 rounded-xs bg-[#F04432]" />
             <span className="font-display text-xl font-bold tracking-[0.18em] uppercase">
               {SITE_CONFIG.shortName}
             </span>
           </motion.div>
-          <div className="mt-4 h-0.5 w-36 overflow-hidden rounded-full bg-[#2A2A35]">
+          <div className="mt-4 h-0.5 w-36 overflow-hidden rounded-full bg-[#2A2A2A]">
             <motion.div
               initial={{ x: "-100%" }}
               animate={{ x: "0%" }}
-              transition={{ duration: 0.5, ease: "easeInOut" }}
-              className="h-full w-full bg-[#C8F542]"
+              transition={{ duration: 0.48, ease: "easeInOut" }}
+              className="h-full w-full bg-[#F04432]"
             />
           </div>
         </motion.div>

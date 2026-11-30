@@ -25,30 +25,28 @@ export function PackageEstimator() {
   const customerPaidAds = includeAdTest
     ? Math.max(0, dailyAdBudget) * Math.max(0, adDays)
     : 0;
-  const thirdPartyExpenses =
-    Math.max(0, domainEstimate) +
-    Math.max(0, hostingEstimate) +
-    Math.max(0, extraAutomationEstimate);
+  const thirdPartyRecurring = Math.max(0, hostingEstimate) + Math.max(0, extraAutomationEstimate);
+  const thirdPartyTotal = Math.max(0, domainEstimate) + thirdPartyRecurring;
   const agencyFirstMonth = selectedPkg.setupFeeInr + selectedPkg.monthlyFeeInr;
-  const totalFirstMonthEstimate =
-    agencyFirstMonth + customerPaidAds + thirdPartyExpenses;
+  const totalFirstMonthEstimate = agencyFirstMonth + thirdPartyTotal;
+  const recurringMonthlyEstimate = selectedPkg.monthlyFeeInr + thirdPartyRecurring;
 
   const quoteHref = `/contact?package=${encodeURIComponent(selectedPkg.id)}&estimate=${totalFirstMonthEstimate}`;
 
   return (
-    <div className="mt-14 rounded-2xl border border-border bg-surface p-6 sm:p-8 lg:p-10">
+    <div className="mt-14 rounded-xl border border-border bg-surface p-6 sm:p-8 lg:p-10">
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-end">
         <div>
           <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             <Calculator className="h-4 w-4" aria-hidden="true" />
-            <span>Interactive Package Estimator</span>
+            <span>Interactive Package Cost Estimator</span>
           </div>
-          <h3 className="mt-2 font-sora text-2xl font-bold text-text-primary">
-            Estimate Your First-Month &amp; Recurring Investment
+          <h3 className="mt-2 font-display text-2xl font-bold text-text-primary">
+            Calculate Your First-Month &amp; Recurring Estimate
           </h3>
         </div>
-        <span className="rounded-full bg-accent-soft px-3 py-1 font-mono text-[11px] font-semibold text-accent">
-          Estimate Only — Not a Final Invoice
+        <span className="rounded border border-border bg-bg px-3 py-1 font-mono text-[11px] font-semibold text-text-secondary">
+          Estimate Only — Confirmed in Written Quotation
         </span>
       </div>
 
@@ -69,16 +67,16 @@ export function PackageEstimator() {
                     onClick={() => setSelectedId(pkg.id)}
                     aria-pressed={active}
                     className={cn(
-                      "rounded-xl border p-4 text-left transition-all cursor-pointer",
+                      "rounded-lg border p-4 text-left transition-all cursor-pointer",
                       active
-                        ? "border-accent bg-accent-soft/60 shadow-xs"
+                        ? "border-accent bg-accent-soft/60"
                         : "border-border bg-bg hover:border-border-strong"
                     )}
                   >
                     <p className="font-mono text-[10px] font-semibold text-accent">
                       {pkg.code}
                     </p>
-                    <p className="mt-1 font-heading text-sm font-bold text-text-primary">
+                    <p className="mt-1 font-display text-sm font-bold text-text-primary">
                       {pkg.name}
                     </p>
                     <p className="mt-1.5 text-xs text-text-secondary">
@@ -90,14 +88,15 @@ export function PackageEstimator() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-bg p-5 space-y-4">
+          <div className="rounded-lg border border-border bg-bg p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-text-primary">
-                  2. Optional Instagram Advertising Budget (Paid to Meta)
+                  2. Optional Instagram Advertising Budget (Paid Directly to Meta)
                 </p>
                 <p className="text-xs text-text-muted">
-                  Suggested initial test: ₹300/day for 7 days (not a guaranteed platform minimum).
+                  Suggested starting test: ₹300/day for 7 days (not a universal Meta
+                  minimum or promise of leads).
                 </p>
               </div>
               <label className="inline-flex items-center gap-2 text-xs font-medium text-text-primary cursor-pointer">
@@ -105,7 +104,7 @@ export function PackageEstimator() {
                   type="checkbox"
                   checked={includeAdTest}
                   onChange={(e) => setIncludeAdTest(e.target.checked)}
-                  className="h-4 w-4 accent-[#7357FF]"
+                  className="h-4 w-4 accent-[#F04432]"
                 />
                 <span>Include Ad Test</span>
               </label>
@@ -118,7 +117,7 @@ export function PackageEstimator() {
                     htmlFor="est-ad-daily"
                     className="block text-xs font-medium text-text-secondary"
                   >
-                    Daily Budget (₹ / day)
+                    Daily Ad Budget (₹ / day)
                   </label>
                   <input
                     id="est-ad-daily"
@@ -157,7 +156,7 @@ export function PackageEstimator() {
                 htmlFor="est-domain"
                 className="block text-xs font-medium text-text-secondary"
               >
-                Domain Estimate (₹, optional)
+                Domain Estimate (₹, one-time)
               </label>
               <input
                 id="est-domain"
@@ -173,7 +172,7 @@ export function PackageEstimator() {
                 htmlFor="est-hosting"
                 className="block text-xs font-medium text-text-secondary"
               >
-                Hosting Estimate (₹/mo, optional)
+                Hosting Estimate (₹/mo)
               </label>
               <input
                 id="est-hosting"
@@ -189,7 +188,7 @@ export function PackageEstimator() {
                 htmlFor="est-automation"
                 className="block text-xs font-medium text-text-secondary"
               >
-                Extra Automation / API (₹, optional)
+                Automation / API Extras (₹/mo)
               </label>
               <input
                 id="est-automation"
@@ -204,55 +203,68 @@ export function PackageEstimator() {
         </div>
 
         {/* Right Breakdown Summary */}
-        <div className="flex flex-col justify-between rounded-2xl border border-border bg-[#111116] p-6 text-[#F6F5F1] sm:p-8 lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-xl border border-[#2A2A2A] bg-[#171717] p-6 text-[#F4F2EE] sm:p-8 lg:col-span-5">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#C8F542]">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#F04432]">
               Estimate Breakdown · {selectedPkg.name}
             </p>
 
-            <dl className="mt-6 space-y-4 text-sm">
-              <div className="flex items-center justify-between border-b border-[#2A2A35] pb-3">
-                <dt className="text-[#C8C8D2]">One-time Setup Fee</dt>
+            <dl className="mt-6 space-y-3.5 text-sm">
+              <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
+                <dt className="text-[#D4D1CB]">One-time Setup Fee</dt>
                 <dd className="font-mono font-semibold">{selectedPkg.setupFeeLabel}</dd>
               </div>
-              <div className="flex items-center justify-between border-b border-[#2A2A35] pb-3">
-                <dt className="text-[#C8C8D2]">B. Recurring Monthly Service Cost</dt>
-                <dd className="font-mono font-semibold text-[#C8F542]">
-                  {selectedPkg.monthlyFeeLabel} / mo
+              <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
+                <dt className="text-[#D4D1CB]">Monthly Service Fee</dt>
+                <dd className="font-mono font-semibold">{selectedPkg.monthlyFeeLabel}</dd>
+              </div>
+              <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
+                <dt className="text-[#D4D1CB]">Third-Party Extras (Domain/Host/API)</dt>
+                <dd className="font-mono font-semibold">{formatInr(thirdPartyTotal)}</dd>
+              </div>
+              <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3">
+                <dt className="text-[#D4D1CB]">
+                  Recurring Monthly Estimate (Service + Extras)
+                </dt>
+                <dd className="font-mono font-semibold text-[#F4F2EE]">
+                  {formatInr(recurringMonthlyEstimate)}/mo
                 </dd>
-              </div>
-              <div className="flex items-center justify-between border-b border-[#2A2A35] pb-3">
-                <dt className="text-[#C8C8D2]">C. Customer-Paid Ad Budget (Meta)</dt>
-                <dd className="font-mono font-semibold">{formatInr(customerPaidAds)}</dd>
-              </div>
-              <div className="flex items-center justify-between border-b border-[#2A2A35] pb-3">
-                <dt className="text-[#C8C8D2]">D. Third-Party Expenses (Domain/Host/API)</dt>
-                <dd className="font-mono font-semibold">{formatInr(thirdPartyExpenses)}</dd>
               </div>
             </dl>
 
-            <div className="mt-6 rounded-xl bg-[#1C1C24] p-4">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#85858F]">
-                A. First-Month Estimated Total (Before Applicable GST)
+            <div className="mt-5 rounded-lg border border-[#2A2A2A] bg-[#111111] p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[#9A958E]">
+                First-Month Estimated Cost (Setup + Monthly + Extras)
               </p>
-              <p className="mt-1 font-display text-3xl font-bold text-[#F6F5F1]">
+              <p className="mt-1 font-display text-3xl font-bold text-[#F4F2EE]">
                 {formatInr(totalFirstMonthEstimate)}
               </p>
-              <p className="mt-1 text-xs text-[#C8C8D2]">
-                Agency fees ({formatInr(agencyFirstMonth)}) + Third-party &amp; ad estimates (
-                {formatInr(customerPaidAds + thirdPartyExpenses)})
+            </div>
+
+            <div className="mt-3 rounded-lg border border-[#F04432]/35 bg-[#2D1815]/50 p-3.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[#D4D1CB]">
+                  Customer-Paid Meta Ad Budget (Separate)
+                </span>
+                <span className="font-mono font-bold text-[#F04432]">
+                  {formatInr(customerPaidAds)}
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] text-[#9A958E]">
+                Paid directly to Meta by client — not included in STARKVEN agency
+                revenue.
               </p>
             </div>
           </div>
 
-          <div className="mt-6 space-y-3">
+          <div className="mt-6 space-y-2.5">
             <Button href={quoteHref} size="lg" className="w-full justify-center">
               <span>Request a Quote</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <p className="text-center text-[11px] text-[#85858F]">
-              Domain &amp; API values are user-entered estimates. Final scope is confirmed
-              in a written proposal.
+            <p className="text-center text-[11px] text-[#9A958E]">
+              All amounts are estimates until confirmed in a written quotation. Applicable
+              taxes extra.
             </p>
           </div>
         </div>

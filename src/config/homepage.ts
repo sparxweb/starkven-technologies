@@ -33,6 +33,8 @@ export interface InsightArticle {
   slug: string;
   category: string;
   statusLabel: string;
+  author: string;
+  publishedAt: string;
   title: string;
   summary: string;
   readTime: string;
@@ -47,25 +49,21 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
     title: "Web & Digital Presence",
     tagline: "Responsive business websites engineered for clarity, speed, and conversion.",
     description:
-      "From single-page launch sites to multi-page business platforms, we build fast, mobile-first websites with WhatsApp enquiry integration, validated contact forms, and clean technical SEO.",
+      "Landing pages, multi-page business websites, real estate, restaurant, coaching, and portfolio sites built with WhatsApp integration, contact forms, and technical SEO.",
     businessProblem:
-      "Outdated templates, slow mobile load times, and unclear service pages cause prospective clients to leave before making contact.",
+      "Outdated templates, slow mobile load times, and unclear service pages cause prospective clients to leave before enquiring.",
     proposedSolution:
-      "Custom Next.js App Router architecture with editorial typography, responsive device layouts, and structured enquiry capture.",
+      "Custom Next.js App Router architecture with monochrome + vermilion editorial typography, responsive layouts, and clean enquiry capture.",
     limitations:
-      "Domain registration, paid hosting upgrades, and paid third-party plugins/APIs are separate from agency setup fees.",
+      "Domain registration, paid hosting upgrades, and paid third-party subscriptions are separate from agency setup fees.",
     pricingApproach:
       "Included in STARKVEN Launch (1-page), Growth (up to 5 pages), and Gold (up to 8 pages), or scoped as a custom build.",
     deliverables: [
-      "Landing page development",
-      "Business website development",
-      "Real estate websites",
-      "Restaurant websites",
-      "Coaching institute websites",
-      "Portfolio websites",
-      "Website redesign & maintenance",
+      "Landing pages & business websites",
+      "Real estate, restaurant & coaching websites",
+      "Portfolio websites & website redesign",
       "WhatsApp integration & contact forms",
-      "Basic SEO & responsive design",
+      "Basic SEO & website maintenance",
     ],
     visualType: "browser",
   },
@@ -74,25 +72,23 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
     slug: "digital-marketing",
     number: "02",
     title: "Digital Marketing & Growth",
-    tagline: "Structured organic publishing and focused Instagram campaign management.",
+    tagline: "30 monthly posts, 10 reels, organic publishing & Instagram-only paid ads.",
     description:
-      "Consistent creative direction across Instagram, YouTube Shorts, and X (per package), paired with basic Instagram ad campaign setup and transparent monthly activity reporting.",
+      "Consistent creative direction across Instagram, YouTube Shorts, and X (per package), paired with Instagram ad campaign setup, monitoring, and monthly reporting.",
     businessProblem:
       "Businesses struggle with irregular posting, disjointed visuals, and unmeasured campaign activity.",
     proposedSolution:
-      "Planned content calendars, branded graphics, short-form reels, and Instagram-only paid campaign setup backed by monthly reporting.",
+      "Monthly content calendars, 30 core posts + 10 edited reels (from client-supplied raw footage), and Instagram-only paid campaign management.",
     limitations:
-      "Paid advertising included in packages is strictly for Instagram only (YouTube and X paid ads are not included). Ad spend is paid directly by the client to Meta, and we never guarantee rankings, followers, or sales.",
+      "Paid advertising included in packages is strictly for Instagram only (YouTube and X paid ads are excluded). Ad spend is paid directly to Meta, and we never guarantee rankings or sales.",
     pricingApproach:
-      "Bundled monthly in STARKVEN Launch (₹4,999/mo), Growth (₹8,999/mo), and Gold (₹14,999/mo).",
+      "Included in STARKVEN Launch (₹14,999/mo), Growth (₹24,999/mo), and Gold (₹39,999/mo).",
     deliverables: [
-      "Instagram posts & Instagram reels",
-      "YouTube Shorts & X organic posts (by package)",
-      "Content calendars & captions",
-      "Creative designs",
-      "Instagram ad campaign setup",
-      "Basic Instagram campaign management",
-      "Monthly activity reports",
+      "30 social media posts & 10 reels / month",
+      "Content calendar, captions & creative design",
+      "Instagram, YouTube Shorts & X organic publishing",
+      "Instagram campaign setup & management (IG only)",
+      "Monthly performance & activity reporting",
     ],
     visualType: "campaign",
   },
@@ -101,26 +97,23 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
     slug: "business-automation",
     number: "03",
     title: "AI & Business Automation",
-    tagline: "Scope-bounded workflows that organize enquiries and reduce repetitive tasks.",
+    tagline: "Scope-bounded workflows organizing enquiries and eliminating manual copy-pasting.",
     description:
-      "Practical automation connecting website enquiries to Supabase, Google Sheets, email notifications, and appointment workflows—with AI-powered assistants available as separately quoted upgrades.",
+      "Website lead capture connected to Google Sheets, email notifications, appointment workflows, and customer enquiry routing—with AI-powered automation as a separately priced upgrade.",
     businessProblem:
-      "Teams waste hours manually copying leads between forms, sheets, and emails, leading to delayed follow-ups.",
+      "Teams lose hours manually copying leads between forms, spreadsheets, and emails, delaying follow-ups.",
     proposedSolution:
-      "Provider-abstracted automation pipelines (supporting webhooks, Make, or n8n) with tracked run counts and clear monthly execution caps.",
+      "Provider-abstracted automation pipelines (supporting webhooks, Make, or n8n) with tracked execution counts and clear monthly caps.",
     limitations:
-      "Basic automation is capped at 300 runs/month (Growth) or 1,000 runs/month (Gold). AI-powered workflows require explicit usage limits, customer approval, and separate API billing.",
+      "Basic automation is capped at 300 executions/month (Growth) or 1,000 executions/month (Gold). AI-powered workflows require explicit limits, customer approval, and separate API billing.",
     pricingApproach:
-      "1 basic workflow included in Growth, up to 2 in Gold; custom AI workflows quoted separately.",
+      "1 basic workflow in Growth, up to 2 in Gold; custom AI workflows quoted separately.",
     deliverables: [
-      "Website enquiry automation",
-      "Lead capture & Google Sheets workflows",
-      "Email & follow-up notifications",
-      "Appointment workflows",
-      "Basic FAQ assistants",
-      "Customer enquiry routing",
+      "Website lead capture & Google Sheets automation",
+      "Email notifications & appointment workflows",
+      "Customer enquiry routing & basic FAQ assistants",
       "Business process automation",
-      "AI-powered workflows (separate quote)",
+      "AI-powered automation (separately priced upgrade)",
     ],
     visualType: "workflow",
   },
@@ -129,9 +122,9 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
     slug: "data-intelligence",
     number: "04",
     title: "Data & Business Intelligence",
-    tagline: "Clean spreadsheets and interactive Power BI dashboards for clearer decisions.",
+    tagline: "Clean spreadsheets and interactive Power BI dashboards for weekly clarity.",
     description:
-      "We clean fragmented operational data, automate recurring Excel tasks, and design Power BI dashboards and monthly sales/performance reports.",
+      "Excel automation, data cleaning, Power BI dashboards, sales analytics, and monthly performance analysis turning scattered exports into clear reporting.",
     businessProblem:
       "Founders and managers spend hours every week reconciling inconsistent CSVs and manual Excel sheets.",
     proposedSolution:
@@ -139,14 +132,11 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
     limitations:
       "Microsoft Power BI Pro / Fabric licenses and paid ERP/CRM connectors remain separately billed if required.",
     pricingApproach:
-      "Scoped per dashboard or reporting requirement; monthly performance reporting included in Growth and Gold.",
+      "Scoped per dashboard or reporting requirement; monthly performance analysis included in Growth and Gold.",
     deliverables: [
-      "Excel automation",
-      "Data cleaning",
-      "Power BI dashboards",
-      "Business reports",
-      "Data visualisation",
-      "Sales reporting",
+      "Excel automation & data cleaning",
+      "Power BI dashboards & data visualisation",
+      "Business reports & sales analytics",
       "Monthly performance analysis",
     ],
     visualType: "analytics",
@@ -296,59 +286,83 @@ export const CONCEPT_PROJECTS: ConceptProject[] = [
 
 export const INSIGHT_ARTICLES: InsightArticle[] = [
   {
-    slug: "why-every-business-needs-a-professional-website",
-    category: "Web Engineering",
-    statusLabel: "Editorial Preview",
-    title: "Why every business needs a professional website—beyond social media profiles",
+    slug: "how-much-does-a-business-website-cost-in-hyderabad",
+    category: "Web Development",
+    statusLabel: "Editorial Guide",
+    author: "STARKVEN Editorial Team",
+    publishedAt: "2026-11-30",
+    title: "How much does a business website cost in Hyderabad?",
     summary:
-      "Social feeds are rented attention. A fast, structured website gives prospective clients clarity and a reliable path to enquire.",
-    readTime: "Preview · 4 min read",
+      "A transparent breakdown of one-page landing sites, 5-page business websites, domain registration, and hosting—and why setup and monthly services should stay separate.",
+    readTime: "4 min read",
     keyPoints: [
-      "Your website is the only channel where you control navigation, hierarchy, and conversion flow.",
-      "Clean mobile responsiveness and WhatsApp/form integration reduce enquiry friction.",
-      "Technical SEO foundations help customers discover your services when actively searching.",
+      "One-time setup fees cover architecture, UI design, responsive development, and launch configuration (from ₹4,999 for a 1-page site to ₹9,999–₹19,999 for multi-page sites).",
+      "Domain registration and paid hosting upgrades should remain in your own registrar/hosting accounts so you retain full ownership.",
+      "Clarify revision rounds, WhatsApp/form integration, and basic technical SEO before starting.",
     ],
   },
   {
-    slug: "organic-vs-paid-instagram-strategy",
-    category: "Digital Growth",
-    statusLabel: "Editorial Preview",
-    title: "Separating organic content cadence from focused Instagram advertising",
+    slug: "what-is-included-in-a-monthly-social-media-package",
+    category: "Social Media",
+    statusLabel: "Editorial Guide",
+    author: "STARKVEN Editorial Team",
+    publishedAt: "2026-11-30",
+    title: "What is included in a monthly social media package?",
     summary:
-      "How small businesses can pair consistent organic posts across Instagram, YouTube Shorts, and X with disciplined Instagram ad tests.",
-    readTime: "Preview · 4 min read",
+      "Understanding core asset counts (30 posts and 10 reels), cross-posting across Instagram, YouTube Shorts, and X, and why ad spend is always separate.",
+    readTime: "4 min read",
     keyPoints: [
-      "Organic content builds familiarity and demonstrates expertise over time.",
-      "Starting with a modest, transparent Instagram test budget (e.g., ₹300/day for 7 days) lets you observe real response before scaling.",
-      "Always keep ad spend under your own Meta ad account for full ownership and billing clarity.",
+      "30 posts and 10 reels represent core monthly feed creatives and edited short-form videos—cross-posted across supported channels without inflating cost.",
+      "Clients supply raw video clips for reel editing; original studio shoots and actors are scoped separately.",
+      "Paid advertising management in STARKVEN packages covers Instagram campaigns only, with ad spend paid directly to Meta.",
     ],
   },
   {
-    slug: "how-automation-reduces-repetitive-work",
-    category: "AI & Automation",
-    statusLabel: "Editorial Preview",
-    title: "Practical enquiry automation before complex AI",
+    slug: "how-much-should-a-small-business-spend-on-instagram-ads",
+    category: "Digital Marketing",
+    statusLabel: "Editorial Guide",
+    author: "STARKVEN Editorial Team",
+    publishedAt: "2026-11-30",
+    title: "How much should a small business spend on Instagram ads?",
     summary:
-      "Connecting website forms to Google Sheets, Supabase, and instant email alerts eliminates manual copy-pasting immediately.",
-    readTime: "Preview · 5 min read",
+      "Why starting with a modest test budget such as ₹300/day for 7 days helps you evaluate creative response safely before scaling.",
+    readTime: "3 min read",
     keyPoints: [
-      "Start with deterministic, low-cost workflows before introducing paid AI APIs.",
-      "Track workflow execution counts and failures so limits are never exceeded silently.",
-      "Reserve AI workflows for clearly scoped FAQ or triage tasks with customer approval.",
+      "A ₹300/day test for 7 days (₹2,100 total) is a practical starting point to observe real audience response—not a guaranteed platform minimum.",
+      "Always run campaigns from your own Meta ad account so billing and data remain under your control.",
+      "Pair paid ads with clear landing pages and fast WhatsApp/form enquiry follow-up.",
     ],
   },
   {
-    slug: "turning-business-data-into-useful-decisions",
-    category: "Business Intelligence",
-    statusLabel: "Editorial Preview",
-    title: "Turning scattered spreadsheets into weekly operational visibility",
+    slug: "what-is-business-automation-and-enquiry-capture",
+    category: "Business Automation",
+    statusLabel: "Editorial Guide",
+    author: "STARKVEN Editorial Team",
+    publishedAt: "2026-11-30",
+    title: "What is business automation—and how can a business capture enquiries automatically?",
     summary:
-      "Clean data definitions and focused Power BI views matter far more than overcrowded metric walls.",
-    readTime: "Preview · 4 min read",
+      "Connecting website forms to validated database storage, Google Sheets, and instant email alerts without paying for unnecessary AI APIs.",
+    readTime: "5 min read",
     keyPoints: [
-      "Standardize how enquiries, sales, and expenses are logged before charting.",
-      "Automate recurring Excel merges to remove manual formula errors.",
-      "Review a focused weekly dashboard to spot bottlenecks early.",
+      "Deterministic workflows (form -> validate -> save -> Google Sheets -> email alert) solve 80% of small-business lead tracking friction.",
+      "Explicit monthly execution limits (such as 300 or 1,000 runs) keep automation costs predictable.",
+      "AI-powered workflows should be added only when scoped, approved, and budgeted separately.",
+    ],
+  },
+  {
+    slug: "website-vs-landing-page-what-should-a-small-business-choose",
+    category: "Small Business Growth",
+    statusLabel: "Editorial Guide",
+    author: "STARKVEN Editorial Team",
+    publishedAt: "2026-11-30",
+    title: "Website vs landing page: what should a small business choose?",
+    summary:
+      "When a focused one-page launch site is enough, and when a 5-page or 8-page website helps customers evaluate multiple services.",
+    readTime: "4 min read",
+    keyPoints: [
+      "Choose a one-page landing website when launching quickly around a single core offer or local service.",
+      "Choose a 5-page or 8-page website when you need dedicated service pages, case studies, FAQs, and stronger search structure.",
+      "Both options benefit from mobile-first layouts, clear pricing, and direct WhatsApp/form enquiry paths.",
     ],
   },
 ];
