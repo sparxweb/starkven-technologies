@@ -1,268 +1,131 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check } from "lucide-react";
-import { SERVICE_DIVISIONS, type ServiceDivisionDetail } from "@/config/homepage";
+import { SERVICE_DIVISIONS } from "@/config/homepage";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
-function ServicePreview({ type }: { type: ServiceDivisionDetail["visualType"] }) {
-  if (type === "browser") {
-    return (
-      <div className="rounded-lg border border-border bg-bg p-5">
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <span className="font-mono text-[10px] font-semibold text-accent">
-            RESPONSIVE WEB ARCHITECTURE
-          </span>
-          <span className="font-mono text-[10px] text-text-muted">DESKTOP + MOBILE</span>
-        </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-12">
-          <div className="rounded-md border border-border bg-surface p-4 sm:col-span-8">
-            <span className="rounded bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-accent">
-              CUSTOM BUSINESS SITE
-            </span>
-            <p className="mt-2.5 font-display text-base font-bold text-text-primary">
-              WhatsApp + Contact Form + Basic SEO
-            </p>
-            <p className="mt-1.5 text-xs text-text-secondary">
-              Built for Real Estate, Coaching Institutes, Restaurants &amp; SMBs.
-            </p>
-          </div>
-          <div className="rounded-md border border-border-strong bg-surface p-3 sm:col-span-4 flex flex-col justify-between">
-            <div className="mx-auto h-1 w-8 rounded-full bg-border-strong" />
-            <div className="my-2 h-8 rounded bg-accent/10 border border-accent/30" />
-            <div className="rounded bg-accent py-1 text-center text-[10px] font-medium text-white">
-              WhatsApp CTA
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "campaign") {
-    return (
-      <div className="rounded-lg border border-border bg-bg p-5">
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <span className="font-mono text-[10px] font-semibold text-accent">
-            30 POSTS + 10 REELS / MONTH
-          </span>
-          <span className="font-mono text-[10px] text-text-muted">
-            PAID ADS: INSTAGRAM ONLY
-          </span>
-        </div>
-        <div className="mt-4 grid grid-cols-3 gap-2.5">
-          {[
-            { ch: "Instagram", scope: "Posts · Reels · Paid Ads" },
-            { ch: "YouTube", scope: "Shorts (Organic)" },
-            { ch: "X", scope: "Posts (Organic)" },
-          ].map((item) => (
-            <div key={item.ch} className="rounded-md border border-border bg-surface p-3">
-              <p className="font-display text-xs font-bold text-text-primary">{item.ch}</p>
-              <p className="mt-1 text-[11px] text-text-secondary">{item.scope}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "workflow") {
-    return (
-      <div className="rounded-lg border border-border bg-bg p-5">
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <span className="font-mono text-[10px] font-semibold text-accent">
-            INCLUDED AUTOMATION PIPELINE
-          </span>
-          <span className="font-mono text-[10px] text-text-muted">
-            300 / 1,000 RUN CAPS
-          </span>
-        </div>
-        <div className="mt-4 grid gap-2 sm:grid-cols-5">
-          {["Enquiry", "Validate", "Supabase", "Sheets", "Email Alert"].map((step, i) => (
-            <div
-              key={step}
-              className="rounded-md border border-border bg-surface p-2.5 text-center"
-            >
-              <span className="font-mono text-[10px] text-accent">0{i + 1}</span>
-              <p className="mt-1 font-display text-xs font-bold text-text-primary">
-                {step}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="rounded-lg border border-border bg-bg p-5">
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <span className="font-mono text-[10px] font-semibold text-accent">
-          POWER BI &amp; EXCEL AUTOMATION
-        </span>
-        <span className="font-mono text-[10px] text-text-muted">SAMPLE VIEW</span>
-      </div>
-      <div className="mt-4 flex h-24 items-end gap-2 rounded-md border border-border bg-surface p-3">
-        {[40, 58, 52, 74, 68, 90, 82].map((h, i) => (
-          <div
-            key={i}
-            style={{ height: `${h}%` }}
-            className={cn(
-              "flex-1 rounded-t-xs",
-              i === 5 ? "bg-accent" : "bg-surface-subtle border border-border"
-            )}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function ServicesSection() {
   const prefersReducedMotion = useReducedMotion();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const current = SERVICE_DIVISIONS[activeIndex] ?? SERVICE_DIVISIONS[0];
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   return (
     <section
       id="services"
-      className="scroll-mt-20 border-b border-border bg-surface py-20 sm:py-28 lg:py-32"
+      className="section-light-contrast scroll-mt-20 border-b border-border py-24 sm:py-32"
     >
       <Container size="wide">
-        <div className="flex flex-col justify-between gap-6 border-b border-border pb-10 lg:flex-row lg:items-end">
-          <div className="max-w-3xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-              Interactive Service Showcase
-            </p>
-            <h2 className="text-chapter-title mt-3 text-text-primary">
-              Four service divisions built around real business operations.
-            </h2>
-          </div>
-          <Button href="/services" variant="outline">
-            <span>View All Service Details</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        {/* Giant Uppercase SERVICES Heading (Matches Reference 00:05-00:08) */}
+        <div className="flex flex-col justify-between gap-6 pb-10 lg:flex-row lg:items-end">
+          <h2 className="text-chapter-title uppercase text-[#0A0A0C]">SERVICES</h2>
+          <Button href="/services" variant="outline" size="md">
+            <span>All Service Divisions</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         </div>
 
-        {/* Interactive Selector + Animated Preview Stage */}
-        <div className="mt-10 grid gap-8 lg:grid-cols-12">
-          <div
-            className="space-y-2.5 lg:col-span-5"
-            role="tablist"
-            aria-label="Service divisions"
-          >
-            {SERVICE_DIVISIONS.map((division, idx) => {
-              const active = idx === activeIndex;
-              return (
+        {/* Stacked Numbered Hairline Rows */}
+        <div className="divide-y divide-[#D6D6DC] border-y border-[#D6D6DC]">
+          {SERVICE_DIVISIONS.map((division, idx) => {
+            const isExpanded = expandedIndex === idx;
+
+            return (
+              <div key={division.id} className="py-8 sm:py-11">
                 <button
-                  key={division.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveIndex(idx)}
-                  className={cn(
-                    "w-full rounded-lg border p-5 text-left transition-all cursor-pointer",
-                    active
-                      ? "border-accent bg-[#171717] text-[#F4F2EE] shadow-md"
-                      : "border-border bg-bg text-text-primary hover:border-border-strong"
-                  )}
+                  aria-expanded={isExpanded}
+                  onClick={() => setExpandedIndex(isExpanded ? null : idx)}
+                  className="grid w-full items-start gap-5 text-left lg:grid-cols-12 lg:items-center cursor-pointer group"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-accent">
+                  <div className="lg:col-span-3">
+                    <span
+                      className={cn(
+                        "font-display text-5xl font-bold tracking-tight transition-colors sm:text-6xl",
+                        isExpanded ? "text-accent" : "text-[#0A0A0C] group-hover:text-accent"
+                      )}
+                    >
                       {division.number}
                     </span>
+                  </div>
+
+                  <div className="flex items-start justify-between gap-4 lg:col-span-9">
+                    <div className="max-w-2xl space-y-2">
+                      <h3 className="font-display text-lg font-bold uppercase tracking-tight text-[#0A0A0C] sm:text-2xl">
+                        {division.title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-[#4A4A55] sm:text-base">
+                        {division.tagline}
+                      </p>
+                    </div>
                     <ArrowUpRight
                       className={cn(
-                        "h-4 w-4",
-                        active ? "text-accent" : "text-text-muted"
+                        "mt-1 h-5 w-5 shrink-0 transition-transform",
+                        isExpanded ? "rotate-45 text-accent" : "text-[#6E6E78] group-hover:text-[#0A0A0C]"
                       )}
                       aria-hidden="true"
                     />
                   </div>
-                  <h3 className="mt-2 font-display text-lg font-bold">{division.title}</h3>
-                  <p
-                    className={cn(
-                      "mt-1 text-xs",
-                      active ? "text-[#D4D1CB]" : "text-text-secondary"
-                    )}
-                  >
-                    {division.tagline}
-                  </p>
                 </button>
-              );
-            })}
-          </div>
 
-          <div className="lg:col-span-7">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={current.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
-                className="flex h-full flex-col justify-between rounded-xl border border-border bg-bg p-6 sm:p-8"
-              >
-                <div className="space-y-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-accent">
-                      DIVISION {current.number}
-                    </span>
-                    <span className="text-xs text-text-muted">
-                      {current.pricingApproach}
-                    </span>
-                  </div>
+                <AnimatePresence initial={false}>
+                  {isExpanded ? (
+                    <motion.div
+                      initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-6 grid gap-6 rounded-2xl border border-[#E0E0E5] bg-white p-6 sm:p-8 lg:grid-cols-12">
+                        <div className="space-y-4 lg:col-span-7">
+                          <p className="text-sm leading-relaxed text-[#3A3A44] sm:text-base">
+                            {division.description}
+                          </p>
+                          <p className="text-xs leading-relaxed text-[#6E6E78]">
+                            <strong className="text-[#0A0A0C]">Scope &amp; Limits: </strong>
+                            {division.limitations}
+                          </p>
+                          <div className="pt-2">
+                            <Link
+                              href={`/services/${division.slug}`}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent hover:underline"
+                            >
+                              <span>Explore {division.title}</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Link>
+                          </div>
+                        </div>
 
-                  <h3 className="font-display text-2xl font-bold text-text-primary sm:text-3xl">
-                    {current.title}
-                  </h3>
-
-                  <p className="text-sm leading-relaxed text-text-secondary sm:text-base">
-                    {current.description}
-                  </p>
-
-                  <ServicePreview type={current.visualType} />
-
-                  <div className="grid gap-4 rounded-lg border border-border bg-surface p-4 text-xs sm:grid-cols-2">
-                    <div>
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
-                        Scope &amp; Limitations
-                      </p>
-                      <p className="mt-1 leading-relaxed text-text-secondary">
-                        {current.limitations}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-text-primary">
-                        Included Deliverables
-                      </p>
-                      <ul className="mt-1 space-y-1 text-text-secondary">
-                        {current.deliverables.slice(0, 4).map((d) => (
-                          <li key={d} className="flex items-center gap-1.5">
-                            <Check className="h-3 w-3 text-accent shrink-0" />
-                            <span>{d}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-                  <Button href={`/services/${current.slug}`} size="md">
-                    <span>Explore {current.title}</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                  <Button href="/contact" variant="outline" size="md">
-                    <span>Start a Project</span>
-                  </Button>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+                        <div className="lg:col-span-5">
+                          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E6E78]">
+                            Key Deliverables
+                          </p>
+                          <ul className="mt-3 space-y-2">
+                            {division.deliverables.map((item) => (
+                              <li
+                                key={item}
+                                className="flex items-start gap-2 text-xs font-medium text-[#0A0A0C]"
+                              >
+                                <Check
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
+                                  aria-hidden="true"
+                                />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
       </Container>
     </section>

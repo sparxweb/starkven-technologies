@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { SITE_CONFIG } from "@/config/site";
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 export function IntroPreloader() {
   const prefersReducedMotion = useReducedMotion();
@@ -42,7 +42,7 @@ export function IntroPreloader() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.25, ease: "easeOut" } }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#111111] text-[#F4F2EE] pointer-events-none"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FAF9FE] text-[#111018] pointer-events-none"
           aria-hidden="true"
         >
           <motion.div

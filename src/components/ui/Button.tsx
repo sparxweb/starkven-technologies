@@ -26,9 +26,9 @@ export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-accent-foreground hover:bg-accent-hover border border-transparent shadow-xs",
+    "bg-gradient-to-r from-[#7C5CFF] via-[#9B5CFF] to-[#BD4BFF] text-white hover:opacity-92 border border-transparent shadow-[0_8px_28px_rgba(124,92,255,0.32)]",
   secondary:
-    "bg-surface text-text-primary border border-border-strong hover:border-text-primary/40 hover:bg-surface-subtle",
+    "bg-surface text-text-primary border border-border-strong hover:border-text-primary/50 hover:bg-surface-subtle",
   outline:
     "bg-transparent text-text-primary border border-border-strong hover:border-accent hover:text-accent",
   ghost:
@@ -36,9 +36,9 @@ const variantStyles: Record<ButtonVariant, string> = {
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: "h-9 px-3.5 text-sm rounded-md",
-  md: "h-11 px-5 text-sm rounded-md",
-  lg: "h-12 px-6 text-base rounded-md",
+  sm: "h-9 px-4 text-xs rounded-full uppercase tracking-wider font-semibold",
+  md: "h-11 px-6 text-xs rounded-full uppercase tracking-wider font-semibold",
+  lg: "h-12 px-7 text-xs sm:text-sm rounded-full uppercase tracking-wider font-semibold",
 };
 
 export function Button({
@@ -49,7 +49,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 font-medium transition-colors duration-150 select-none cursor-pointer disabled:opacity-50 disabled:pointer-events-none active:translate-y-px",
+    "inline-flex items-center justify-center gap-2 transition-all duration-150 select-none cursor-pointer disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]",
     variantStyles[variant],
     sizeStyles[size],
     className

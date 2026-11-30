@@ -1,116 +1,99 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { HOW_WE_WORK_STEPS } from "@/config/growth";
-import { SERVICE_DIVISIONS } from "@/config/homepage";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
-import Link from "next/link";
 
 export function AboutSection() {
   const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  const floatUp = useTransform(scrollYProgress, [0, 1], [28, -36]);
+  const floatDown = useTransform(scrollYProgress, [0, 1], [-28, 36]);
 
   return (
     <section
-      id="divisions"
-      className="scroll-mt-20 border-b border-border bg-bg py-20 sm:py-28 lg:py-32"
+      ref={sectionRef}
+      id="about"
+      className="section-lavender-contrast relative scroll-mt-20 overflow-hidden border-b border-[#E6E4F0] py-28 sm:py-36"
     >
-      <Container size="wide">
-        {/* Agency Introduction */}
-        <div className="grid gap-10 border-b border-border pb-14 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-              Agency Introduction
-            </p>
-            <h2 className="text-chapter-title mt-3 text-text-primary">
-              One emerging studio uniting design, growth, automation &amp; data.
-            </h2>
-          </div>
+      {/* 4 Floating Lavender Corner Accents */}
+      <motion.div
+        aria-hidden="true"
+        style={prefersReducedMotion ? undefined : { y: floatUp }}
+        className="pointer-events-none absolute top-12 left-6 hidden h-20 w-20 rounded-3xl border border-[#D1CCE6] bg-white/80 shadow-xs md:block lg:left-16 lg:h-24 lg:w-24"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={prefersReducedMotion ? undefined : { y: floatDown }}
+        className="pointer-events-none absolute top-14 right-6 hidden h-20 w-20 rounded-full border border-[#6D28D9]/25 bg-gradient-to-tr from-[#6D28D9]/18 to-[#A855F7]/15 md:block lg:right-16 lg:h-24 lg:w-24"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={prefersReducedMotion ? undefined : { y: floatDown }}
+        className="pointer-events-none absolute bottom-32 left-8 hidden h-16 w-24 rounded-full bg-gradient-to-r from-[#8B5CF6]/20 to-[#C084FC]/20 blur-[1px] md:block lg:left-20"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={prefersReducedMotion ? undefined : { y: floatUp }}
+        className="pointer-events-none absolute right-8 bottom-32 hidden h-20 w-20 rotate-12 rounded-2xl border border-[#D1CCE6] bg-[#F4F0FF] md:block lg:right-20"
+      />
 
-          <div className="flex flex-col justify-between gap-6 lg:col-span-6">
-            <p className="text-base leading-relaxed text-text-secondary sm:text-lg">
-              STARKVEN Technologies is an emerging digital growth and technology agency
-              based in Hyderabad, serving businesses across India and internationally. We
-              replace fragmented vendors with four connected divisions—without invented
-              awards, fake client counts, or unrealistic promises.
-            </p>
-            <div>
-              <Button href="/about" variant="outline" size="md">
-                <span>Read Our Story &amp; Principles</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
+      <Container size="wide" className="relative z-10">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.55 }}
+          className="mx-auto max-w-3xl text-center"
+        >
+          <h2 className="text-chapter-title uppercase text-[#111018]">
+            ABOUT STARKVEN
+          </h2>
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#4A4958] sm:text-lg">
+            STARKVEN Technologies is an emerging digital growth and technology partner
+            based in Hyderabad. We unite web engineering, social content execution,
+            business automation, and data intelligence—helping growing businesses build
+            durable digital systems without fabricated claims.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Button href="/contact" size="md">
+              Contact Us
+            </Button>
+            <Button href="/about" variant="outline" size="md">
+              Our Story &amp; Principles
+            </Button>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Four Business Divisions Overview */}
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICE_DIVISIONS.map((div, idx) => (
+        {/* 5-Stage Process Strip */}
+        <div className="mt-24 grid gap-4 border-t border-[#E6E4F0] pt-12 sm:grid-cols-2 lg:grid-cols-5">
+          {HOW_WE_WORK_STEPS.slice(0, 5).map((stage, idx) => (
             <motion.div
-              key={div.id}
+              key={stage.step}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.4, delay: idx * 0.06 }}
-              className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-accent"
+              className="rounded-2xl border border-[#E6E4F0] bg-white p-5 shadow-[0_6px_20px_rgba(17,16,24,0.03)]"
             >
-              <div>
-                <span className="font-mono text-xs font-bold text-accent">
-                  {div.number}
-                </span>
-                <h3 className="mt-2.5 font-sora text-lg font-bold text-text-primary">
-                  {div.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-                  {div.tagline}
-                </p>
-              </div>
-              <Link
-                href={`/services/${div.slug}`}
-                className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
-              >
-                <span>Explore division</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              <span className="font-mono text-xs font-bold text-[#6D28D9]">
+                {stage.step}
+              </span>
+              <h3 className="mt-3 font-display text-lg font-bold uppercase text-[#111018]">
+                {stage.title}
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#4A4958]">
+                {stage.description}
+              </p>
             </motion.div>
           ))}
-        </div>
-
-        {/* How We Work: 6-Stage Timeline */}
-        <div className="mt-16 rounded-2xl border border-border bg-surface p-7 sm:p-10">
-          <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-end">
-            <div>
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                How We Work
-              </p>
-              <h3 className="mt-2 font-sora text-2xl font-bold text-text-primary">
-                Discovery -&gt; Planning -&gt; Design -&gt; Development -&gt; Launch -&gt; Improvement
-              </h3>
-            </div>
-            <p className="max-w-sm text-xs leading-relaxed text-text-muted">
-              Structured milestones from initial brief to post-launch reporting.
-            </p>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-            {HOW_WE_WORK_STEPS.map((stage) => (
-              <div
-                key={stage.step}
-                className="rounded-xl border border-border bg-bg p-4"
-              >
-                <span className="font-mono text-xs font-bold text-accent">
-                  {stage.step}
-                </span>
-                <p className="mt-2 font-heading text-sm font-bold text-text-primary">
-                  {stage.title}
-                </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                  {stage.description}
-                </p>
-              </div>
-            ))}
-          </div>
         </div>
       </Container>
     </section>

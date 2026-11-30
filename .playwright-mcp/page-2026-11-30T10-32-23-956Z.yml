@@ -1,0 +1,989 @@
+- generic [active] [ref=e1]:
+  - link "Skip to main content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [aria-hidden]:
+    - generic: STARKVEN
+  - banner [ref=e3]:
+    - generic [ref=e5]:
+      - link "STARKVEN" [ref=e6] [cursor=pointer]:
+        - /url: /
+      - generic [ref=e12]:
+        - generic [ref=e13]:
+          - link "Login" [ref=e14] [cursor=pointer]:
+            - /url: /login
+          - link "Create Account" [ref=e15] [cursor=pointer]:
+            - /url: /signup
+        - button "Open navigation menu" [ref=e16] [cursor=pointer]
+  - main [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]:
+        - heading "STARKVEN TECHNOLOGIES" [level=1] [ref=e21]
+        - generic [ref=e22]:
+          - generic [ref=e23]:
+            - paragraph [ref=e24]: BUILDING IDEAS. ENGINEERING THE FUTURE. WEBSITES, CONTENT, AUTOMATION & BI SYSTEMS.
+            - paragraph [ref=e25]: HYDERABAD · INDIA & GLOBAL
+          - img "STARKVEN Technologies purple 3D geometric crystal artwork" [ref=e28]
+          - generic [ref=e29]:
+            - link "Start a Project" [ref=e30] [cursor=pointer]:
+              - /url: /contact
+            - link "View Packages" [ref=e32] [cursor=pointer]:
+              - /url: /packages
+        - generic [ref=e37]:
+          - generic [ref=e38]: Web Engineering
+          - generic [ref=e43]: 30 Posts + 10 Reels
+          - generic [ref=e50]: Instagram Ads
+          - generic [ref=e55]: AI Automation
+          - generic [ref=e60]: Data & BI
+      - generic [ref=e64]:
+        - generic [ref=e65]:
+          - generic [ref=e66]:
+            - img "Responsive business website displayed on desktop and mobile screens" [ref=e67]
+            - generic [ref=e69]: Web & Digital Presence
+          - generic [ref=e70]:
+            - img "Social media content creation and short-form video editing desk" [ref=e71]
+            - generic [ref=e73]: Content & Reels Studio
+          - generic [ref=e74]:
+            - img "Connected automation workflow nodes and automated lead routing paths" [ref=e75]
+            - generic [ref=e77]: AI & Lead Automation
+          - generic [ref=e79]:
+            - generic [ref=e80]:
+              - generic [ref=e81]: Business Intelligence
+              - generic [ref=e84]: Channel Attribution
+            - generic [ref=e85]:
+              - generic [ref=e86]:
+                - generic [ref=e87]: Organic Search
+                - generic [ref=e88]:
+                  - generic [ref=e89]: 54 leads
+                  - generic [ref=e90]: 38%
+              - generic [ref=e91]:
+                - generic [ref=e92]: Instagram Ads
+                - generic [ref=e93]:
+                  - generic [ref=e94]: 49 leads
+                  - generic [ref=e95]: 35%
+              - generic [ref=e96]:
+                - generic [ref=e97]: Direct & WhatsApp
+                - generic [ref=e98]:
+                  - generic [ref=e99]: 39 leads
+                  - generic [ref=e100]: 27%
+            - generic [ref=e101]:
+              - generic [ref=e102]: Clean CSV / Excel Model
+              - generic [ref=e103]: Monthly Executive View
+          - generic [ref=e104]:
+            - img "Instagram growth campaign content calendar and analytics grid" [ref=e105]
+            - generic [ref=e107]: Instagram Growth
+        - generic [ref=e108]:
+          - generic [ref=e110]:
+            - generic [ref=e111]:
+              - generic [ref=e112]: Sales & KPI Analytics
+              - generic [ref=e115]: Weekly Refresh
+            - generic [ref=e116]:
+              - generic [ref=e117]:
+                - paragraph [ref=e118]: Enquiries
+                - paragraph [ref=e119]: "142"
+                - generic [ref=e120]: +18%
+              - generic [ref=e124]:
+                - paragraph [ref=e125]: Qualified
+                - paragraph [ref=e126]: 64%
+                - text: Sample KPI
+              - generic [ref=e127]:
+                - paragraph [ref=e128]: Data Clean
+                - paragraph [ref=e129]: 99.2%
+                - text: Automated ETL
+            - generic [ref=e131]:
+              - generic [ref=e132]: W1
+              - generic [ref=e135]: W2
+              - generic [ref=e138]: W3
+              - generic [ref=e141]: W4
+              - generic [ref=e144]: W5
+              - generic [ref=e147]: W6
+          - generic [ref=e150]:
+            - img "Node-based workflow orchestration canvas with triggers and conditional actions" [ref=e151]
+            - generic [ref=e153]: Workflow Orchestration
+          - generic [ref=e154]:
+            - img "Modern residential property architecture for real estate web showcase" [ref=e155]
+            - generic [ref=e157]: Real Estate Showcase
+          - generic [ref=e158]:
+            - img "Bright contemporary educational campus and student learning space" [ref=e159]
+            - generic [ref=e161]: Education Portals
+          - generic [ref=e163]:
+            - generic [ref=e164]:
+              - generic [ref=e170]:
+                - paragraph [ref=e171]: AI Support Agent
+                - paragraph [ref=e172]: Grounded FAQ · Usage Capped
+              - generic [ref=e173]: "Classified: Scope"
+            - generic [ref=e176]:
+              - generic [ref=e177]:
+                - generic [ref=e178]: Visitor Query
+                - paragraph [ref=e181]: Do your monthly packages include 30 posts, 10 reels, and Instagram ads?
+              - generic [ref=e182]:
+                - paragraph [ref=e183]: Verified Grounded Reply
+                - paragraph [ref=e184]: Yes — Launch, Growth & Gold all include 30 posts + 10 reels/mo and Instagram-only campaign management.
+            - generic [ref=e185]:
+              - generic [ref=e186]: Lead Captured
+              - generic [ref=e190]: Human Handoff Ready
+    - generic [ref=e196]:
+      - generic [ref=e197]:
+        - heading "ABOUT STARKVEN" [level=2] [ref=e198]
+        - paragraph [ref=e199]: STARKVEN Technologies is an emerging digital growth and technology partner based in Hyderabad. We unite web engineering, social content execution, business automation, and data intelligence—helping growing businesses build durable digital systems without fabricated claims.
+        - generic [ref=e200]:
+          - link "Contact Us" [ref=e201] [cursor=pointer]:
+            - /url: /contact
+          - link "Our Story & Principles" [ref=e202] [cursor=pointer]:
+            - /url: /about
+      - generic [ref=e203]:
+        - generic [ref=e204]:
+          - text: "01"
+          - heading "Discovery" [level=3] [ref=e205]
+          - paragraph [ref=e206]: Understand your business, audience, and operational bottlenecks.
+        - generic [ref=e207]:
+          - text: "02"
+          - heading "Planning" [level=3] [ref=e208]
+          - paragraph [ref=e209]: Define package scope, site architecture, content plan, and milestones.
+        - generic [ref=e210]:
+          - text: "03"
+          - heading "Design" [level=3] [ref=e211]
+          - paragraph [ref=e212]: Craft responsive layouts, typography hierarchy, and 2D motion.
+        - generic [ref=e213]:
+          - text: "04"
+          - heading "Development" [level=3] [ref=e214]
+          - paragraph [ref=e215]: Build with Next.js, TypeScript, SEO structure, and workflow automation.
+        - generic [ref=e216]:
+          - text: "05"
+          - heading "Launch" [level=3] [ref=e217]
+          - paragraph [ref=e218]: Cross-device testing, domain connection, and production deployment.
+    - generic [ref=e220]:
+      - generic [ref=e221]:
+        - heading "SERVICES" [level=2] [ref=e222]
+        - link "All Service Divisions" [ref=e223] [cursor=pointer]:
+          - /url: /services
+      - generic [ref=e228]:
+        - button "01 Web & Digital Presence Responsive business websites engineered for clarity, speed, and conversion." [ref=e230] [cursor=pointer]:
+          - generic [ref=e231]: "01"
+          - generic [ref=e233]:
+            - heading "Web & Digital Presence" [level=3] [ref=e234]
+            - paragraph [ref=e235]: Responsive business websites engineered for clarity, speed, and conversion.
+        - button "02 Digital Marketing & Growth 30 monthly posts, 10 reels, organic publishing & Instagram-only paid ads." [ref=e240] [cursor=pointer]:
+          - generic [ref=e241]: "02"
+          - generic [ref=e243]:
+            - heading "Digital Marketing & Growth" [level=3] [ref=e244]
+            - paragraph [ref=e245]: 30 monthly posts, 10 reels, organic publishing & Instagram-only paid ads.
+        - button "03 AI & Business Automation Scope-bounded workflows organizing enquiries and eliminating manual copy-pasting." [ref=e250] [cursor=pointer]:
+          - generic [ref=e251]: "03"
+          - generic [ref=e253]:
+            - heading "AI & Business Automation" [level=3] [ref=e254]
+            - paragraph [ref=e255]: Scope-bounded workflows organizing enquiries and eliminating manual copy-pasting.
+        - button "04 Data & Business Intelligence Clean spreadsheets and interactive Power BI dashboards for weekly clarity." [ref=e260] [cursor=pointer]:
+          - generic [ref=e261]: "04"
+          - generic [ref=e263]:
+            - heading "Data & Business Intelligence" [level=3] [ref=e264]
+            - paragraph [ref=e265]: Clean spreadsheets and interactive Power BI dashboards for weekly clarity.
+    - generic [ref=e270]:
+      - generic [ref=e271]:
+        - heading "PROJECTS" [level=2] [ref=e272]
+        - paragraph [ref=e273]: Internal projects and clearly labelled concept demonstrations showing how STARKVEN Technologies designs and engineers real-world systems.
+        - link "View All Projects" [ref=e275] [cursor=pointer]:
+          - /url: /work
+      - generic [ref=e280]:
+        - article [ref=e281]:
+          - generic [ref=e282]:
+            - generic [ref=e283]:
+              - generic [ref=e284]: "01"
+              - generic [ref=e285]:
+                - heading "Real Estate Growth Website" [level=3] [ref=e286]
+                - paragraph [ref=e287]: Web & Lead Architecture · Concept Demonstration
+            - link "View Project" [ref=e288] [cursor=pointer]:
+              - /url: /work/real-estate-growth-website
+          - generic [ref=e293]:
+            - generic [ref=e294]:
+              - img "Modern luxury residential villa exterior in daylight representing Real Estate Growth Website" [ref=e295]
+              - generic [ref=e297]:
+                - generic [ref=e298]:
+                  - generic [ref=e299]: Concept Demonstration
+                  - generic [ref=e300]: Real Estate Agencies & Developers
+                - paragraph [ref=e301]: Cluttered listing portals load slowly on mobile and hide floor-plan clarity behind intrusive ads.
+            - generic [ref=e302]:
+              - generic [ref=e303]:
+                - generic [ref=e304]: Architecture & Key Features
+                - generic [ref=e305]: 01 / CONCEPT DEMONSTRATION
+              - paragraph [ref=e306]: Prioritize neighbourhood context, unit configuration filters, and direct site-visit scheduling. Built with Next.js App Router, responsive gallery grids, and structured WhatsApp + form enquiry capture.
+              - generic [ref=e307]:
+                - list [ref=e308]:
+                  - listitem [ref=e309]: • Configuration & budget filtering
+                  - listitem [ref=e310]: • Neighbourhood & connectivity highlights
+                  - listitem [ref=e311]: • Structured brochure & site-visit intake
+                - generic [ref=e312]:
+                  - generic [ref=e313]: Next.js
+                  - generic [ref=e314]: TypeScript
+                  - generic [ref=e315]: Tailwind CSS
+                  - generic [ref=e316]: Technical SEO
+        - article [ref=e317]:
+          - generic [ref=e318]:
+            - generic [ref=e319]:
+              - generic [ref=e320]: "02"
+              - generic [ref=e321]:
+                - heading "Education Admission Website" [level=3] [ref=e322]
+                - paragraph [ref=e323]: Web & Enrollment Flow · Concept Demonstration
+            - link "View Project" [ref=e324] [cursor=pointer]:
+              - /url: /work/education-admission-website
+          - generic [ref=e329]:
+            - generic [ref=e330]:
+              - img "Bright contemporary university and coaching institute learning space representing Education Admission Website" [ref=e331]
+              - generic [ref=e333]:
+                - generic [ref=e334]:
+                  - generic [ref=e335]: Concept Demonstration
+                  - generic [ref=e336]: Coaching Institutes & Educational Centres
+                - paragraph [ref=e337]: Parents and students repeatedly call for batch timings and syllabus outlines buried inside static PDFs.
+            - generic [ref=e338]:
+              - generic [ref=e339]:
+                - generic [ref=e340]: Architecture & Key Features
+                - generic [ref=e341]: 02 / CONCEPT DEMONSTRATION
+              - paragraph [ref=e342]: Organize courses, schedules, and counselling requests into a clear, mobile-first structure. Structured curriculum matrix paired with accessible multi-field admission enquiry capture.
+              - generic [ref=e343]:
+                - list [ref=e344]:
+                  - listitem [ref=e345]: • Course & batch schedule comparison
+                  - listitem [ref=e346]: • Guided admission enquiry capture
+                  - listitem [ref=e347]: • Mobile-first readability
+                - generic [ref=e348]:
+                  - generic [ref=e349]: Next.js
+                  - generic [ref=e350]: Semantic HTML
+                  - generic [ref=e351]: Accessible Forms
+                  - generic [ref=e352]: Schema Markup
+        - article [ref=e353]:
+          - generic [ref=e354]:
+            - generic [ref=e355]:
+              - generic [ref=e356]: "03"
+              - generic [ref=e357]:
+                - heading "Restaurant Digital Presence" [level=3] [ref=e358]
+                - paragraph [ref=e359]: Hospitality & Local SEO · Concept Demonstration
+            - link "View Project" [ref=e360] [cursor=pointer]:
+              - /url: /work/restaurant-digital-presence
+          - generic [ref=e365]:
+            - generic [ref=e367]:
+              - generic [ref=e368]:
+                - generic [ref=e369]: Hospitality Digital Menu
+                - generic [ref=e377]: Open 12–11 PM
+              - generic [ref=e381]:
+                - generic [ref=e382]:
+                  - generic [ref=e383]:
+                    - paragraph [ref=e384]: Artisan Wood-Fired Flatbread
+                    - text: Signature
+                  - generic [ref=e385]: ₹480
+                - generic [ref=e386]:
+                  - generic [ref=e387]:
+                    - paragraph [ref=e388]: Spiced Citrus Paneer Bowl
+                    - text: Chef Pick
+                  - generic [ref=e389]: ₹420
+                - generic [ref=e390]:
+                  - generic [ref=e391]:
+                    - paragraph [ref=e392]: Private Dining & Events
+                    - text: Enquiry
+                  - generic [ref=e393]: Custom
+              - generic [ref=e394]:
+                - generic [ref=e395]: Direct Table & Event Booking
+                - generic [ref=e399]: Reserve
+            - generic [ref=e400]:
+              - generic [ref=e401]:
+                - generic [ref=e402]: Architecture & Key Features
+                - generic [ref=e403]: 03 / CONCEPT DEMONSTRATION
+              - paragraph [ref=e404]: Deliver fast-loading categorized menus, clear location hours, and direct booking links. Lightweight responsive UI with Framer Motion transitions and local search metadata.
+              - generic [ref=e405]:
+                - list [ref=e406]:
+                  - listitem [ref=e407]: • Scannable mobile menu sections
+                  - listitem [ref=e408]: • Table & private dining enquiry flow
+                  - listitem [ref=e409]: • Local search foundations
+                - generic [ref=e410]:
+                  - generic [ref=e411]: Responsive UI
+                  - generic [ref=e412]: Next.js Image
+                  - generic [ref=e413]: Local SEO
+                  - generic [ref=e414]: Framer Motion
+        - article [ref=e415]:
+          - generic [ref=e416]:
+            - generic [ref=e417]:
+              - generic [ref=e418]: "04"
+              - generic [ref=e419]:
+                - heading "Lead Management System" [level=3] [ref=e420]
+                - paragraph [ref=e421]: Workflow & Operations · Internal Project
+            - link "View Project" [ref=e422] [cursor=pointer]:
+              - /url: /work/lead-management-system
+          - generic [ref=e427]:
+            - generic [ref=e428]:
+              - img "Connected translucent glass workflow nodes and automated enquiry routing paths representing Lead Management System" [ref=e429]
+              - generic [ref=e431]:
+                - generic [ref=e432]:
+                  - generic [ref=e433]: Internal Project
+                  - generic [ref=e434]: Consultants, Agencies & Service SMBs
+                - paragraph [ref=e435]: Enquiries arriving across forms, WhatsApp, and email get scattered without unified ownership.
+            - generic [ref=e436]:
+              - generic [ref=e437]:
+                - generic [ref=e438]: Architecture & Key Features
+                - generic [ref=e439]: 04 / INTERNAL PROJECT
+              - paragraph [ref=e440]: Route validated submissions into a single stage-based pipeline with automated notifications. Designed for Supabase PostgreSQL + Row Level Security + provider-abstracted webhook alerts.
+              - generic [ref=e441]:
+                - list [ref=e442]:
+                  - listitem [ref=e443]: • Stage-based enquiry tracking
+                  - listitem [ref=e444]: • Validated server-side intake
+                  - listitem [ref=e445]: • Role-scoped visibility
+                - generic [ref=e446]:
+                  - generic [ref=e447]: PostgreSQL
+                  - generic [ref=e448]: Row Level Security
+                  - generic [ref=e449]: Server Actions
+                  - generic [ref=e450]: TypeScript
+        - article [ref=e451]:
+          - generic [ref=e452]:
+            - generic [ref=e453]:
+              - generic [ref=e454]: "05"
+              - generic [ref=e455]:
+                - heading "Business Intelligence Dashboard" [level=3] [ref=e456]
+                - paragraph [ref=e457]: Data & Analytics · Concept Demonstration
+            - link "View Project" [ref=e458] [cursor=pointer]:
+              - /url: /work/business-intelligence-dashboard
+          - generic [ref=e463]:
+            - generic [ref=e465]:
+              - generic [ref=e466]:
+                - generic [ref=e467]: Sales & KPI Analytics
+                - generic [ref=e470]: Weekly Refresh
+              - generic [ref=e471]:
+                - generic [ref=e472]:
+                  - paragraph [ref=e473]: Enquiries
+                  - paragraph [ref=e474]: "142"
+                  - generic [ref=e475]: +18%
+                - generic [ref=e479]:
+                  - paragraph [ref=e480]: Qualified
+                  - paragraph [ref=e481]: 64%
+                  - text: Sample KPI
+                - generic [ref=e482]:
+                  - paragraph [ref=e483]: Data Clean
+                  - paragraph [ref=e484]: 99.2%
+                  - text: Automated ETL
+              - generic [ref=e486]:
+                - generic [ref=e487]: W1
+                - generic [ref=e490]: W2
+                - generic [ref=e493]: W3
+                - generic [ref=e496]: W4
+                - generic [ref=e499]: W5
+                - generic [ref=e502]: W6
+            - generic [ref=e505]:
+              - generic [ref=e506]:
+                - generic [ref=e507]: Architecture & Key Features
+                - generic [ref=e508]: 05 / CONCEPT DEMONSTRATION
+              - paragraph [ref=e509]: Standardize source data cleaning first, then present focused weekly KPIs. Automated Excel/CSV preparation feeding a structured Power BI data model (demonstration sample data).
+              - generic [ref=e510]:
+                - list [ref=e511]:
+                  - listitem [ref=e512]: • Automated data cleaning
+                  - listitem [ref=e513]: • Revenue & category drill-downs
+                  - listitem [ref=e514]: • Weekly KPI variance view
+                - generic [ref=e515]:
+                  - generic [ref=e516]: Power BI
+                  - generic [ref=e517]: Data Modelling
+                  - generic [ref=e518]: Excel Automation
+                  - generic [ref=e519]: ETL
+        - article [ref=e520]:
+          - generic [ref=e521]:
+            - generic [ref=e522]:
+              - generic [ref=e523]: "06"
+              - generic [ref=e524]:
+                - heading "AI Customer Support Assistant" [level=3] [ref=e525]
+                - paragraph [ref=e526]: AI & Automation · Concept Demonstration
+            - link "View Project" [ref=e527] [cursor=pointer]:
+              - /url: /work/ai-customer-support-assistant
+          - generic [ref=e532]:
+            - generic [ref=e534]:
+              - generic [ref=e535]:
+                - generic [ref=e541]:
+                  - paragraph [ref=e542]: AI Support Agent
+                  - paragraph [ref=e543]: Grounded FAQ · Usage Capped
+                - generic [ref=e544]: "Classified: Scope"
+              - generic [ref=e547]:
+                - generic [ref=e548]:
+                  - generic [ref=e549]: Visitor Query
+                  - paragraph [ref=e552]: Do your monthly packages include 30 posts, 10 reels, and Instagram ads?
+                - generic [ref=e553]:
+                  - paragraph [ref=e554]: Verified Grounded Reply
+                  - paragraph [ref=e555]: Yes — Launch, Growth & Gold all include 30 posts + 10 reels/mo and Instagram-only campaign management.
+              - generic [ref=e556]:
+                - generic [ref=e557]: Lead Captured
+                - generic [ref=e561]: Human Handoff Ready
+            - generic [ref=e566]:
+              - generic [ref=e567]:
+                - generic [ref=e568]: Architecture & Key Features
+                - generic [ref=e569]: 06 / CONCEPT DEMONSTRATION
+              - paragraph [ref=e570]: Constrain responses to verified business docs with explicit token/usage caps and human handoff. Structured prompt pipeline with intake capture and webhook escalation (separately quoted upgrade).
+              - generic [ref=e571]:
+                - list [ref=e572]:
+                  - listitem [ref=e573]: • Grounded FAQ responses
+                  - listitem [ref=e574]: • Structured lead capture
+                  - listitem [ref=e575]: • Clean human handoff summary
+                - generic [ref=e576]:
+                  - generic [ref=e577]: Structured Output
+                  - generic [ref=e578]: Usage Limits
+                  - generic [ref=e579]: Webhook Routing
+                  - generic [ref=e580]: Validation
+    - generic [ref=e582]:
+      - generic [ref=e583]:
+        - generic [ref=e584]:
+          - paragraph [ref=e585]: Packages & Pricing
+          - heading "Three packages. 30 posts & 10 reels monthly." [level=2] [ref=e586]
+        - paragraph [ref=e587]: Setup charges and monthly service fees are displayed separately. Advertising budgets, domain registration, hosting upgrades, and paid APIs remain separate.
+      - generic [ref=e588]:
+        - generic [ref=e589]:
+          - generic [ref=e590]: Included Monthly Content Standard (All 3 Packages)
+          - generic [ref=e591]: 30 Posts + 10 Reels / Month
+        - paragraph [ref=e592]: All three packages include 30 core feed creatives and 10 edited short-form reels per month. Cross-posting approved content across supported platforms does not multiply the asset count. Clients supply raw video footage; original shoots, actors, locations, and travel are not included. Two reasonable revision rounds per content batch; additional revisions are quoted separately. Includes a monthly content calendar and approval workflow.
+      - generic [ref=e593]:
+        - article [ref=e594]:
+          - generic [ref=e595]:
+            - generic [ref=e596]:
+              - generic [ref=e597]: PKG—01
+              - generic [ref=e598]: Agency Package
+            - heading "STARKVEN Launch" [level=3] [ref=e599]
+            - paragraph [ref=e600]: Small businesses launching a complete digital & content presence.
+            - generic [ref=e601]:
+              - generic [ref=e602]:
+                - paragraph [ref=e603]: One-time Setup
+                - paragraph [ref=e604]: ₹4,999
+              - generic [ref=e605]:
+                - paragraph [ref=e606]: Monthly Service
+                - paragraph [ref=e607]: ₹14,999
+            - generic [ref=e608]:
+              - generic [ref=e609]:
+                - paragraph [ref=e610]: Content (30 Posts + 10 Reels / Mo)
+                - list [ref=e611]:
+                  - listitem [ref=e612]:
+                    - generic [ref=e615]: 30 social media posts per month (core creatives)
+                  - listitem [ref=e616]:
+                    - generic [ref=e619]: 10 reels per month (edited from client-supplied footage)
+                  - listitem [ref=e620]:
+                    - generic [ref=e623]: Instagram & YouTube Shorts organic publishing
+                  - listitem [ref=e624]:
+                    - generic [ref=e627]: Captions, hashtags & monthly content calendar
+                  - listitem [ref=e628]:
+                    - generic [ref=e631]: Basic content planning & 2 revision rounds per batch
+              - generic [ref=e632]:
+                - paragraph [ref=e633]: Advertising (Instagram Only)
+                - list [ref=e634]:
+                  - listitem [ref=e635]:
+                    - generic [ref=e638]: One Instagram campaign setup
+                  - listitem [ref=e639]:
+                    - generic [ref=e642]: Basic campaign monitoring (1 active campaign)
+                  - listitem [ref=e643]:
+                    - generic [ref=e646]: Advertising budget excluded (paid directly to Meta)
+              - generic [ref=e647]:
+                - paragraph [ref=e648]: Website
+                - list [ref=e649]:
+                  - listitem [ref=e650]:
+                    - generic [ref=e653]: One-page landing website (responsive)
+                  - listitem [ref=e654]:
+                    - generic [ref=e657]: WhatsApp enquiry button & contact form
+                  - listitem [ref=e658]:
+                    - generic [ref=e661]: Basic technical SEO & free deployment subdomain
+              - generic [ref=e662]:
+                - paragraph [ref=e663]: Reporting
+                - list [ref=e664]:
+                  - listitem [ref=e665]:
+                    - generic [ref=e668]: Monthly content activity report
+              - generic [ref=e669]:
+                - paragraph [ref=e670]: Not Included (Separate)
+                - list [ref=e671]:
+                  - listitem [ref=e672]: • Custom domain registration
+                  - listitem [ref=e673]: • Paid hosting upgrades
+                  - listitem [ref=e674]: • Instagram advertising budget
+                  - listitem [ref=e675]: • Paid API usage & premium subscriptions
+                  - listitem [ref=e676]: • Original video shoots, actors, locations & travel
+          - link "Select STARKVEN Launch" [ref=e678] [cursor=pointer]:
+            - /url: /contact?package=starkven-launch
+        - article [ref=e683]:
+          - generic [ref=e684]:
+            - generic [ref=e685]:
+              - generic [ref=e686]: PKG—02
+              - generic [ref=e687]: Recommended
+            - heading "STARKVEN Growth" [level=3] [ref=e688]
+            - paragraph [ref=e689]: Growing businesses wanting a 5-page website, multi-platform content, and enquiry automation.
+            - generic [ref=e690]:
+              - generic [ref=e691]:
+                - paragraph [ref=e692]: One-time Setup
+                - paragraph [ref=e693]: ₹9,999
+              - generic [ref=e694]:
+                - paragraph [ref=e695]: Monthly Service
+                - paragraph [ref=e696]: ₹24,999
+            - generic [ref=e697]:
+              - generic [ref=e698]:
+                - paragraph [ref=e699]: Content (30 Posts + 10 Reels / Mo)
+                - list [ref=e700]:
+                  - listitem [ref=e701]:
+                    - generic [ref=e704]: 30 social media posts per month (core creatives)
+                  - listitem [ref=e705]:
+                    - generic [ref=e708]: 10 reels per month (edited from client-supplied footage)
+                  - listitem [ref=e709]:
+                    - generic [ref=e712]: Instagram, YouTube Shorts & X organic publishing
+                  - listitem [ref=e713]:
+                    - generic [ref=e716]: Captions, hashtags & monthly content calendar
+                  - listitem [ref=e717]:
+                    - generic [ref=e720]: Content approval workflow & 2 revision rounds per batch
+              - generic [ref=e721]:
+                - paragraph [ref=e722]: Advertising (Instagram Only)
+                - list [ref=e723]:
+                  - listitem [ref=e724]:
+                    - generic [ref=e727]: One active Instagram campaign
+                  - listitem [ref=e728]:
+                    - generic [ref=e731]: Campaign setup, basic monitoring & optimisation
+                  - listitem [ref=e732]:
+                    - generic [ref=e735]: Monthly campaign report
+              - generic [ref=e736]:
+                - paragraph [ref=e737]: Website
+                - list [ref=e738]:
+                  - listitem [ref=e739]:
+                    - generic [ref=e742]: Premium website up to 5 pages (professional UI/UX)
+                  - listitem [ref=e743]:
+                    - generic [ref=e746]: Responsive design & custom domain connection
+                  - listitem [ref=e747]:
+                    - generic [ref=e750]: WhatsApp integration, contact forms, basic on-page SEO & launch support
+              - generic [ref=e751]:
+                - paragraph [ref=e752]: Automation (Scope-Bounded)
+                - list [ref=e753]:
+                  - listitem [ref=e754]:
+                    - generic [ref=e757]: One basic business automation
+                  - listitem [ref=e758]:
+                    - generic [ref=e761]: Website enquiry capture -> Google Sheets lead storage -> Email notification
+                  - listitem [ref=e762]:
+                    - generic [ref=e765]: Up to 300 workflow executions per month
+              - generic [ref=e766]:
+                - paragraph [ref=e767]: Reporting
+                - list [ref=e768]:
+                  - listitem [ref=e769]:
+                    - generic [ref=e772]: Monthly performance report
+              - generic [ref=e773]:
+                - paragraph [ref=e774]: Not Included (Separate)
+                - list [ref=e775]:
+                  - listitem [ref=e776]: • Custom domain registration & paid hosting upgrades
+                  - listitem [ref=e777]: • Instagram advertising budget (paid directly to Meta)
+                  - listitem [ref=e778]: • Paid AI API usage & premium third-party subscriptions
+                  - listitem [ref=e779]: • Original video shoots, actors, locations & travel
+          - link "Select STARKVEN Growth" [ref=e781] [cursor=pointer]:
+            - /url: /contact?package=starkven-growth
+        - article [ref=e786]:
+          - generic [ref=e787]:
+            - generic [ref=e788]:
+              - generic [ref=e789]: PKG—03
+              - generic [ref=e790]: Agency Package
+            - heading "STARKVEN Gold" [level=3] [ref=e791]
+            - paragraph [ref=e792]: Businesses needing an 8-page website, dual Instagram campaigns, and dual workflows.
+            - generic [ref=e793]:
+              - generic [ref=e794]:
+                - paragraph [ref=e795]: One-time Setup
+                - paragraph [ref=e796]: ₹19,999
+              - generic [ref=e797]:
+                - paragraph [ref=e798]: Monthly Service
+                - paragraph [ref=e799]: ₹39,999
+            - generic [ref=e800]:
+              - generic [ref=e801]:
+                - paragraph [ref=e802]: Content (30 Posts + 10 Reels / Mo)
+                - list [ref=e803]:
+                  - listitem [ref=e804]:
+                    - generic [ref=e807]: 30 social media posts per month (core creatives)
+                  - listitem [ref=e808]:
+                    - generic [ref=e811]: 10 reels per month (edited from client-supplied footage)
+                  - listitem [ref=e812]:
+                    - generic [ref=e815]: Instagram, YouTube Shorts & X organic publishing
+                  - listitem [ref=e816]:
+                    - generic [ref=e819]: Content planning, calendar, captions & approval workflow
+                  - listitem [ref=e820]:
+                    - generic [ref=e823]: 2 revision rounds per batch
+              - generic [ref=e824]:
+                - paragraph [ref=e825]: Advertising (Instagram Only)
+                - list [ref=e826]:
+                  - listitem [ref=e827]:
+                    - generic [ref=e830]: Up to two active Instagram campaigns
+                  - listitem [ref=e831]:
+                    - generic [ref=e834]: Campaign setup, monitoring & optimisation
+                  - listitem [ref=e835]:
+                    - generic [ref=e838]: Monthly performance report
+              - generic [ref=e839]:
+                - paragraph [ref=e840]: Website
+                - list [ref=e841]:
+                  - listitem [ref=e842]:
+                    - generic [ref=e845]: Premium website up to 8 pages (advanced visual design)
+                  - listitem [ref=e846]:
+                    - generic [ref=e849]: Responsive architecture & custom domain connection
+                  - listitem [ref=e850]:
+                    - generic [ref=e853]: WhatsApp integration, contact forms, technical & on-page SEO
+                  - listitem [ref=e854]:
+                    - generic [ref=e857]: Website maintenance & launch support
+              - generic [ref=e858]:
+                - paragraph [ref=e859]: Automation (Scope-Bounded)
+                - list [ref=e860]:
+                  - listitem [ref=e861]:
+                    - generic [ref=e864]: Up to two basic workflows (lead capture, Sheets, email & follow-up alerts)
+                  - listitem [ref=e865]:
+                    - generic [ref=e868]: Up to 1,000 combined workflow executions per month
+              - generic [ref=e869]:
+                - paragraph [ref=e870]: Reporting & Support
+                - list [ref=e871]:
+                  - listitem [ref=e872]:
+                    - generic [ref=e875]: Monthly performance dashboard & activity report
+                  - listitem [ref=e876]:
+                    - generic [ref=e879]: Priority support
+              - generic [ref=e880]:
+                - paragraph [ref=e881]: Not Included (Separate)
+                - list [ref=e882]:
+                  - listitem [ref=e883]: • Domain registration & paid hosting upgrades
+                  - listitem [ref=e884]: • Instagram advertising budget (paid directly to Meta)
+                  - listitem [ref=e885]: • AI API usage, WhatsApp API charges & paid automation tools
+                  - listitem [ref=e886]: • Original video shoots & premium third-party subscriptions
+          - link "Select STARKVEN Gold" [ref=e888] [cursor=pointer]:
+            - /url: /contact?package=starkven-gold
+      - generic [ref=e893]:
+        - generic [ref=e894]:
+          - generic [ref=e895]:
+            - generic [ref=e896]: Interactive Package Cost Estimator
+            - heading "Estimate Your First-Month & Recurring Cost" [level=3] [ref=e900]
+          - generic [ref=e901]: Estimate Only — Confirmed in Written Quotation
+        - generic [ref=e902]:
+          - generic [ref=e903]:
+            - generic [ref=e904]:
+              - paragraph [ref=e905]: 1. Select Package
+              - generic [ref=e906]:
+                - button [ref=e907] [cursor=pointer]:
+                  - paragraph [ref=e908]: PKG—01
+                  - paragraph [ref=e909]: STARKVEN Launch
+                  - paragraph [ref=e910]: ₹4,999 setup + ₹14,999/mo
+                - button [pressed] [ref=e911] [cursor=pointer]:
+                  - paragraph [ref=e912]: PKG—02
+                  - paragraph [ref=e913]: STARKVEN Growth
+                  - paragraph [ref=e914]: ₹9,999 setup + ₹24,999/mo
+                - button [ref=e915] [cursor=pointer]:
+                  - paragraph [ref=e916]: PKG—03
+                  - paragraph [ref=e917]: STARKVEN Gold
+                  - paragraph [ref=e918]: ₹19,999 setup + ₹39,999/mo
+            - generic [ref=e919]:
+              - generic [ref=e920]:
+                - generic [ref=e921]:
+                  - paragraph [ref=e922]: 2. Optional Instagram Advertising Budget (Paid Directly to Meta)
+                  - paragraph [ref=e923]: "Suggested starting test: ₹300/day for 7 days (not a universal Meta minimum or promise of leads)."
+                - generic [ref=e924] [cursor=pointer]:
+                  - checkbox "Include Ad Test" [checked] [ref=e925]
+                  - generic [ref=e926]: Include Ad Test
+              - generic [ref=e927]:
+                - generic [ref=e928]:
+                  - generic [ref=e929]: Daily Ad Budget (₹ / day)
+                  - spinbutton "Daily Ad Budget (₹ / day)" [ref=e930]: "300"
+                - generic [ref=e931]:
+                  - generic [ref=e932]: Campaign Days
+                  - spinbutton "Campaign Days" [ref=e933]: "7"
+            - generic [ref=e934]:
+              - generic [ref=e935]:
+                - generic [ref=e936]: Domain Estimate (₹, one-time)
+                - spinbutton "Domain Estimate (₹, one-time)" [ref=e937]: "0"
+              - generic [ref=e938]:
+                - generic [ref=e939]: Hosting Estimate (₹/mo)
+                - spinbutton "Hosting Estimate (₹/mo)" [ref=e940]: "0"
+              - generic [ref=e941]:
+                - generic [ref=e942]: Automation / API Extras (₹/mo)
+                - spinbutton "Automation / API Extras (₹/mo)" [ref=e943]: "0"
+          - generic [ref=e944]:
+            - generic [ref=e945]:
+              - paragraph [ref=e946]: Estimate Breakdown · STARKVEN Growth
+              - generic [ref=e947]:
+                - generic [ref=e948]:
+                  - term [ref=e949]: One-time Setup Fee
+                  - definition [ref=e950]: ₹9,999
+                - generic [ref=e951]:
+                  - term [ref=e952]: Monthly Service Fee
+                  - definition [ref=e953]: ₹24,999
+                - generic [ref=e954]:
+                  - term [ref=e955]: Third-Party Extras (Domain/Host/API)
+                  - definition [ref=e956]: ₹0
+                - generic [ref=e957]:
+                  - term [ref=e958]: Recurring Monthly Estimate (Service + Extras)
+                  - definition [ref=e959]: ₹24,999/mo
+              - generic [ref=e960]:
+                - paragraph [ref=e961]: First-Month Estimated Cost (Setup + Monthly + Extras)
+                - paragraph [ref=e962]: ₹34,998
+              - generic [ref=e963]:
+                - generic [ref=e964]:
+                  - generic [ref=e965]: Customer-Paid Meta Ad Budget (Separate)
+                  - generic [ref=e966]: ₹2,100
+                - paragraph [ref=e967]: Paid directly to Meta by client — not included in STARKVEN agency revenue.
+            - generic [ref=e968]:
+              - link "Request a Quote" [ref=e969] [cursor=pointer]:
+                - /url: /contact?package=starkven-growth&estimate=34998
+              - paragraph [ref=e974]: All amounts are estimates until confirmed in a written quotation. Applicable taxes extra.
+      - generic [ref=e975]:
+        - generic [ref=e976]: Pricing Transparency & Scope Disclosures
+        - list [ref=e980]:
+          - listitem [ref=e981]:
+            - generic [ref=e983]: One-time setup fees and monthly recurring service fees are billed separately.
+          - listitem [ref=e984]:
+            - generic [ref=e986]: Instagram paid advertising is the only paid advertising included in the packages (YouTube and X paid ads are excluded).
+          - listitem [ref=e987]:
+            - generic [ref=e989]: Organic content publishing covers Instagram, YouTube Shorts, and X according to the selected package.
+          - listitem [ref=e990]:
+            - generic [ref=e992]: Customers pay Meta directly for advertising spend using their own ad account.
+          - listitem [ref=e993]:
+            - generic [ref=e995]: "Suggested starting ad test: ₹300/day for 7 days (a suggested test budget, not a universal Meta minimum or a promise of leads)."
+          - listitem [ref=e996]:
+            - generic [ref=e998]: Domain registration is paid separately by the customer; the customer owns their domain and registrar account.
+          - listitem [ref=e999]:
+            - generic [ref=e1001]: Hosting charges are separate unless explicitly included in a written agreement.
+          - listitem [ref=e1002]:
+            - generic [ref=e1004]: AI API usage, WhatsApp Business Platform/API charges, and paid automation tools are separately billed.
+          - listitem [ref=e1005]:
+            - generic [ref=e1007]: Additional revisions and out-of-scope work require explicit customer approval.
+          - listitem [ref=e1008]:
+            - generic [ref=e1010]: Applicable taxes (such as GST) apply transparently on final invoices.
+        - generic [ref=e1011]:
+          - text: Need a custom multi-workflow or enterprise build?
+          - link "Request a custom quote" [ref=e1012] [cursor=pointer]:
+            - /url: /contact
+          - text: .
+    - generic [ref=e1013]:
+      - generic [ref=e1015]:
+        - heading "Why Businesses Choose STARKVEN" [level=2] [ref=e1016]
+        - paragraph [ref=e1017]: Practical business value without fabricated reviews or guaranteed-ranking promises.
+      - generic [ref=e1018]:
+        - generic [ref=e1019]:
+          - generic [ref=e1020]:
+            - paragraph [ref=e1021]: “Establish a cohesive, credible agency-grade impression across your website and social channels.”
+            - generic [ref=e1022]:
+              - generic [ref=e1023]: "01"
+              - generic [ref=e1024]:
+                - heading "Stronger Digital Presence" [level=3] [ref=e1025]
+                - paragraph [ref=e1026]: Replaces fragmented links with clear positioning.
+          - generic [ref=e1027]:
+            - paragraph [ref=e1028]: “Publish 30 core posts and 10 edited reels every month across Instagram, YouTube Shorts, and X per package.”
+            - generic [ref=e1029]:
+              - generic [ref=e1030]: "02"
+              - generic [ref=e1031]:
+                - heading "Consistent Online Content" [level=3] [ref=e1032]
+                - paragraph [ref=e1033]: Structured monthly content calendar and approval workflow.
+          - generic [ref=e1034]:
+            - paragraph [ref=e1035]: “Capture website enquiries cleanly with WhatsApp buttons, validated forms, and automated notifications.”
+            - generic [ref=e1036]:
+              - generic [ref=e1037]: "03"
+              - generic [ref=e1038]:
+                - heading "Better Customer Enquiry Management" [level=3] [ref=e1039]
+                - paragraph [ref=e1040]: Fewer missed enquiries and faster follow-ups.
+        - generic [ref=e1041]:
+          - generic [ref=e1042]:
+            - paragraph [ref=e1043]: “Give visitors fast mobile access to your services, transparent pricing, and contact options.”
+            - generic [ref=e1044]:
+              - generic [ref=e1045]: "04"
+              - generic [ref=e1046]:
+                - heading "Professional Business Website" [level=3] [ref=e1047]
+                - paragraph [ref=e1048]: Works 24/7 as a clear digital storefront.
+          - generic [ref=e1049]:
+            - paragraph [ref=e1050]: “Reduce manual copy-pasting with scope-bounded Google Sheets and email notification workflows.”
+            - generic [ref=e1051]:
+              - generic [ref=e1052]: "05"
+              - generic [ref=e1053]:
+                - heading "More Organised Business Processes" [level=3] [ref=e1054]
+                - paragraph [ref=e1055]: Saves team time on repetitive intake tasks.
+          - generic [ref=e1056]:
+            - paragraph [ref=e1057]: “Review monthly activity reports, campaign summaries, and clean BI dashboards.”
+            - generic [ref=e1058]:
+              - generic [ref=e1059]: "06"
+              - generic [ref=e1060]:
+                - heading "Better Reporting & Visibility" [level=3] [ref=e1061]
+                - paragraph [ref=e1062]: Data-informed decisions without guaranteed-ranking claims.
+      - generic [ref=e1063]:
+        - generic [ref=e1064]:
+          - generic [ref=e1065]:
+            - paragraph [ref=e1066]: FAQ
+            - heading "Clear answers on pricing, ads, domains, hosting & automation." [level=3] [ref=e1067]
+            - paragraph [ref=e1068]: Everything is scoped transparently before work starts—including third-party domain, hosting, and Meta ad account ownership.
+            - link "View All 10 FAQs" [ref=e1069] [cursor=pointer]:
+              - /url: /faq
+          - generic [ref=e1074]:
+            - generic [ref=e1075]:
+              - button "How are STARKVEN packages structured and priced?" [expanded] [ref=e1076] [cursor=pointer]
+              - paragraph [ref=e1080]: We offer three clear packages—Launch (₹4,999 setup + ₹14,999/mo), Growth (₹9,999 setup + ₹24,999/mo), and Gold (₹19,999 setup + ₹39,999/mo). One-time setup fees and monthly service fees are always displayed separately, and applicable taxes such as GST apply.
+            - button "Are 30 posts and 10 reels included in every package?" [ref=e1082] [cursor=pointer]
+            - button "Is my Instagram ad budget included in the monthly fee?" [ref=e1087] [cursor=pointer]
+            - button "Who buys and owns the website domain?" [ref=e1092] [cursor=pointer]
+            - button "Are hosting charges included?" [ref=e1097] [cursor=pointer]
+            - button "How do content and design revisions work?" [ref=e1102] [cursor=pointer]
+        - link "Explore Industries & Growth Approach" [ref=e1107] [cursor=pointer]:
+          - /url: /growth
+    - generic [ref=e1113]:
+      - generic [ref=e1114]:
+        - generic [ref=e1115]:
+          - paragraph [ref=e1116]: Insights & Editorial
+          - heading "Notes on web systems, content, automation & data." [level=2] [ref=e1117]
+        - link "All Editorial Previews" [ref=e1118] [cursor=pointer]:
+          - /url: /insights
+      - generic [ref=e1123]:
+        - article [ref=e1124]:
+          - generic [ref=e1125]:
+            - generic [ref=e1126]: Web Development
+            - generic [ref=e1127]: Editorial Guide
+          - generic [ref=e1128]:
+            - heading "How much does a business website cost in Hyderabad?" [level=3] [ref=e1129]
+            - paragraph [ref=e1130]: A transparent breakdown of one-page landing sites, 5-page business websites, domain registration, and hosting—and why setup and monthly services should stay separate.
+          - generic [ref=e1131]:
+            - generic [ref=e1132]: 4 min read
+            - link "Read Preview" [ref=e1133] [cursor=pointer]:
+              - /url: /insights/how-much-does-a-business-website-cost-in-hyderabad
+        - article [ref=e1138]:
+          - generic [ref=e1139]:
+            - generic [ref=e1140]: Social Media
+            - generic [ref=e1141]: Editorial Guide
+          - generic [ref=e1142]:
+            - heading "What is included in a monthly social media package?" [level=3] [ref=e1143]
+            - paragraph [ref=e1144]: Understanding core asset counts (30 posts and 10 reels), cross-posting across Instagram, YouTube Shorts, and X, and why ad spend is always separate.
+          - generic [ref=e1145]:
+            - generic [ref=e1146]: 4 min read
+            - link "Read Preview" [ref=e1147] [cursor=pointer]:
+              - /url: /insights/what-is-included-in-a-monthly-social-media-package
+        - article [ref=e1152]:
+          - generic [ref=e1153]:
+            - generic [ref=e1154]: Digital Marketing
+            - generic [ref=e1155]: Editorial Guide
+          - generic [ref=e1156]:
+            - heading "How much should a small business spend on Instagram ads?" [level=3] [ref=e1157]
+            - paragraph [ref=e1158]: Why starting with a modest test budget such as ₹300/day for 7 days helps you evaluate creative response safely before scaling.
+          - generic [ref=e1159]:
+            - generic [ref=e1160]: 3 min read
+            - link "Read Preview" [ref=e1161] [cursor=pointer]:
+              - /url: /insights/how-much-should-a-small-business-spend-on-instagram-ads
+        - article [ref=e1166]:
+          - generic [ref=e1167]:
+            - generic [ref=e1168]: Business Automation
+            - generic [ref=e1169]: Editorial Guide
+          - generic [ref=e1170]:
+            - heading "What is business automation—and how can a business capture enquiries automatically?" [level=3] [ref=e1171]
+            - paragraph [ref=e1172]: Connecting website forms to validated database storage, Google Sheets, and instant email alerts without paying for unnecessary AI APIs.
+          - generic [ref=e1173]:
+            - generic [ref=e1174]: 5 min read
+            - link "Read Preview" [ref=e1175] [cursor=pointer]:
+              - /url: /insights/what-is-business-automation-and-enquiry-capture
+        - article [ref=e1180]:
+          - generic [ref=e1181]:
+            - generic [ref=e1182]: Small Business Growth
+            - generic [ref=e1183]: Editorial Guide
+          - generic [ref=e1184]:
+            - 'heading "Website vs landing page: what should a small business choose?" [level=3] [ref=e1185]'
+            - paragraph [ref=e1186]: When a focused one-page launch site is enough, and when a 5-page or 8-page website helps customers evaluate multiple services.
+          - generic [ref=e1187]:
+            - generic [ref=e1188]: 4 min read
+            - link "Read Preview" [ref=e1189] [cursor=pointer]:
+              - /url: /insights/website-vs-landing-page-what-should-a-small-business-choose
+    - generic [ref=e1196]:
+      - generic [ref=e1197]:
+        - generic [ref=e1198]:
+          - heading "LET'S GET IN TOUCH" [level=2] [ref=e1199]: LET'S GETIN TOUCH
+          - link "hello@starkventechnologies.com" [ref=e1200] [cursor=pointer]:
+            - /url: mailto:hello@starkventechnologies.com
+        - generic [ref=e1201]:
+          - paragraph [ref=e1202]: Hyderabad, India — Serving India & International Clients
+          - paragraph [ref=e1203]:
+            - strong [ref=e1204]: "Phase 1 Notice:"
+            - text: Database enquiry storage connects in Phase 3 (Supabase). Submitting below opens a pre-filled email draft directly to our team.
+      - generic [ref=e1206]:
+        - generic [ref=e1207]:
+          - button "Web & Digital Presence" [pressed] [ref=e1208] [cursor=pointer]
+          - button "Digital Marketing & Growth" [ref=e1209] [cursor=pointer]
+          - button "AI & Business Automation" [ref=e1210] [cursor=pointer]
+          - button "Data & Business Intelligence" [ref=e1211] [cursor=pointer]
+          - button "STARKVEN Launch / Growth / Gold" [ref=e1212] [cursor=pointer]
+        - generic [ref=e1213]:
+          - generic [ref=e1214]:
+            - generic [ref=e1215]: Full Name
+            - textbox "Full Name" [ref=e1216]:
+              - /placeholder: Your name
+          - generic [ref=e1217]:
+            - generic [ref=e1218]: Phone
+            - textbox "Phone" [ref=e1219]:
+              - /placeholder: +91 ...
+        - generic [ref=e1220]:
+          - generic [ref=e1221]: Email
+          - textbox "Email" [ref=e1222]:
+            - /placeholder: you@company.com
+        - generic [ref=e1223]:
+          - generic [ref=e1224]: Message
+          - textbox "Message" [ref=e1225]:
+            - /placeholder: Tell us about your website, content, automation, or BI goals...
+        - link "Send" [ref=e1227] [cursor=pointer]:
+          - /url: mailto:hello@starkventechnologies.com?subject=Project%20Enquiry%20(Web%20%26%20Digital%20Presence)%20%E2%80%94%20STARKVEN%20Technologies&body=Name%3A%20(Not%20provided)%0APhone%3A%20(Not%20provided)%0AEmail%3A%20(Not%20provided)%0ARequired%20Service%3A%20Web%20%26%20Digital%20Presence%0A%0AMessage%3A%0A(Write%20your%20requirements%20here)
+  - contentinfo [ref=e1232]:
+    - generic [ref=e1233]:
+      - generic [ref=e1234]:
+        - generic [ref=e1235]:
+          - link "STARKVEN TECHNOLOGIES" [ref=e1236] [cursor=pointer]:
+            - /url: /
+            - text: STARKVENTECHNOLOGIES
+          - paragraph [ref=e1237]: Building Ideas. Engineering the Future. · Hyderabad, India — Serving India & International Clients
+        - generic [ref=e1238]:
+          - generic [ref=e1239]:
+            - heading "Social" [level=3] [ref=e1240]
+            - list [ref=e1241]:
+              - listitem [ref=e1242]:
+                - link "Instagram" [ref=e1243] [cursor=pointer]:
+                  - /url: https://instagram.com
+              - listitem [ref=e1244]:
+                - link "YouTube" [ref=e1245] [cursor=pointer]:
+                  - /url: https://youtube.com
+              - listitem [ref=e1246]:
+                - link "X" [ref=e1247] [cursor=pointer]:
+                  - /url: https://x.com
+              - listitem [ref=e1248]:
+                - link "LinkedIn" [ref=e1249] [cursor=pointer]:
+                  - /url: https://linkedin.com
+          - generic [ref=e1250]:
+            - heading "Navigation" [level=3] [ref=e1251]
+            - list [ref=e1252]:
+              - listitem [ref=e1253]:
+                - link "Home" [ref=e1254] [cursor=pointer]:
+                  - /url: /
+              - listitem [ref=e1255]:
+                - link "About" [ref=e1256] [cursor=pointer]:
+                  - /url: /about
+              - listitem [ref=e1257]:
+                - link "Packages & Estimator" [ref=e1258] [cursor=pointer]:
+                  - /url: /packages
+              - listitem [ref=e1259]:
+                - link "Work" [ref=e1260] [cursor=pointer]:
+                  - /url: /work
+              - listitem [ref=e1261]:
+                - link "Growth" [ref=e1262] [cursor=pointer]:
+                  - /url: /growth
+              - listitem [ref=e1263]:
+                - link "Insights" [ref=e1264] [cursor=pointer]:
+                  - /url: /insights
+          - generic [ref=e1265]:
+            - heading "Services" [level=3] [ref=e1266]
+            - list [ref=e1267]:
+              - listitem [ref=e1268]:
+                - link "Web & Digital Presence" [ref=e1269] [cursor=pointer]:
+                  - /url: /services/web-development
+              - listitem [ref=e1270]:
+                - link "Digital Marketing & Growth" [ref=e1271] [cursor=pointer]:
+                  - /url: /services/digital-marketing
+              - listitem [ref=e1272]:
+                - link "AI & Business Automation" [ref=e1273] [cursor=pointer]:
+                  - /url: /services/business-automation
+              - listitem [ref=e1274]:
+                - link "Data & Business Intelligence" [ref=e1275] [cursor=pointer]:
+                  - /url: /services/data-intelligence
+          - generic [ref=e1276]:
+            - heading "Contact & Legal" [level=3] [ref=e1277]
+            - list [ref=e1278]:
+              - listitem [ref=e1279]:
+                - link "hello@starkventechnologies.com" [ref=e1280] [cursor=pointer]:
+                  - /url: mailto:hello@starkventechnologies.com
+              - listitem [ref=e1281]:
+                - link "Client Login" [ref=e1282] [cursor=pointer]:
+                  - /url: /login
+              - listitem [ref=e1283]:
+                - link "Create Account" [ref=e1284] [cursor=pointer]:
+                  - /url: /signup
+              - listitem [ref=e1285]:
+                - link "Privacy Policy" [ref=e1286] [cursor=pointer]:
+                  - /url: /privacy
+              - listitem [ref=e1287]:
+                - link "Terms & Conditions" [ref=e1288] [cursor=pointer]:
+                  - /url: /terms
+      - generic [ref=e1289]:
+        - paragraph [aria-hidden] [ref=e1291]: STARKVEN
+        - generic [ref=e1292]:
+          - paragraph [ref=e1293]: © 2026 STARKVEN Technologies. All rights reserved.
+          - paragraph [ref=e1294]: India
+  - alert [ref=e1295]

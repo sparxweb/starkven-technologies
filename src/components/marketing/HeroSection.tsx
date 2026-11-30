@@ -1,203 +1,251 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { SITE_CONFIG } from "@/config/site";
+import Image from "next/image";
+import Link from "next/link";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import {
+  ArrowUpRight,
+  BarChart3,
+  Bot,
+  Clapperboard,
+  Globe,
+  Megaphone,
+} from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import {
+  AISupportMockup,
+  BusinessIntelligenceMockup,
+  PowerBIMockup,
+} from "./ProjectVisuals";
+
+const CAPABILITY_STRIP = [
+  { label: "Web Engineering", icon: Globe },
+  { label: "30 Posts + 10 Reels", icon: Clapperboard },
+  { label: "Instagram Ads", icon: Megaphone },
+  { label: "AI Automation", icon: Bot },
+  { label: "Data & BI", icon: BarChart3 },
+] as const;
+
+const GALLERY_ROW_ONE = [
+  {
+    kind: "image" as const,
+    src: "/images/projects/web-digital-presence.jpg",
+    alt: "Responsive business website displayed on desktop and mobile screens",
+    label: "Web & Digital Presence",
+  },
+  {
+    kind: "image" as const,
+    src: "/images/projects/content-reels-studio.jpg",
+    alt: "Social media content creation and short-form video editing desk",
+    label: "Content & Reels Studio",
+  },
+  {
+    kind: "image" as const,
+    src: "/images/projects/ai-lead-automation.jpg",
+    alt: "Connected automation workflow nodes and automated lead routing paths",
+    label: "AI & Lead Automation",
+  },
+  {
+    kind: "bi" as const,
+    label: "Business Intelligence",
+  },
+  {
+    kind: "image" as const,
+    src: "/images/projects/instagram-growth.jpg",
+    alt: "Instagram growth campaign content calendar and analytics grid",
+    label: "Instagram Growth",
+  },
+];
+
+const GALLERY_ROW_TWO = [
+  {
+    kind: "powerbi" as const,
+    label: "Power BI Dashboards",
+  },
+  {
+    kind: "image" as const,
+    src: "/images/projects/workflow-orchestration.jpg",
+    alt: "Node-based workflow orchestration canvas with triggers and conditional actions",
+    label: "Workflow Orchestration",
+  },
+  {
+    kind: "image" as const,
+    src: "/images/projects/real-estate-architecture.jpg",
+    alt: "Modern residential property architecture for real estate web showcase",
+    label: "Real Estate Showcase",
+  },
+  {
+    kind: "image" as const,
+    src: "/images/projects/education-campus-learning.jpg",
+    alt: "Bright contemporary educational campus and student learning space",
+    label: "Education Portals",
+  },
+  {
+    kind: "aisupport" as const,
+    label: "AI Customer Support",
+  },
+];
 
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
-  const stageRef = useRef<HTMLDivElement | null>(null);
-
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 22 });
-  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 22 });
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (prefersReducedMotion || !stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
-    mouseX.set(nx);
-    mouseY.set(ny);
-  };
-
-  const handlePointerLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
+  const { scrollY } = useScroll();
+  const rowOneX = useTransform(scrollY, [0, 900], [0, -140]);
+  const rowTwoX = useTransform(scrollY, [0, 900], [-120, 40]);
+  const centerpieceY = useTransform(scrollY, [0, 600], [0, 32]);
 
   return (
-    <section
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="relative overflow-hidden border-b border-border bg-bg pt-10 pb-16 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28"
-    >
+    <section className="section-light-contrast relative overflow-hidden border-b border-[#E6E4F0] bg-white pt-6 pb-16 sm:pt-10 sm:pb-24">
       <Container size="wide">
-        {/* Top Editorial Studio Bar */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+        {/* Giant Official Brand Headline (Responsive, Zero Overflow) */}
+        <motion.h1
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-          className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5"
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="text-center font-display text-[clamp(1.85rem,6.2vw,5.75rem)] font-bold uppercase leading-[0.92] tracking-[-0.035em] text-[#111018]"
         >
-          <div className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-xs bg-accent" aria-hidden="true" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-text-primary">
-              {SITE_CONFIG.name} · Hyderabad, India
-            </span>
-          </div>
-          <span className="font-mono text-xs uppercase tracking-[0.14em] text-text-muted">
-            {SITE_CONFIG.tagline}
-          </span>
-        </motion.div>
+          STARKVEN TECHNOLOGIES
+        </motion.h1>
 
-        <div className="mt-10 grid items-start gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
-          {/* Left Typographic Hero */}
-          <div className="min-w-0 lg:col-span-7">
-            <motion.h1
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="text-hero-display text-text-primary"
+        {/* 3-Column Centerpiece Stage: Left Bio | Center Crystal Prism | Right Purple Gradient Pill CTA */}
+        <div className="relative mt-6 grid items-center gap-8 lg:mt-4 lg:grid-cols-12">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.12 }}
+            className="order-2 space-y-3 text-center lg:order-1 lg:col-span-3 lg:text-left"
+          >
+            <p className="font-mono text-[11px] font-semibold uppercase leading-relaxed tracking-[0.14em] text-[#4A4958]">
+              BUILDING IDEAS. ENGINEERING THE FUTURE. WEBSITES, CONTENT,
+              AUTOMATION &amp; BI SYSTEMS.
+            </p>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6D28D9]">
+              HYDERABAD · INDIA &amp; GLOBAL
+            </p>
+          </motion.div>
+
+          <motion.div
+            style={prefersReducedMotion ? undefined : { y: centerpieceY }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="relative order-1 flex justify-center lg:order-2 lg:col-span-6"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 m-auto h-64 w-64 rounded-full bg-[#7C3AED]/14 blur-3xl sm:h-80 sm:w-80"
+            />
+            <div className="relative h-[250px] w-[250px] sm:h-[320px] sm:w-[320px] lg:h-[370px] lg:w-[370px]">
+              <Image
+                src="/images/studio/hero-centerpiece-cutout.png"
+                alt="STARKVEN Technologies purple 3D geometric crystal artwork"
+                fill
+                priority
+                sizes="(max-width: 640px) 250px, (max-width: 1024px) 320px, 370px"
+                className="object-contain drop-shadow-[0_18px_38px_rgba(109,40,217,0.22)] select-none"
+              />
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.16 }}
+            className="order-3 flex flex-col items-center gap-3 lg:col-span-3 lg:items-end"
+          >
+            <Button href="/contact" size="lg">
+              <span>Start a Project</span>
+            </Button>
+            <Link
+              href="/packages"
+              className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4A4958] transition-colors hover:text-[#6D28D9]"
             >
-              Digital Experiences
-              <br />
-              That <span className="text-accent">Move</span> Businesses
-              <br />
-              Forward.
-            </motion.h1>
+              <span>View Packages</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </motion.div>
+        </div>
 
-            <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.18 }}
-              className="mt-7 max-w-[54ch] text-base leading-relaxed text-text-secondary sm:text-xl"
+        {/* 5-Column Capability Strip */}
+        <div className="mt-10 grid grid-cols-2 gap-4 border-t border-[#E6E4F0] pt-7 sm:grid-cols-3 lg:grid-cols-5">
+          {CAPABILITY_STRIP.map(({ label, icon: Icon }) => (
+            <div
+              key={label}
+              className="flex items-center justify-center gap-2.5 text-[#4A4958]"
             >
-              STARKVEN combines creative digital experiences, strategic content, business
-              automation and technology to help businesses build stronger digital
-              foundations.
-            </motion.p>
-
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.26 }}
-              className="mt-9 flex flex-wrap items-center gap-3.5"
-            >
-              <Button href="/services" size="lg">
-                <span>Explore Our Services</span>
-              </Button>
-              <Button href="/packages" variant="secondary" size="lg">
-                <span>View Our Packages</span>
-              </Button>
-              <Button href="/contact" variant="outline" size="lg">
-                <span>Start a Project</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </motion.div>
-
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.35 }}
-              className="mt-12 grid max-w-2xl grid-cols-2 gap-6 border-t border-border pt-6 sm:grid-cols-4"
-            >
-              <div>
-                <p className="font-mono text-[11px] font-bold text-accent">01</p>
-                <p className="mt-1 text-xs font-semibold text-text-primary">
-                  Web &amp; Presence
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-[11px] font-bold text-accent">02</p>
-                <p className="mt-1 text-xs font-semibold text-text-primary">
-                  Content &amp; IG Ads
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-[11px] font-bold text-accent">03</p>
-                <p className="mt-1 text-xs font-semibold text-text-primary">
-                  Automation
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-[11px] font-bold text-accent">04</p>
-                <p className="mt-1 text-xs font-semibold text-text-primary">
-                  Data &amp; BI
-                </p>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Right Monochrome Editorial Agency Showcase */}
-          <div ref={stageRef} className="min-w-0 lg:col-span-5">
-            <motion.div
-              style={prefersReducedMotion ? undefined : { x: smoothX, y: smoothY }}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-xl border border-border-strong bg-[#171717] p-5 text-[#F4F2EE] shadow-xl sm:p-7"
-            >
-              <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9A958E]">
-                  STARKVEN // STUDIO ARCHITECTURE
-                </span>
-                <span className="h-2 w-2 rounded-full bg-[#F04432]" aria-hidden="true" />
-              </div>
-
-              {/* Editorial Browser Mockup */}
-              <div className="mt-5 rounded-lg border border-[#2A2A2A] bg-[#111111] p-5">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#F04432]">
-                    Integrated Agency Delivery
-                  </span>
-                  <span className="font-mono text-[10px] text-[#9A958E]">
-                    LAUNCH · GROWTH · GOLD
-                  </span>
-                </div>
-                <p className="mt-3 font-display text-xl font-bold leading-snug text-[#F4F2EE]">
-                  Websites, 30 Monthly Posts, 10 Reels &amp; Lead Automation
-                </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#D4D1CB]">
-                  Built with Next.js, structured SEO foundations, and transparent pricing
-                  starting from ₹4,999 setup.
-                </p>
-              </div>
-
-              {/* Asymmetric Capability Strip */}
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-[#2A2A2A] bg-[#1D1D1D] p-3.5">
-                  <p className="font-mono text-[10px] text-[#F04432]">ORGANIC REACH</p>
-                  <p className="mt-1 text-xs font-bold text-[#F4F2EE]">
-                    Instagram · YouTube · X
-                  </p>
-                </div>
-                <div className="rounded-lg border border-[#2A2A2A] bg-[#1D1D1D] p-3.5">
-                  <p className="font-mono text-[10px] text-[#F04432]">PAID ADS SCOPE</p>
-                  <p className="mt-1 text-xs font-bold text-[#F4F2EE]">
-                    Instagram Campaigns Only
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5 flex items-center justify-between border-t border-[#2A2A2A] pt-4 text-[11px] font-mono text-[#9A958E]">
-                <span>NO FAKE CLAIMS · TRANSPARENT SCOPE</span>
-                <a
-                  href="#divisions"
-                  className="inline-flex items-center gap-1 text-[#F04432] hover:underline"
-                >
-                  <span>Explore</span>
-                  <ArrowDown className="h-3 w-3" aria-hidden="true" />
-                </a>
-              </div>
-            </motion.div>
-          </div>
+              <Icon className="h-4 w-4 shrink-0 text-[#6D28D9]" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
+                {label}
+              </span>
+            </div>
+          ))}
         </div>
       </Container>
+
+      {/* Dual-Row Horizontal Showcase Gallery (Unique Industry-Accurate Visuals) */}
+      <div className="mt-14 space-y-4 overflow-hidden">
+        <motion.div
+          style={prefersReducedMotion ? undefined : { x: rowOneX }}
+          className="flex w-max gap-4 px-4"
+        >
+          {GALLERY_ROW_ONE.map((item) => (
+            <div
+              key={item.label}
+              className="group relative aspect-[16/10] w-[260px] shrink-0 overflow-hidden rounded-2xl border border-[#E6E4F0] bg-[#FAF9FE] shadow-[0_8px_24px_rgba(17,16,24,0.05)] sm:w-[340px] lg:w-[400px]"
+            >
+              {item.kind === "image" ? (
+                <>
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 400px"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#111018]/75 via-transparent to-transparent" />
+                  <span className="absolute bottom-3 left-4 rounded-full bg-white/92 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#111018] backdrop-blur-xs">
+                    {item.label}
+                  </span>
+                </>
+              ) : (
+                <BusinessIntelligenceMockup />
+              )}
+            </div>
+          ))}
+        </motion.div>
+
+        <motion.div
+          style={prefersReducedMotion ? undefined : { x: rowTwoX }}
+          className="flex w-max gap-4 px-4"
+        >
+          {GALLERY_ROW_TWO.map((item) => (
+            <div
+              key={item.label}
+              className="group relative aspect-[16/10] w-[260px] shrink-0 overflow-hidden rounded-2xl border border-[#E6E4F0] bg-[#FAF9FE] shadow-[0_8px_24px_rgba(17,16,24,0.05)] sm:w-[340px] lg:w-[400px]"
+            >
+              {item.kind === "image" ? (
+                <>
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 400px"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#111018]/75 via-transparent to-transparent" />
+                  <span className="absolute bottom-3 left-4 rounded-full bg-white/92 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#111018] backdrop-blur-xs">
+                    {item.label}
+                  </span>
+                </>
+              ) : item.kind === "powerbi" ? (
+                <PowerBIMockup />
+              ) : (
+                <AISupportMockup />
+              )}
+            </div>
+          ))}
+        </motion.div>
+      </div>
     </section>
   );
 }

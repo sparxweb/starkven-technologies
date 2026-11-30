@@ -1,47 +1,27 @@
-# Visual Reference Analysis & Comparison (`Screen_Recording_2026-11-30_132429.mp4`)
+# Reference Video Analysis (`Screen_Recording_2026-11-30_132429.mp4`)
 
-## 1. Frame-by-Frame Breakdown of the Supplied Reference Video (00:00 – 00:22)
-
-1. **Overall Design Style:** High-contrast editorial studio aesthetic alternating **pitch-black (`#0A0A0C`)** immersive sections with **crisp light (`#F4F4F6`)** sections, anchored by chunky uppercase display typography (`Space Grotesk` / bold grotesk), pill-shaped CTA buttons, hairline `1px` borders, and rounded-corner visual containers.
-2. **Colour Palette Derived from Reference:**
-   - **Dark Canvas:** `#0A0A0C` (primary dark sections: Hero, About, Projects, Footer)
-   - **Dark Elevated Surface:** `#141418` / `#18181D`
-   - **Light Contrast Canvas:** `#F4F4F6` (high-contrast alternating sections: Services, Contact)
-   - **Light Surface:** `#FFFFFF`
-   - **Primary Accent:** `#6C5CE7` -> `#8B5CF6` / `#7357FF` (used on pill CTAs, active highlights, and contact email/send accents as seen in `00:00`, `00:04`, `00:16`)
-   - **Borders:** `rgba(255,255,255,0.14)` on dark; `#E2E2E6` on light.
-3. **Typography:**
-   - Oversized chunky uppercase display headings (`ABOUT ME`, `SERVICES`, `PROJECTS`, `LET'S GET IN TOUCH`) with tight tracking (`-0.03em` to `-0.04em`).
-   - Clean geometric sans-serif (`Manrope` / `Inter`) for concise left/center-aligned descriptions.
-4. **Hero Structure (`00:00`, `00:19–00:21`):**
-   - Full-bleed dark `#0A0A0C` canvas.
-   - Minimalist top navigation bar (`ABOUT · SERVICES · PACKAGES · WORK · CONTACT`).
-   - Giant uppercase display headline across the upper-left/center, concise supporting copy, pill CTA button, capability/partner strip at bottom of fold, transitioning immediately into a **full-width horizontal gallery strip** of rounded visual showcase tiles (`00:01–00:02`).
-5. **About Section (`00:03–00:04`):**
-   - Dark `#0A0A0C` canvas with giant centered `ABOUT` headline, centered concise positioning paragraph, and centered pill CTA.
-6. **Services Section (`00:05–00:08`):**
-   - **Light `#F4F4F6` contrast section.**
-   - Giant `SERVICES` heading followed by **stacked numbered rows (`01`, `02`, `03`, `04`)** separated by `1px` hairline dividers—each row featuring a large numeric index on the left and uppercase title + concise description on the right (plus interactive detail expansion / link).
-7. **Projects / Selected Work (`00:09–00:12`):**
-   - **Dark `#0A0A0C` section** with giant centered `PROJECTS` heading.
-   - **Stacked rounded project containers (`rounded-2xl border border-white/15`)**: each row has a top header (`01` + title/category on left, pill `VIEW PROJECT` button on right) and **two large side-by-side rounded visual preview panels** underneath.
-8. **Why STARKVEN / Outcomes (`00:13–00:14`):**
-   - Dark `#0A0A0C` section adapting the reference's rounded-pill multi-card grid into honest STARKVEN business outcomes & emerging-agency principles (no fabricated client testimonials).
-9. **Contact Section (`00:15–00:16`):**
-   - **Light `#F4F4F6` contrast section.**
-   - 2-column split: left side has bold stacked `LET'S GET IN TOUCH` + accent email link; right side has **minimal underline-style inputs** (`Full Name`, `Phone`, `Email`, `Message`, plus service selector) and a full-width rounded pill `SEND` button.
-10. **Footer (`00:17–00:18`):**
-    - **Dark `#0A0A0C` rounded-top (`rounded-t-3xl`) footer** with brand name on the left, `SOCIAL` and `CONTACT` / navigation columns on the right, and a **full-width oversized geometric monogram/wordmark strip** at the bottom.
+**Inspection Method:** Direct frame-by-frame multimodal inspection (`00:00` – `00:22`). `ffmpeg` was not installed in the Windows environment, so a contact-sheet export via FFmpeg was not generated; all timestamps below were observed directly from the video frames.
 
 ---
 
-## 2. Comparison: Current STARKVEN Site vs Video Reference
+## 1. Frame-by-Frame Structural Breakdown
 
-| Aspect | Current STARKVEN Site | Video Reference (`Screen_Recording`) | Redesign Action |
-| :--- | :--- | :--- | :--- |
-| **Section Rhythm** | Mostly ivory `#F4F2EE` with 1 dark work section | Alternating pitch-black `#0A0A0C` & crisp light `#F4F4F6` | Adopt exact dark/light alternating rhythm |
-| **Hero** | 2-column ivory text + dark card box | Full-bleed dark `#0A0A0C`, giant uppercase display + horizontal visual gallery strip | Rebuild Hero in `#0A0A0C` with giant display type + visual showcase strip |
-| **Services** | Tabbed box + single preview | Light `#F4F4F6`, giant `SERVICES` title + stacked numbered `01`–`04` hairline rows | Rebuild Services with `01`–`04` numbered editorial rows + expandable/linked previews |
-| **Work / Projects** | Mixed bento grid | Dark `#0A0A0C` stacked rounded containers with header (`01` + `VIEW PROJECT` pill) & 2 visual panels | Rebuild Work with reference's stacked 2-panel project containers |
-| **Contact** | Boxed card form | Light `#F4F4F6` split with giant `LET'S GET IN TOUCH` + minimal underline inputs + pill CTA | Rebuild Contact with underline inputs & pill CTA |
-| **Footer** | Standard flat white footer | Dark `#0A0A0C` `rounded-t-3xl` footer with oversized bottom graphic strip | Rebuild Footer with `rounded-t-3xl` + geometric STARKVEN strip |
+| Timestamp | Reference Section | Layout Geometry, Proportions & Interaction Behaviour |
+| :--- | :--- | :--- |
+| `00:00`, `00:19–00:21` | **Header & Hero Fold** | Ultra-clean single-row top navigation (`4` centered links), full-width giant uppercase display headline across the top, centered focal visual, left-flank concise positioning copy, right-flank gradient pill CTA, and a 5-column monochrome icon/capability trust strip along the bottom edge. |
+| `00:01–00:02` | **Dual-Row Horizontal Showcase Strip** | Full-bleed two-row horizontal strip of `rounded-2xl` visual tiles moving in opposite horizontal directions on scroll. |
+| `00:03–00:04` | **About Section** | Full-height centered editorial statement (`ABOUT ...`), centered concise 4-line paragraph, centered gradient pill CTA, framed by 4 corner floating parallax accents. |
+| `00:05–00:08` | **Services List** | High-contrast editorial section featuring a giant uppercase `SERVICES` heading and stacked numbered hairline rows (`01`–`04`+) with large numeric index on the left and uppercase title + concise summary on the right. |
+| `00:09–00:12` | **Projects Showcase** | Giant centered `PROJECTS` heading followed by sticky-stacked rounded containers (`01`, `02`, `03`, ...) — each with an index + title + pill `VIEW PROJECT` button header and **two side-by-side large `aspect-[16/10]` preview panels**. |
+| `00:13–00:14` | **Client / Outcome Cards** | Centered section title with dual horizontal rows of `rounded-[28px]` bordered cards featuring quote/outcome copy and a bottom-left circular badge + label. |
+| `00:15–00:16` | **Contact Section** | Asymmetric 2-column split: oversized stacked `"LET'S GET IN TOUCH"` + accent email on the left; clean underline-only inputs (`Full Name`, `Phone`, `Email`, `Message`) and full-width gradient pill `SEND` button on the right. |
+| `00:17–00:18` | **Footer** | `rounded-t-[36px]` container with stacked brand name on the left, `SOCIAL` and `CONTACT` columns on the right, and a full-width geometric colorful emblem strip at the base. |
+
+---
+
+## 2. Adaptation Strategy: From Dark Reference to STARKVEN Bright Purple
+
+- **Retain Structural Strengths:** Single-row airy header, full-width hero typography + centerpiece + flanking bio/CTA, dual-row gallery rhythm, numbered `01`–`04` hairline services, 2-panel project showcase containers, underline-input contact split, and `rounded-t-[36px]` structured footer.
+- **Transform Surface & Contrast System (Bright Purple Direction):** Replace the reference's pitch-black `#0A0A0C` ground with crisp white (`#FFFFFF`), soft off-white (`#FAF9FE`), and very light lavender (`#F4F0FF`) surfaces, deep charcoal (`#111018`) display typography, restrained shadows, subtle light-grey/lavender borders (`#E5E4EE`), and STARKVEN purple (`#6D28D9` / `#7C3AED`) + selective purple gradients for primary CTAs and key accents.
+- **Replace Repeated Abstract Imagery:** Every project panel in STARKVEN's showcase must use an **industry-accurate, unique visual** matching its project title (Real Estate architecture, Education campus/enrollment, Restaurant hospitality, Lead Management workflow, Power BI dashboard, AI Support assistant).
+- **Ethical Content Boundaries:** Replace the reference's testimonials with honest STARKVEN business value statements (no fabricated client names, reviews, or metrics).

@@ -1,72 +1,58 @@
 import Link from "next/link";
-import { Mail, MapPin } from "lucide-react";
 import { FOOTER_NAVIGATION, SITE_CONFIG } from "@/config/site";
 import { Container } from "@/components/ui/Container";
-import { BrandMark } from "./Navbar";
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
-    <footer className="border-t border-border bg-surface text-text-secondary">
+    <footer className="border-t border-[#E6E4F0] bg-[#FAF9FE] text-[#4A4958]">
       <Container size="wide">
-        <div className="grid gap-12 py-16 md:grid-cols-12 md:py-20">
-          <div className="space-y-4 md:col-span-4">
-            <Link href="/" className="inline-flex items-center gap-2.5 text-text-primary">
-              <BrandMark />
-              <div className="flex flex-col leading-none">
-                <span className="font-display text-sm font-bold tracking-[0.06em] uppercase">
-                  {SITE_CONFIG.shortName}
-                </span>
-                <span className="text-[10px] font-medium tracking-[0.16em] uppercase text-text-muted">
-                  Technologies
-                </span>
-              </div>
+        {/* Top Grid: Brand Info | Social | Navigation | Services | Contact & Legal */}
+        <div className="grid gap-10 py-14 lg:grid-cols-12 lg:py-16">
+          <div className="space-y-3 lg:col-span-4">
+            <Link
+              href="/"
+              className="inline-block font-display text-2xl font-bold uppercase tracking-tight text-[#111018]"
+            >
+              {SITE_CONFIG.shortName}
+              <br />
+              TECHNOLOGIES
             </Link>
-            <p className="max-w-sm text-sm leading-relaxed text-text-secondary">
-              {SITE_CONFIG.tagline} {SITE_CONFIG.description}
+            <p className="max-w-xs text-xs leading-relaxed text-[#4A4958]">
+              {SITE_CONFIG.tagline} · {SITE_CONFIG.location}
             </p>
-            <div className="space-y-2 pt-2 text-xs text-text-muted">
-              <p className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
-                <span>{SITE_CONFIG.location}</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden="true" />
-                <a
-                  href={`mailto:${SITE_CONFIG.email}`}
-                  className="hover:text-text-primary transition-colors"
-                >
-                  {SITE_CONFIG.email}
-                </a>
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 pt-2">
-              {SITE_CONFIG.socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded border border-border bg-bg px-2.5 py-1 text-[11px] font-medium text-text-secondary transition-colors hover:border-accent hover:text-accent"
-                >
-                  {social.label}
-                </a>
-              ))}
-            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
             <div>
-              <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-text-primary">
-                Company
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
+                Social
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                {FOOTER_NAVIGATION.company.map((item) => (
+              <ul className="mt-4 space-y-2 text-sm text-[#111018]">
+                {SITE_CONFIG.socialLinks.map((social) => (
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="transition-colors hover:text-[#6D28D9]"
+                    >
+                      {social.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
+                Navigation
+              </h3>
+              <ul className="mt-4 space-y-2 text-sm text-[#111018]">
+                {FOOTER_NAVIGATION.company.slice(0, 6).map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="transition-colors hover:text-accent"
+                      className="transition-colors hover:text-[#6D28D9]"
                     >
                       {item.label}
                     </Link>
@@ -76,15 +62,15 @@ export function Footer() {
             </div>
 
             <div>
-              <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-text-primary">
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
                 Services
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm">
+              <ul className="mt-4 space-y-2 text-sm text-[#111018]">
                 {FOOTER_NAVIGATION.services.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="transition-colors hover:text-accent"
+                      className="transition-colors hover:text-[#6D28D9]"
                     >
                       {item.label}
                     </Link>
@@ -93,16 +79,24 @@ export function Footer() {
               </ul>
             </div>
 
-            <div className="col-span-2 sm:col-span-1">
-              <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-text-primary">
-                Portal &amp; Legal
+            <div>
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
+                Contact &amp; Legal
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm">
+              <ul className="mt-4 space-y-2 text-sm text-[#111018]">
+                <li>
+                  <a
+                    href={`mailto:${SITE_CONFIG.email}`}
+                    className="transition-colors hover:text-[#6D28D9] break-all"
+                  >
+                    {SITE_CONFIG.email}
+                  </a>
+                </li>
                 {FOOTER_NAVIGATION.legalAndPortal.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="transition-colors hover:text-accent"
+                      className="transition-colors hover:text-[#6D28D9]"
                     >
                       {item.label}
                     </Link>
@@ -113,11 +107,21 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-border py-6 text-xs text-text-muted sm:flex-row sm:items-center">
-          <p>
-            © {currentYear} {SITE_CONFIG.name}. All rights reserved.
-          </p>
-          <p>{SITE_CONFIG.tagline}</p>
+        {/* Horizontal Divider + Oversized Architectural STARKVEN Wordmark Signature */}
+        <div className="border-t border-[#E6E4F0] pt-10 pb-8">
+          <div className="overflow-hidden py-2 text-center">
+            <p
+              aria-hidden="true"
+              className="w-full font-display text-[15.2vw] font-bold uppercase leading-[0.82] tracking-[0.06em] bg-gradient-to-b from-[#6D28D9]/24 via-[#6D28D9]/14 to-[#111018]/6 bg-clip-text text-transparent select-none xl:text-[13.2rem]"
+            >
+              STARKVEN
+            </p>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E4F0] pt-6 text-xs text-[#717082]">
+            <p>© 2026 STARKVEN Technologies. All rights reserved.</p>
+            <p>India</p>
+          </div>
         </div>
       </Container>
     </footer>

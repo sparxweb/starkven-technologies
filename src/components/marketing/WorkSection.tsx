@@ -1,142 +1,123 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { CONCEPT_PROJECTS, type ConceptProject } from "@/config/homepage";
 import { Container } from "@/components/ui/Container";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { cn } from "@/lib/cn";
+import { AISupportMockup, PowerBIMockup, RestaurantMockup } from "./ProjectVisuals";
 
-function ProjectVisual({ layout }: { layout: ConceptProject["layout"] }) {
-  return (
-    <div
-      className="relative h-56 w-full overflow-hidden rounded-lg border border-border bg-bg p-5 transition-transform duration-300 group-hover:scale-[1.01] sm:h-60"
-      aria-hidden="true"
-    >
-      {layout === "featured" && (
-        <div className="flex h-full flex-col justify-between rounded-md border border-border bg-surface p-4">
-          <div className="flex items-center justify-between border-b border-border pb-2.5">
-            <span className="font-mono text-[10px] text-accent">
-              REAL ESTATE // PROPERTY SHOWCASE
+const PROJECT_IMAGE_MAP: Record<string, { src: string; alt: string } | undefined> = {
+  "real-estate-growth-website": {
+    src: "/images/projects/real-estate-architecture.jpg",
+    alt: "Modern luxury residential villa exterior in daylight representing Real Estate Growth Website",
+  },
+  "education-admission-website": {
+    src: "/images/projects/education-campus-learning.jpg",
+    alt: "Bright contemporary university and coaching institute learning space representing Education Admission Website",
+  },
+  "lead-management-system": {
+    src: "/images/projects/ai-lead-automation.jpg",
+    alt: "Connected translucent glass workflow nodes and automated enquiry routing paths representing Lead Management System",
+  },
+};
+
+function ProjectVisualPanel({ project }: { project: ConceptProject }) {
+  const mappedImage = PROJECT_IMAGE_MAP[project.slug];
+
+  if (project.slug === "restaurant-digital-presence") {
+    return (
+      <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-[#E6E4F0] shadow-xs">
+        <RestaurantMockup />
+      </div>
+    );
+  }
+
+  if (project.slug === "business-intelligence-dashboard") {
+    return (
+      <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-[#E6E4F0] shadow-xs">
+        <PowerBIMockup />
+      </div>
+    );
+  }
+
+  if (project.slug === "ai-customer-support-assistant") {
+    return (
+      <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-[#E6E4F0] shadow-xs">
+        <AISupportMockup />
+      </div>
+    );
+  }
+
+  if (mappedImage) {
+    return (
+      <div className="group relative aspect-[16/10] overflow-hidden rounded-2xl border border-[#E6E4F0] bg-[#F4F0FF]">
+        <Image
+          src={mappedImage.src}
+          alt={mappedImage.alt}
+          fill
+          sizes="(max-width: 768px) 100vw, 50vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#111018]/80 via-[#111018]/15 to-transparent" />
+        <div className="absolute inset-x-5 bottom-4 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-full bg-white/92 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
+              {project.statusLabel}
             </span>
-            <span className="font-mono text-[10px] text-text-muted">HYDERABAD</span>
+            <span className="font-mono text-[10px] text-white/90">
+              {project.targetBusiness}
+            </span>
           </div>
-          <div className="grid grid-cols-3 gap-2.5">
-            {["3 BHK", "4 BHK", "Villa"].map((unit) => (
-              <div key={unit} className="rounded border border-border bg-bg p-2.5 space-y-2">
-                <div className="h-10 rounded bg-surface-subtle" />
-                <p className="font-display text-[10px] font-bold text-text-primary">
-                  {unit}
-                </p>
-                <div className="h-1.5 w-1/2 rounded bg-accent" />
-              </div>
+          <p className="text-xs leading-relaxed text-white/95">{project.problem}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+function DualProjectPanels({ project }: { project: ConceptProject }) {
+  return (
+    <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <ProjectVisualPanel project={project} />
+
+      {/* Panel 2: Architecture & Feature Spec */}
+      <div className="flex aspect-[16/10] flex-col justify-between rounded-2xl border border-[#E6E4F0] bg-[#FAF9FE] p-5 sm:p-6">
+        <div className="flex items-center justify-between border-b border-[#E6E4F0] pb-3">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#717082]">
+            Architecture &amp; Key Features
+          </span>
+          <span className="font-mono text-[10px] font-bold text-[#6D28D9]">
+            {project.index} / {project.statusLabel.toUpperCase()}
+          </span>
+        </div>
+
+        <p className="text-xs leading-relaxed text-[#4A4958] sm:text-sm">
+          {project.strategy} {project.implementation}
+        </p>
+
+        <div className="space-y-3">
+          <ul className="space-y-1 text-[11px] text-[#111018]">
+            {project.features.slice(0, 3).map((f) => (
+              <li key={f}>• {f}</li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-1.5">
+            {project.techApproach.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-full border border-[#D1CCE6] bg-white px-2.5 py-0.5 text-[10px] font-medium text-[#4A4958]"
+              >
+                {tech}
+              </span>
             ))}
           </div>
         </div>
-      )}
-
-      {layout === "asymmetric" && (
-        <div className="grid h-full grid-cols-12 gap-3">
-          <div className="col-span-7 flex flex-col justify-between rounded-md border border-border bg-surface p-4">
-            <span className="font-mono text-[10px] text-accent">ADMISSIONS</span>
-            <p className="font-display text-sm font-bold text-text-primary">
-              Course &amp; Batch Discovery
-            </p>
-            <div className="inline-block w-fit rounded bg-accent px-2.5 py-1 text-[10px] font-medium text-white">
-              Counselling Form
-            </div>
-          </div>
-          <div className="col-span-5 flex flex-col justify-between rounded-md border border-border bg-surface-subtle p-3">
-            <span className="font-mono text-[10px] text-text-muted">BATCHES</span>
-            <div className="space-y-1.5">
-              {["Morning", "Afternoon", "Weekend"].map((s) => (
-                <div
-                  key={s}
-                  className="rounded border border-border bg-bg px-2 py-1 text-[10px] text-text-primary"
-                >
-                  {s}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {layout === "device" && (
-        <div className="flex h-full items-center justify-center gap-4">
-          <div className="flex h-full w-36 flex-col justify-between rounded-xl border border-border-strong bg-surface p-3">
-            <div className="mx-auto h-1 w-8 rounded bg-border-strong" />
-            <div className="rounded border border-border bg-bg p-2">
-              <p className="font-display text-[11px] font-bold text-text-primary">
-                Digital Menu
-              </p>
-              <p className="text-[9px] text-text-muted">Mobile-first layout</p>
-            </div>
-            <div className="rounded bg-accent py-1 text-center text-[10px] font-medium text-white">
-              Book Table
-            </div>
-          </div>
-        </div>
-      )}
-
-      {layout === "pipeline" && (
-        <div className="grid h-full grid-cols-3 gap-2.5">
-          {["Received", "Discussion", "Approved"].map((col, idx) => (
-            <div
-              key={col}
-              className="flex flex-col justify-between rounded-md border border-border bg-surface p-3"
-            >
-              <span className="font-mono text-[10px] text-text-muted">{col}</span>
-              <div
-                className={cn(
-                  "h-12 rounded border",
-                  idx === 2
-                    ? "border-accent/50 bg-accent-soft/40"
-                    : "border-border bg-bg"
-                )}
-              />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {layout === "dashboard" && (
-        <div className="flex h-full flex-col justify-between rounded-md border border-border bg-surface p-4">
-          <span className="font-mono text-[10px] text-accent">
-            POWER BI // SAMPLE VIEW
-          </span>
-          <div className="flex h-24 items-end gap-2">
-            {[42, 60, 52, 76, 68, 92, 84].map((h, i) => (
-              <div
-                key={i}
-                style={{ height: `${h}%` }}
-                className={cn(
-                  "flex-1 rounded-t-xs",
-                  i === 5 ? "bg-accent" : "bg-surface-subtle border border-border"
-                )}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {layout === "assistant" && (
-        <div className="flex h-full flex-col justify-between rounded-md border border-border bg-surface p-4">
-          <span className="font-mono text-[10px] text-accent">
-            GROUNDED FAQ ASSISTANT
-          </span>
-          <div className="space-y-2 text-[11px]">
-            <div className="w-4/5 rounded border border-border bg-bg px-3 py-2 text-text-secondary">
-              What are your batch timings?
-            </div>
-            <div className="ml-auto w-4/5 rounded border border-accent/40 bg-accent-soft px-3 py-2 text-text-primary">
-              Weekend batches run 09:00–13:00. Share your email for the syllabus.
-            </div>
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -147,113 +128,64 @@ export function WorkSection({ showViewAll = true }: { showViewAll?: boolean }) {
   return (
     <section
       id="work"
-      className="section-dark-studio scroll-mt-20 border-b border-border py-20 sm:py-28 lg:py-32"
+      className="section-lavender-contrast scroll-mt-20 border-b border-[#E6E4F0] py-24 sm:py-32"
     >
       <Container size="wide">
-        <div className="flex flex-col justify-between gap-6 border-b border-border pb-10 lg:flex-row lg:items-end">
-          <div className="max-w-3xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-              Selected Work &amp; Concept Demonstrations
-            </p>
-            <h2 className="text-chapter-title mt-3 text-text-primary">
-              Honest demonstrations of what STARKVEN builds.
-            </h2>
-          </div>
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-chapter-title uppercase text-[#111018]">PROJECTS</h2>
+          <p className="mt-4 text-sm leading-relaxed text-[#4A4958] sm:text-base">
+            Internal projects and clearly labelled concept demonstrations showing how
+            STARKVEN Technologies designs and engineers real-world systems.
+          </p>
           {showViewAll ? (
-            <Button
-              href="/work"
-              variant="outline"
-              className="border-border-strong text-text-primary"
-            >
-              <span>View Full Portfolio</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            <div className="mt-6">
+              <Button href="/work" variant="outline" size="sm">
+                <span>View All Projects</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+            </div>
           ) : null}
         </div>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-12">
-          {CONCEPT_PROJECTS.map((project, index) => {
-            const colSpan =
-              index === 0
-                ? "lg:col-span-12"
-                : index === 1 || index === 2
-                  ? "lg:col-span-6"
-                  : index === 3
-                    ? "lg:col-span-5"
-                    : index === 4
-                      ? "lg:col-span-7"
-                      : "lg:col-span-12";
-
-            return (
-              <motion.article
-                key={project.slug}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.45, delay: index * 0.05 }}
-                className={cn(
-                  "group rounded-xl border border-border bg-surface p-6 transition-colors hover:border-accent sm:p-8",
-                  colSpan
-                )}
-              >
-                <div
-                  className={cn(
-                    "grid gap-6",
-                    index === 0 || index === 5
-                      ? "lg:grid-cols-12 lg:items-center lg:gap-10"
-                      : "grid-cols-1"
-                  )}
-                >
-                  <div className={cn(index === 0 || index === 5 ? "lg:col-span-6" : "")}>
-                    <ProjectVisual layout={project.layout} />
-                  </div>
-
-                  <div
-                    className={cn(
-                      "flex flex-col justify-between space-y-4",
-                      index === 0 || index === 5 ? "lg:col-span-6" : ""
-                    )}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-text-muted">
-                        {project.index} · {project.category}
-                      </span>
-                      <Badge variant="outline">{project.statusLabel}</Badge>
-                    </div>
-
-                    <h3 className="font-display text-2xl font-bold text-text-primary">
+        {/* Sticky-Stacked 2-Panel Project Containers */}
+        <div className="mt-14 space-y-8">
+          {CONCEPT_PROJECTS.map((project, index) => (
+            <motion.article
+              key={project.slug}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.45, delay: index * 0.04 }}
+              style={{ top: `${88 + index * 14}px` }}
+              className="lg:sticky rounded-[28px] border border-[#E6E4F0] bg-white p-5 shadow-[0_12px_36px_rgba(17,16,24,0.06)] sm:p-7"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <span className="font-display text-3xl font-bold text-[#6D28D9] sm:text-4xl">
+                    {project.index}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-bold uppercase text-[#111018] sm:text-xl">
                       {project.title}
                     </h3>
-
-                    <p className="text-sm leading-relaxed text-text-secondary">
-                      {project.description}
+                    <p className="font-mono text-[11px] text-[#717082]">
+                      {project.category} · {project.statusLabel}
                     </p>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.techApproach.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded border border-border bg-bg px-2.5 py-1 text-[11px] text-text-secondary"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="pt-2">
-                      <Link
-                        href={`/work/${project.slug}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
-                      >
-                        <span>Inspect Project Case Study</span>
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    </div>
                   </div>
                 </div>
-              </motion.article>
-            );
-          })}
+
+                <Link
+                  href={`/work/${project.slug}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-[#F4F0FF] px-4 text-[11px] font-semibold uppercase tracking-wider text-[#6D28D9] transition-colors hover:border-[#6D28D9] hover:bg-[#6D28D9] hover:text-white"
+                >
+                  <span>View Project</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <DualProjectPanels project={project} />
+            </motion.article>
+          ))}
         </div>
       </Container>
     </section>

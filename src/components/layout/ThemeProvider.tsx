@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type Theme = "light" | "dark";
+export type Theme = "dark" | "light";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -24,10 +24,12 @@ const THEME_EVENT = "starkven-theme-change";
 
 function applyThemeClass(theme: Theme) {
   const root = document.documentElement;
-  if (theme === "dark") {
-    root.classList.add("dark");
-  } else {
+  if (theme === "light") {
+    root.classList.add("light");
     root.classList.remove("dark");
+  } else {
+    root.classList.remove("light");
+    root.classList.add("dark");
   }
   root.style.colorScheme = theme;
 }
@@ -42,15 +44,15 @@ function subscribeTheme(callback: () => void) {
 }
 
 function getThemeSnapshot(): Theme {
-  if (typeof document === "undefined") return "light";
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+  if (typeof document === "undefined") return "dark";
+  return document.documentElement.classList.contains("light") ? "light" : "dark";
 }
 
 function getServerThemeSnapshot(): Theme {
-  return "light";
+  return "dark";
 }
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore(

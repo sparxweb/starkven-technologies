@@ -1,0 +1,21 @@
+# STARKVEN Technologies — Public Route Audit (Phase 2A)
+
+| Route | Status | Missing Content / Functionality | SEO / Responsive Issues | Priority | Planned Phase 2 Changes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `/` | Complete visual shell | Verify all section CTAs & anchor links; fix stale vermilion copy in `homepage.ts` | Add explicit `buildPageMetadata` if relying on root layout defaults | High | Verify links, keep approved Bright Purple design intact |
+| `/about` | Partial | Ensure founder/emerging-agency positioning, problems solved, philosophy, working process & CTA are complete without invented history | Ensure canonical + OG metadata via `buildPageMetadata` | Medium | Polish copy & metadata; no invented metrics |
+| `/services` | Partial | Ensure clear links to all 4 canonical divisions including `/services/automation` & `/services/data-analytics` | Metadata + `BreadcrumbList` JSON-LD | High | Align links & service overview |
+| `/services/web-development` | Partial | Add process, info required to start, service FAQs, related services; fix stale vermilion text | Add `Service` + `BreadcrumbList` JSON-LD & canonical | High | Complete full division detail template |
+| `/services/digital-marketing` | Partial | Add process, info required to start, service FAQs, related services; reinforce IG-only ads & client-footage rule | Add `Service` + `BreadcrumbList` JSON-LD & canonical | High | Complete full division detail template |
+| `/services/automation` *(curr. `/services/business-automation`)* | Slug mismatch | Route currently lives at `/services/business-automation`; needs rule-based vs AI-powered distinction + FAQs | Missing canonical `/services/automation` route | **Critical** | Support `/services/automation` cleanly (canonical or redirect) + full detail template |
+| `/services/data-analytics` *(curr. `/services/data-intelligence`)* | Slug mismatch | Route currently lives at `/services/data-intelligence`; needs deliverables, client requirements, FAQs | Missing canonical `/services/data-analytics` route | **Critical** | Support `/services/data-analytics` cleanly + full detail template |
+| `/packages` | Functional | Estimator missing `Additional Website Pages` option & `Reset` button | Canonical + OG metadata | High | Enhance `PackageEstimator` & preserve exact ₹4,999 / ₹9,999 / ₹19,999 + ₹14,999 / ₹24,999 / ₹39,999 pricing |
+| `/work` | Functional | Verify project-specific visual previews across `/work` | Canonical + OG metadata | Medium | Ensure consistent Bright Purple project cards |
+| `/work/[slug]` | Partial | Missing project-specific image/mockup & related-project navigation | Add `BreadcrumbList` + canonical metadata | High | Render mapped `ProjectVisual` / `Image` + related projects |
+| `/growth` | Partial | Ensure 6-step process (`Understand -> Identify gaps -> Plan -> Implement -> Measure -> Improve`) + CTA | Canonical + OG metadata | Medium | Align sections & internal links |
+| `/insights` | Functional | Verify category, author, date, reading time & article cards | Canonical + OG metadata | Medium | Polish listing & sharing metadata |
+| `/insights/[slug]` | Partial | Add `updatedAt` (where applicable), related articles, `Article` + `BreadcrumbList` JSON-LD | Add structured data & canonical | High | Complete article detail template |
+| `/contact` | Incomplete | Missing `Business Name`, `Estimated Budget`, `Website URL`, `Preferred Contact`, query-param prefill, client/server validation & honest API contract | Canonical + OG metadata | **Critical** | Rebuild `ContactSection` + `POST /api/contact` |
+| `/faq` | Partial | Verify all 14 required FAQ topics (timelines, websites, reels/footage, IG ads, AI APIs, maintenance, revisions, payments) | Add `FAQPage` JSON-LD only for visible FAQ items | High | Expand/verify FAQ coverage & structured data |
+| `/privacy` & `/terms` | Partial | Ensure clear legal-review notice, exact enquiry fields, no fake certifications or unconfigured analytics claims | Canonical + OG metadata | Medium | Review & refine truthful disclosures |
+| `/login` & `/signup` | UI shell | Verify `noIndex: true` robots metadata | Must stay excluded from sitemap & search index | Medium | Confirm `noindex, nofollow` metadata |

@@ -46,7 +46,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#101014]/45 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
           />
 
           <motion.nav
@@ -54,17 +54,17 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }}
-            className="relative z-10 mx-4 mt-4 max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-surface p-6 shadow-xl"
+            className="relative z-10 mx-4 mt-4 max-h-[90vh] overflow-y-auto rounded-2xl border border-[#E6E4F0] bg-white p-6 text-[#111018] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <span className="font-display text-sm font-bold tracking-[0.1em] uppercase text-text-primary">
+            <div className="flex items-center justify-between border-b border-[#E6E4F0] pb-4">
+              <span className="font-display text-sm font-bold tracking-[0.12em] uppercase">
                 {SITE_CONFIG.shortName}
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close navigation menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-text-secondary hover:text-text-primary cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D1CCE6] text-[#4A4958] hover:text-[#111018] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -80,10 +80,10 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
                       href={item.href}
                       onClick={onClose}
                       className={cn(
-                        "flex items-center rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
+                        "flex items-center rounded-lg px-3 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors",
                         isActive
-                          ? "bg-accent-soft text-accent"
-                          : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                          ? "bg-[#6D28D9] text-white"
+                          : "text-[#4A4958] hover:bg-[#F4F0FF] hover:text-[#111018]"
                       )}
                     >
                       {item.label}
@@ -93,23 +93,21 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
               })}
             </ul>
 
-            <div className="mt-5 grid gap-2.5 border-t border-border pt-5 sm:grid-cols-3">
-              <Button
+            <div className="mt-5 grid gap-2.5 border-t border-white/15 pt-5 sm:grid-cols-3">
+              <Link
                 href={AUTH_NAV_ITEMS.login.href}
-                variant="outline"
                 onClick={onClose}
-                className="w-full justify-center"
+                className="flex h-11 items-center justify-center rounded-full border border-white/20 text-xs font-semibold uppercase tracking-wider text-white"
               >
                 {AUTH_NAV_ITEMS.login.label}
-              </Button>
-              <Button
+              </Link>
+              <Link
                 href={AUTH_NAV_ITEMS.signup.href}
-                variant="secondary"
                 onClick={onClose}
-                className="w-full justify-center"
+                className="flex h-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xs font-semibold uppercase tracking-wider text-white"
               >
                 {AUTH_NAV_ITEMS.signup.label}
-              </Button>
+              </Link>
               <Button
                 href="/contact"
                 onClick={onClose}

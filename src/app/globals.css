@@ -2,38 +2,64 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Monochrome & Vermilion Editorial Agency Palette */
+/* STARKVEN Technologies — Bright Purple Light Design System */
 :root {
-  --bg: #F4F2EE;
+  --bg: #FFFFFF;
+  --bg-subtle: #FAF9FE;
   --surface: #FFFFFF;
-  --surface-subtle: #E7E4DF;
-  --text-primary: #111111;
-  --text-secondary: #2B2A29;
-  --text-muted: #77736F;
-  --accent: #F04432;
-  --accent-hover: #D93625;
-  --accent-soft: #FCECE9;
+  --surface-subtle: #F4F4F8;
+  --surface-lavender: #F4F0FF;
+  --text-primary: #111018;
+  --text-secondary: #4A4958;
+  --text-muted: #717082;
+  --accent: #6D28D9;
+  --accent-bright: #7C3AED;
+  --accent-hover: #5B21B6;
+  --accent-soft: #F3EEFF;
   --accent-foreground: #FFFFFF;
-  --border: #E7E4DF;
-  --border-strong: #CFCAC2;
-  --ring: #F04432;
+  --border: #E6E4F0;
+  --border-strong: #D1CCE6;
+  --ring: #6D28D9;
 }
 
-/* Optional Dark Mode Toggle */
-html.dark {
-  --bg: #111111;
-  --surface: #171717;
-  --surface-subtle: #222222;
-  --text-primary: #F4F2EE;
-  --text-secondary: #D4D1CB;
-  --text-muted: #9A958E;
-  --accent: #F04432;
-  --accent-hover: #FF5948;
-  --accent-soft: #2D1815;
+.section-light-contrast,
+html.light {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-subtle: #F4F4F8;
+  --text-primary: #111018;
+  --text-secondary: #4A4958;
+  --text-muted: #717082;
+  --accent: #6D28D9;
+  --accent-hover: #5B21B6;
+  --accent-soft: #F3EEFF;
   --accent-foreground: #FFFFFF;
-  --border: #2A2A2A;
-  --border-strong: #3E3E3E;
-  --ring: #F04432;
+  --border: #E6E4F0;
+  --border-strong: #D1CCE6;
+  --ring: #6D28D9;
+}
+
+.section-light-contrast {
+  background-color: #FFFFFF;
+  color: #111018;
+}
+
+.section-dark-contrast,
+.section-lavender-contrast {
+  --bg: #FAF9FE;
+  --surface: #FFFFFF;
+  --surface-subtle: #F4F0FF;
+  --text-primary: #111018;
+  --text-secondary: #4A4958;
+  --text-muted: #717082;
+  --accent: #6D28D9;
+  --accent-hover: #5B21B6;
+  --accent-soft: #EDE7FF;
+  --accent-foreground: #FFFFFF;
+  --border: #E6E4F0;
+  --border-strong: #D1CCE6;
+  background-color: #FAF9FE;
+  color: #111018;
 }
 
 @theme inline {
@@ -60,6 +86,7 @@ html {
   scroll-behavior: smooth;
   background-color: var(--bg);
   color: var(--text-primary);
+  overflow-x: clip;
 }
 
 body {
@@ -67,10 +94,9 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 200ms ease, color 200ms ease;
 }
 
 h1,
@@ -86,44 +112,26 @@ h6 {
 
 .text-hero-display {
   font-family: var(--font-display);
-  font-size: clamp(2.35rem, 5.5vw, 5.15rem);
-  line-height: 0.98;
+  font-size: clamp(2.4rem, 6.2vw, 5.6rem);
+  line-height: 0.94;
   font-weight: 700;
   letter-spacing: -0.04em;
 }
 
 .text-chapter-title {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3.8vw, 3.35rem);
-  line-height: 1.06;
+  font-size: clamp(2.1rem, 5vw, 4.4rem);
+  line-height: 0.98;
   font-weight: 700;
   letter-spacing: -0.035em;
 }
 
 .text-section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
-  line-height: 1.14;
+  font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+  line-height: 1.12;
   font-weight: 700;
   letter-spacing: -0.025em;
-}
-
-/* Dark Monochrome Contrast Section (#171717) */
-.section-dark-studio {
-  --bg: #111111;
-  --surface: #171717;
-  --surface-subtle: #222222;
-  --text-primary: #F4F2EE;
-  --text-secondary: #D4D1CB;
-  --text-muted: #9A958E;
-  --accent: #F04432;
-  --accent-hover: #FF5948;
-  --accent-soft: #2D1815;
-  --accent-foreground: #FFFFFF;
-  --border: #2A2A2A;
-  --border-strong: #3E3E3E;
-  background-color: #171717;
-  color: #F4F2EE;
 }
 
 :focus-visible {

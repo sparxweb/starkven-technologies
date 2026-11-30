@@ -1,0 +1,21 @@
+# Project Image Mapping — STARKVEN Technologies
+
+Every project and hero showcase item uses a dedicated, title-accurate visual asset or purpose-built HTML/CSS/SVG interface mockup (eliminating garbled AI text and preventing unrelated reuse).
+
+---
+
+## 1. Project Showcase & Gallery Mapping
+
+| Project / Showcase Title | Asset / Component | Source & Licensing Details | Alt Text / Accessible Label | Reason It Matches the Project |
+| :--- | :--- | :--- | :--- | :--- |
+| **Hero Centerpiece** (`STARKVEN TECHNOLOGIES`) | `public/images/studio/hero-centerpiece-cutout.png` (restored from `public/images/studio/hero-centerpiece.jpg`) | Original STARKVEN purple 3D crystal/shard artwork with transparent background extraction | `STARKVEN Technologies purple 3D geometric crystal artwork` | Restores the exact original obsidian & purple 3D crystal composition seamlessly on white |
+| **Web & Digital Presence** *(Hero Gallery)* | `public/images/projects/web-digital-presence.jpg` | AI-generated original studio asset (`image-generator`), STARKVEN owned | `Responsive business website displayed on desktop and mobile screens` | Shows multi-device laptop + smartphone website presentation with clean purple UI blocks |
+| **Content & Reels Studio** *(Hero Gallery)* | `public/images/projects/content-reels-studio.jpg` | AI-generated original studio asset (`image-generator`), STARKVEN owned | `Social media content creation and short-form video editing desk` | Depicts smartphone vertical reel framing, studio lighting, and camera setup |
+| **AI & Lead Automation** *(Hero Gallery)* + **04. Lead Management System** *(Work Showcase)* | `public/images/projects/ai-lead-automation.jpg` | AI-generated original studio asset (`image-generator`), STARKVEN owned | `Connected translucent glass workflow nodes and automated enquiry routing paths representing Lead Management System` | Visualizes connected nodes, lead intake, and automated routing paths |
+| **Workflow Orchestration** *(Hero Gallery)* | `public/images/projects/workflow-orchestration.jpg` | AI-generated original studio asset (`image-generator`), STARKVEN owned | `Node-based workflow orchestration canvas with triggers and conditional actions` | Shows modular trigger-condition-action automation execution canvas |
+| **Instagram Growth** *(Hero Gallery)* | `public/images/projects/instagram-growth.jpg` | AI-generated original studio asset (`image-generator`), STARKVEN owned | `Instagram growth campaign content calendar and analytics grid` | Depicts cohesive 3x3 social content grid and engagement analytics ring |
+| **01. Real Estate Growth Website** *(Concept Demonstration)* | `public/images/projects/real-estate-architecture.jpg` | AI-generated original architectural visual (`image-generator`), STARKVEN owned | `Modern luxury residential villa exterior in daylight representing Real Estate Growth Website` | Directly communicates residential property architecture and real-estate discovery |
+| **02. Education Admission Website** *(Concept Demonstration)* | `public/images/projects/education-campus-learning.jpg` | AI-generated original educational visual (`image-generator`), STARKVEN owned | `Bright contemporary university and coaching institute learning space representing Education Admission Website` | Depicts real classroom/collaborative learning environment for coaching & education |
+| **03. Restaurant Digital Presence** *(Concept Demonstration)* | `<RestaurantMockup />` (`ProjectVisuals.tsx`) | Original frontend HTML/CSS product UI (zero garbled AI text) | `Hospitality Digital Menu and Direct Table Booking preview` | Presents categorized menu items, hours, and table reservation flow clearly |
+| **05. Business Intelligence Dashboard** *(Power BI Dashboards)* | `<PowerBIMockup />` (`ProjectVisuals.tsx`) | Original frontend HTML/CSS/SVG analytics UI (zero garbled AI text) | `Sales & KPI Analytics Power BI dashboard preview` | Displays crisp KPI cards, weekly bar chart, and clean ETL metrics |
+| **06. AI Customer Support Assistant** *(Concept Demonstration)* | `<AISupportMockup />` (`ProjectVisuals.tsx`) | Original frontend HTML/CSS conversational AI UI (zero garbled AI text) | `AI Support Agent grounded FAQ and Human Handoff interface` | Shows visitor query, verified grounded FAQ reply, query classification, lead capture, and human handoff badge |
