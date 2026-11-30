@@ -188,4 +188,28 @@ export const AGENCY_FAQS: FaqItem[] = [
     answer:
       "In upcoming phases, verified clients will log into /portal to track projects, deliverables, website status, authorized Instagram insights, content approvals, automation usage, and monthly reports.",
   },
+  {
+    topic: "Getting started",
+    question: "How do I start a project with STARKVEN Technologies?",
+    answer:
+      "Choose Launch, Growth, Gold, or a custom scope, estimate your setup and recurring budget, and submit your requirements via our Contact page. We confirm deliverables, timelines, and third-party prerequisites in writing before work begins.",
+  },
+  {
+    topic: "AI API charges",
+    question: "Are AI model APIs and WhatsApp API fees included?",
+    answer:
+      "No. Rule-based workflows run within your package execution cap, whereas AI-powered features (LLM classification or drafting) and WhatsApp Business API usage are billed separately at provider rates with your approval.",
+  },
+  {
+    topic: "Website maintenance",
+    question: "What does website maintenance cover?",
+    answer:
+      "STARKVEN Gold includes ongoing minor text/image updates, dependency/uptime checks, and form verification. Major feature additions or full redesigns are scoped separately.",
+  },
+  {
+    topic: "Communication",
+    question: "How does STARKVEN communicate during active monthly work?",
+    answer:
+      "Each client receives structured milestone updates, a monthly content calendar approval check-in, and written monthly activity reporting via email and scheduled review calls.",
+  },
 ];

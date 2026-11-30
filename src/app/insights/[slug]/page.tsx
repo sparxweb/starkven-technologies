@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { INSIGHT_ARTICLES } from "@/config/homepage";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -32,6 +33,11 @@ export default async function InsightDetailPage({
   const article = INSIGHT_ARTICLES.find((a) => a.slug === slug);
   if (!article) notFound();
 
+  const relatedArticles = INSIGHT_ARTICLES.filter((a) => a.slug !== article.slug).slice(
+    0,
+    3
+  );
+
   return (
     <>
       <PageHeader
@@ -45,12 +51,14 @@ export default async function InsightDetailPage({
       <section className="bg-surface py-16 sm:py-24">
         <Container size="narrow">
           <div className="rounded-2xl border border-border bg-bg p-7 sm:p-10 space-y-6">
-            <div className="flex items-center justify-between border-b border-border pb-4 text-xs text-text-muted font-mono">
-              <span>{article.statusLabel}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4 text-xs text-text-muted font-mono">
+              <span>
+                {article.author} · Published {article.publishedAt}
+              </span>
               <span>{article.readTime}</span>
             </div>
 
-            <h2 className="font-sora text-xl font-bold text-text-primary">
+            <h2 className="font-display text-xl font-bold text-text-primary">
               Key Editorial Takeaways
             </h2>
 
@@ -65,6 +73,29 @@ export default async function InsightDetailPage({
 
             <div className="border-t border-border pt-6">
               <Button href="/contact">Discuss This With STARKVEN</Button>
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-border pt-10">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+              Related Guides
+            </p>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              {relatedArticles.map((rel) => (
+                <Link
+                  key={rel.slug}
+                  href={`/insights/${rel.slug}`}
+                  className="group rounded-2xl border border-border bg-bg p-5 transition-colors hover:border-accent"
+                >
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    {rel.category}
+                  </span>
+                  <h3 className="mt-2 font-display text-sm font-bold text-text-primary group-hover:text-accent">
+                    {rel.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs text-text-muted">{rel.readTime}</p>
+                </Link>
+              ))}
             </div>
           </div>
         </Container>

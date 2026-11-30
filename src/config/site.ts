@@ -49,8 +49,8 @@ export const FOOTER_NAVIGATION = {
   services: [
     { label: "Web & Digital Presence", href: "/services/web-development" },
     { label: "Digital Marketing & Growth", href: "/services/digital-marketing" },
-    { label: "AI & Business Automation", href: "/services/business-automation" },
-    { label: "Data & Business Intelligence", href: "/services/data-intelligence" },
+    { label: "AI & Business Automation", href: "/services/automation" },
+    { label: "Data & Business Intelligence", href: "/services/data-analytics" },
   ],
   legalAndPortal: [
     { label: "Client Login", href: "/login" },

@@ -1,3 +1,8 @@
+export interface ServiceFaq {
+  question: string;
+  answer: string;
+}
+
 export interface ServiceDivisionDetail {
   id: string;
   slug: string;
@@ -10,6 +15,10 @@ export interface ServiceDivisionDetail {
   limitations: string;
   pricingApproach: string;
   deliverables: string[];
+  processSteps: string[];
+  requiredToStart: string[];
+  serviceFaqs: ServiceFaq[];
+  ruleVsAiNote?: string;
   visualType: "browser" | "campaign" | "workflow" | "analytics";
 }
 
@@ -53,7 +62,7 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
     businessProblem:
       "Outdated templates, slow mobile load times, and unclear service pages cause prospective clients to leave before enquiring.",
     proposedSolution:
-      "Custom Next.js App Router architecture with monochrome + vermilion editorial typography, responsive layouts, and clean enquiry capture.",
+      "Custom Next.js App Router architecture with bright purple editorial typography, responsive layouts, and clean enquiry capture.",
     limitations:
       "Domain registration, paid hosting upgrades, and paid third-party subscriptions are separate from agency setup fees.",
     pricingApproach:
@@ -64,6 +73,30 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
       "Portfolio websites & website redesign",
       "WhatsApp integration & contact forms",
       "Basic SEO & website maintenance",
+    ],
+    processSteps: [
+      "Goal & audience intake",
+      "Sitemap & wireframe structure",
+      "Bright-purple UI & copy alignment",
+      "Next.js responsive build & SEO setup",
+      "Cross-device QA & custom domain launch",
+    ],
+    requiredToStart: [
+      "Business overview, services list & target city/audience",
+      "Logo files, brand photos & contact/WhatsApp numbers",
+      "Domain registrar access (for Growth/Gold custom domain connection)",
+    ],
+    serviceFaqs: [
+      {
+        question: "Are domain and paid hosting included?",
+        answer:
+          "No. You register and own your domain directly. Free-tier hosting is supported where eligible; paid hosting upgrades are separate.",
+      },
+      {
+        question: "Can my website include WhatsApp and enquiry forms?",
+        answer:
+          "Yes. All website tiers include responsive WhatsApp buttons and structured contact enquiry capture.",
+      },
     ],
     visualType: "browser",
   },
@@ -90,11 +123,35 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
       "Instagram campaign setup & management (IG only)",
       "Monthly performance & activity reporting",
     ],
+    processSteps: [
+      "Brand tone & monthly topic planning",
+      "30 posts + 10 reels calendar creation",
+      "Client review & up to 2 revision rounds",
+      "Scheduled organic publishing & IG campaign setup",
+      "Monthly performance & activity reporting",
+    ],
+    requiredToStart: [
+      "Instagram, YouTube & X account access",
+      "Raw video clips & product/team photos supplied by your team",
+      "Meta Ad Account setup (customer pays Meta directly for ad spend)",
+    ],
+    serviceFaqs: [
+      {
+        question: "Do packages include on-site video shoots?",
+        answer:
+          "No. Reels are edited from client-supplied raw footage. Original shoots, actors, locations, and travel are excluded.",
+      },
+      {
+        question: "Which platforms receive paid ad management?",
+        answer:
+          "Paid advertising included in STARKVEN packages covers Instagram only. YouTube and X paid ads are excluded.",
+      },
+    ],
     visualType: "campaign",
   },
   {
-    id: "business-automation",
-    slug: "business-automation",
+    id: "automation",
+    slug: "automation",
     number: "03",
     title: "AI & Business Automation",
     tagline: "Scope-bounded workflows organizing enquiries and eliminating manual copy-pasting.",
@@ -115,11 +172,37 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
       "Business process automation",
       "AI-powered automation (separately priced upgrade)",
     ],
+    ruleVsAiNote:
+      "Rule-based automation executes deterministic triggers (form -> Google Sheet -> email notification) within included monthly execution caps. AI-powered automation (such as LLM FAQ classification or drafting) requires separate AI model API billing, explicit token caps, and customer approval.",
+    processSteps: [
+      "Map current enquiry & spreadsheet bottlenecks",
+      "Separate deterministic rules from optional AI steps",
+      "Configure webhook/automation flow with execution limits",
+      "Test failure handling & duplicate safeguards",
+      "Monitor monthly execution counts",
+    ],
+    requiredToStart: [
+      "Target Google Sheet / email inbox / calendar destinations",
+      "Sample enquiry fields & routing rules",
+      "Customer API key & budget approval (only if AI upgrade is chosen)",
+    ],
+    serviceFaqs: [
+      {
+        question: "What counts as a workflow execution?",
+        answer:
+          "Each triggered run (for example, one submitted enquiry routed to Google Sheets and email) counts toward the monthly execution cap (300 in Growth, 1,000 in Gold).",
+      },
+      {
+        question: "Are AI API or WhatsApp API costs included?",
+        answer:
+          "No. Third-party AI model APIs, WhatsApp Business API charges, and external automation tool plans are billed separately.",
+      },
+    ],
     visualType: "workflow",
   },
   {
-    id: "data-intelligence",
-    slug: "data-intelligence",
+    id: "data-analytics",
+    slug: "data-analytics",
     number: "04",
     title: "Data & Business Intelligence",
     tagline: "Clean spreadsheets and interactive Power BI dashboards for weekly clarity.",
@@ -138,6 +221,25 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
       "Power BI dashboards & data visualisation",
       "Business reports & sales analytics",
       "Monthly performance analysis",
+    ],
+    processSteps: [
+      "Audit raw Excel, CSV & export formats",
+      "Standardize cleaning & deduplication rules",
+      "Build KPI data model & visual dashboard",
+      "Validate figures against source sheets",
+      "Deliver handover & monthly review cadence",
+    ],
+    requiredToStart: [
+      "Sample anonymized CSV / Excel exports",
+      "List of 5–10 core weekly KPIs you want tracked",
+      "Power BI workspace / viewer license details (if cloud sharing is required)",
+    ],
+    serviceFaqs: [
+      {
+        question: "Do I need a paid Power BI license?",
+        answer:
+          "Power BI Desktop viewing/local files work without paid seats, while cloud workspace sharing typically requires Microsoft Power BI Pro licenses billed directly by Microsoft.",
+      },
     ],
     visualType: "analytics",
   },
