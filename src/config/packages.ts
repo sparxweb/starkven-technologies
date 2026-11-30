@@ -218,3 +218,124 @@ export const PRICING_DISCLOSURES: string[] = [
   "Additional revisions and out-of-scope work require explicit customer approval.",
   "Applicable taxes (such as GST) apply transparently on final invoices.",
 ];
+
+export interface OptionalEstimatorExtra {
+  id: string;
+  label: string;
+  description: string;
+  pricingMode: "requires_quotation";
+}
+
+export const OPTIONAL_ESTIMATOR_EXTRAS: OptionalEstimatorExtra[] = [
+  {
+    id: "domain-registration",
+    label: "Domain registration",
+    description: "Purchased directly in your registrar account (billed at registrar rate).",
+    pricingMode: "requires_quotation",
+  },
+  {
+    id: "hosting-upgrade",
+    label: "Hosting upgrade",
+    description: "Required only if traffic or storage exceeds included free-tier limits.",
+    pricingMode: "requires_quotation",
+  },
+  {
+    id: "additional-automation",
+    label: "Additional automation",
+    description: "Extra workflows beyond package cap or AI-powered API automation.",
+    pricingMode: "requires_quotation",
+  },
+  {
+    id: "additional-website-work",
+    label: "Additional website work",
+    description: "Extra pages, custom portals, or redesign beyond package page limits.",
+    pricingMode: "requires_quotation",
+  },
+  {
+    id: "additional-services",
+    label: "Additional marketing / BI services",
+    description: "Original video shoots, custom Power BI models, or multi-branch reporting.",
+    pricingMode: "requires_quotation",
+  },
+];
+
+export interface EstimateCalculationInput {
+  packageId: string;
+  includeAdBudget?: boolean;
+  monthlyAdBudgetInr?: number;
+  domainEstimateInr?: number;
+  hostingEstimateInr?: number;
+  automationApiEstimateInr?: number;
+  selectedUnpricedExtras?: string[];
+}
+
+export interface CalculatedEstimate {
+  packageId: string;
+  packageName: string;
+  setupFeeInr: number;
+  monthlyFeeInr: number;
+  adBudgetInr: number;
+  oneTimeExtrasInr: number;
+  recurringExtrasInr: number;
+  firstMonthTotalInr: number;
+  recurringMonthlyTotalInr: number;
+  unpricedExtrasLabels: string[];
+}
+
+function clampNonNegativeInt(value: unknown, max = 10_000_000): number {
+  const num = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.min(Math.round(num), max);
+}
+
+export function calculatePackageEstimate(
+  input: EstimateCalculationInput
+): CalculatedEstimate {
+  const pkg =
+    AGENCY_PACKAGES.find((p) => p.id === input.packageId) ?? AGENCY_PACKAGES[1];
+
+  const adBudgetInr =
+    input.includeAdBudget === false
+      ? 0
+      : clampNonNegativeInt(input.monthlyAdBudgetInr ?? 0);
+  const oneTimeExtrasInr = clampNonNegativeInt(input.domainEstimateInr ?? 0);
+  const recurringExtrasInr =
+    clampNonNegativeInt(input.hostingEstimateInr ?? 0) +
+    clampNonNegativeInt(input.automationApiEstimateInr ?? 0);
+
+  const firstMonthTotalInr =
+    pkg.setupFeeInr +
+    pkg.monthlyFeeInr +
+    oneTimeExtrasInr +
+    recurringExtrasInr +
+    adBudgetInr;
+
+  const recurringMonthlyTotalInr =
+    pkg.monthlyFeeInr + recurringExtrasInr + adBudgetInr;
+
+  const allowedExtras = new Map(
+    OPTIONAL_ESTIMATOR_EXTRAS.map((extra) => [extra.id, extra.label])
+  );
+  const unpricedExtrasLabels = Array.isArray(input.selectedUnpricedExtras)
+    ? Array.from(
+        new Set(
+          input.selectedUnpricedExtras
+            .map((id) => allowedExtras.get(id))
+            .filter((label): label is string => Boolean(label))
+        )
+      )
+    : [];
+
+  return {
+    packageId: pkg.id,
+    packageName: pkg.name,
+    setupFeeInr: pkg.setupFeeInr,
+    monthlyFeeInr: pkg.monthlyFeeInr,
+    adBudgetInr,
+    oneTimeExtrasInr,
+    recurringExtrasInr,
+    firstMonthTotalInr,
+    recurringMonthlyTotalInr,
+    unpricedExtrasLabels,
+  };
+}
