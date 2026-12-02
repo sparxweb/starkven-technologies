@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Manrope, Space_Grotesk } from "next/font/google";
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
+import "@fontsource/manrope/700.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
 import type { ReactNode } from "react";
 import { SITE_CONFIG } from "@/config/site";
 import {
@@ -29,20 +35,6 @@ import { Footer } from "@/components/layout/Footer";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import "./globals.css";
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-  weight: ["500", "600", "700"],
-});
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -145,7 +137,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       lang={initialPreferences.language}
       dir={htmlDir}
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${manrope.variable} light`}
+      className="light"
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

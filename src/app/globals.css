@@ -4,6 +4,8 @@
 
 /* STARKVEN Technologies — Bright Purple Light Design System */
 :root {
+  --font-manrope: "Manrope";
+  --font-space-grotesk: "Space Grotesk";
   --bg: #FFFFFF;
   --bg-subtle: #FAF9FE;
   --surface: #FFFFFF;
