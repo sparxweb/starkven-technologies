@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function ResetPasswordPage() {
-  const { configured } = getSupabasePublicConfig();
+  const { configured, missing, invalidUrl } = getSupabasePublicConfig();
 
   return (
     <AuthShell
@@ -22,6 +22,8 @@ export default function ResetPasswordPage() {
         "Never share your credentials with third parties",
       ]}
       configured={configured}
+      missingVars={missing}
+      invalidUrl={invalidUrl}
     >
       <ResetPasswordForm configured={configured} />
     </AuthShell>

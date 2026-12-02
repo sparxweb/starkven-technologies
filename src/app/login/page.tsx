@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { getSupabasePublicConfig, sanitizeNextPath } from "@/lib/supabase/config";
+import { redirect } from "next/navigation";
+import {
+  getSupabasePublicConfig,
+  isEmailVerifiedUser,
+  sanitizeNextPath,
+} from "@/lib/supabase/config";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 
@@ -17,7 +23,18 @@ export default async function LoginPage({
   const rawNext = typeof params.next === "string" ? params.next : undefined;
   const rawError = typeof params.error === "string" ? params.error : undefined;
   const nextPath = sanitizeNextPath(rawNext, "/portal");
-  const { configured } = getSupabasePublicConfig();
+
+  const supabase = await createSupabaseServerClient();
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (isEmailVerifiedUser(user)) {
+      redirect(nextPath);
+    }
+  }
+
+  const { configured, missing, invalidUrl } = getSupabasePublicConfig();
 
   const initialError =
     rawError === "auth_callback_failed"
@@ -37,6 +54,8 @@ export default async function LoginPage({
         "Track formal quotations and project request statuses",
       ]}
       configured={configured}
+      missingVars={missing}
+      invalidUrl={invalidUrl}
     >
       <LoginForm
         configured={configured}

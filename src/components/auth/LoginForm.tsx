@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowUpRight, Loader2 } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { sanitizeNextPath } from "@/lib/supabase/config";
+import {
+  getSupabaseDiagnosticMessage,
+  sanitizeNextPath,
+} from "@/lib/supabase/config";
 import { isValidEmail, mapSupabaseAuthError } from "@/lib/validation/auth";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -18,6 +22,7 @@ interface LoginFormProps {
 
 export function LoginForm({ configured, nextPath, initialError }: LoginFormProps) {
   const router = useRouter();
+  const { isAuthenticated, loading } = useAuth();
   const safeNext = sanitizeNextPath(nextPath, "/portal");
 
   const [email, setEmail] = useState("");
@@ -25,6 +30,22 @@ export function LoginForm({ configured, nextPath, initialError }: LoginFormProps
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>(initialError ?? "");
   const [needsVerification, setNeedsVerification] = useState(false);
+
+  useEffect(() => {
+    if (!loading && isAuthenticated) {
+      router.replace(safeNext);
+      router.refresh();
+    }
+  }, [loading, isAuthenticated, router, safeNext]);
+
+  if (!loading && isAuthenticated) {
+    return (
+      <div className="flex items-center gap-2.5 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4 text-sm text-[#4A4958]">
+        <Loader2 className="h-4 w-4 animate-spin text-[#6D28D9]" aria-hidden="true" />
+        <span>You are already signed in. Redirecting to your STARKVEN Dashboard...</span>
+      </div>
+    );
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,7 +72,7 @@ export function LoginForm({ configured, nextPath, initialError }: LoginFormProps
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setErrorMessage("Unable to initialize Supabase client.");
+      setErrorMessage(getSupabaseDiagnosticMessage());
       return;
     }
 

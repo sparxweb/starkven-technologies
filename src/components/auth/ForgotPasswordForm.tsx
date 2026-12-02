@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Check, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabaseDiagnosticMessage } from "@/lib/supabase/config";
 import {
   isValidEmail,
   mapSupabaseAuthError,
+  maskEmail,
   validateOtpToken,
   validateStrongPassword,
 } from "@/lib/validation/auth";
@@ -30,6 +32,7 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
   const [cooldown, setCooldown] = useState(0);
 
   const [submitting, setSubmitting] = useState(false);
+  const [recoveryVerified, setRecoveryVerified] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
 
@@ -63,16 +66,13 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setErrorMessage("Unable to initialize Supabase client.");
+      setErrorMessage(getSupabaseDiagnosticMessage());
       return;
     }
 
     setSubmitting(true);
     try {
-      const origin = window.location.origin;
-      const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
-        redirectTo: `${origin}/auth/callback?next=/reset-password`,
-      });
+      const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail);
 
       if (error) {
         const mapped = mapSupabaseAuthError(error.message, "recovery");
@@ -82,7 +82,7 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
 
       setCooldown(RESEND_COOLDOWN_SECONDS);
       setInfoMessage(
-        "If an account exists for that email, a 6-digit recovery OTP has been sent."
+        "If an account exists for that email, an 8-digit recovery OTP has been sent."
       );
       setStep("verify_otp");
     } catch {
@@ -129,13 +129,13 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
 
     const tokenCheck = validateOtpToken(otp);
     if (!tokenCheck.valid) {
-      setErrorMessage(tokenCheck.message ?? "Enter the 6-digit recovery code.");
+      setErrorMessage(tokenCheck.message ?? "Enter the 8-digit recovery code.");
       return;
     }
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setErrorMessage("Unable to initialize Supabase client.");
+      setErrorMessage(getSupabaseDiagnosticMessage());
       return;
     }
 
@@ -153,6 +153,7 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
         return;
       }
 
+      setRecoveryVerified(true);
       setStep("new_password");
     } catch {
       setErrorMessage("Network error while verifying recovery OTP.");
@@ -164,6 +165,12 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
   async function handleUpdatePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage("");
+
+    if (!recoveryVerified) {
+      setErrorMessage("Please verify your recovery OTP before setting a new password.");
+      setStep("verify_otp");
+      return;
+    }
 
     if (!passwordState.valid) {
       setErrorMessage(passwordState.message ?? "Please choose a stronger password.");
@@ -177,12 +184,20 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setErrorMessage("Unable to initialize Supabase client.");
+      setErrorMessage(getSupabaseDiagnosticMessage());
       return;
     }
 
     setSubmitting(true);
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        setErrorMessage("Your recovery session has expired. Please request a new OTP.");
+        setRecoveryVerified(false);
+        setStep("email");
+        return;
+      }
+
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
         const mapped = mapSupabaseAuthError(error.message, "password_update");
@@ -192,6 +207,10 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
 
       await supabase.auth.signOut();
       setStep("success");
+      window.setTimeout(() => {
+        router.push("/login");
+        router.refresh();
+      }, 1800);
     } catch {
       setErrorMessage("Network error while updating your password.");
     } finally {
@@ -311,7 +330,12 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
             role="status"
             className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5 text-xs text-[#4A4958]"
           >
-            {infoMessage}
+            <p>{infoMessage}</p>
+            {email.trim() ? (
+              <p className="mt-1 font-semibold text-[#111018]">
+                Destination: {maskEmail(email)}
+              </p>
+            ) : null}
           </div>
         ) : null}
 
@@ -319,7 +343,7 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
           value={otp}
           onChange={setOtp}
           disabled={submitting}
-          label="6-Digit Recovery OTP"
+          label="8-Digit Recovery OTP"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import { validatePortalProjectRequest } from "@/lib/validation/portal-request";
 
 export async function GET() {
@@ -24,6 +25,13 @@ export async function GET() {
     return NextResponse.json(
       { ok: false, code: "UNAUTHORIZED", message: "Authentication required." },
       { status: 401 }
+    );
+  }
+
+  if (!isEmailVerifiedUser(user)) {
+    return NextResponse.json(
+      { ok: false, code: "EMAIL_NOT_VERIFIED", message: "Email verification required." },
+      { status: 403 }
     );
   }
 
@@ -66,6 +74,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { ok: false, code: "UNAUTHORIZED", message: "Authentication required." },
       { status: 401 }
+    );
+  }
+
+  if (!isEmailVerifiedUser(user)) {
+    return NextResponse.json(
+      { ok: false, code: "EMAIL_NOT_VERIFIED", message: "Email verification required." },
+      { status: 403 }
     );
   }
 

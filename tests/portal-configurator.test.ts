@@ -7,8 +7,8 @@ import { sanitizeNextPath } from "../src/lib/supabase/config";
 test("calculateProjectEstimate computes Launch, Growth, Gold accurately without ad budget inflation", () => {
   const launch = calculateProjectEstimate({ packageId: "launch", adBudgetInr: 20000 });
   assert.equal(launch.setupFeeInr, 4999);
-  assert.equal(launch.monthlyFeeInr, 14999);
-  assert.equal(launch.firstMonthAgencyTotalInr, 19998);
+  assert.equal(launch.monthlyFeeInr, 17999);
+  assert.equal(launch.firstMonthAgencyTotalInr, 22998);
   assert.equal(launch.adBudgetInr, 20000);
   assert.equal(launch.requiresCustomQuotation, false);
 
@@ -18,7 +18,7 @@ test("calculateProjectEstimate computes Launch, Growth, Gold accurately without 
     adBudgetInr: 35000,
   });
   assert.equal(growthCustom.setupFeeInr, 9999);
-  assert.equal(growthCustom.monthlyFeeInr, 24999);
+  assert.equal(growthCustom.monthlyFeeInr, 29999);
   assert.equal(growthCustom.selectedItems.length, 2);
   assert.equal(growthCustom.requiresCustomQuotation, true);
 });
@@ -51,7 +51,7 @@ test("validatePortalProjectRequest rejects invalid packages and empty custom sco
   });
   assert.equal(valid.valid, true);
   assert.equal(valid.sanitized?.estimate.setupFeeInr, 19999);
-  assert.equal(valid.sanitized?.estimate.monthlyFeeInr, 39999);
+  assert.equal(valid.sanitized?.estimate.monthlyFeeInr, 44999);
   assert.equal(valid.sanitized?.estimate.requiresCustomQuotation, true);
 });
 

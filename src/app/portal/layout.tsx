@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import { PortalShell } from "@/components/portal/PortalShell";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,11 @@ export default async function PortalLayout({
 
   if (!user) {
     redirect("/login?next=/portal");
+  }
+
+  if (!isEmailVerifiedUser(user)) {
+    const emailQuery = user.email ? `email=${encodeURIComponent(user.email)}&` : "";
+    redirect(`/verify-email?${emailQuery}next=/portal`);
   }
 
   const { data: profile } = await supabase

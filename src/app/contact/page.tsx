@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { STARKVEN_CONTACT_EMAIL } from "@/config/site";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactSection } from "@/components/marketing/ContactSection";
 
@@ -14,7 +15,7 @@ export default function ContactPage() {
       <PageHeader
         eyebrow="Contact"
         title="Let's get in touch."
-        description="Reach STARKVEN directly at hello@starkventechnologies.com or create an account to configure and submit your project requirements."
+        description={`Reach STARKVEN directly at ${STARKVEN_CONTACT_EMAIL} or create an account to configure and submit your project requirements.`}
       />
       <ContactSection />
     </>

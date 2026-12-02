@@ -1,16 +1,33 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Manrope, Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import { SITE_CONFIG } from "@/config/site";
+import {
+  getLanguageDir,
+  isSupportedCountry,
+  isSupportedCurrency,
+  isSupportedLanguage,
+  type SupportedCurrency,
+  type SupportedLanguage,
+} from "@/config/locale";
 import {
   buildOrganizationJsonLd,
   buildWebsiteJsonLd,
   getSiteUrl,
 } from "@/lib/seo";
+import { getInrExchangeRates } from "@/lib/currency/exchange-rates";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { AuthProvider, type AuthUserSummary } from "@/components/auth/AuthProvider";
+import {
+  PreferencesProvider,
+  type CustomerPreferencesState,
+} from "@/components/providers/PreferencesProvider";
 import { IntroPreloader } from "@/components/layout/IntroPreloader";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -57,13 +74,76 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   const orgJsonLd = buildOrganizationJsonLd();
   const websiteJsonLd = buildWebsiteJsonLd();
+  const cookieStore = await cookies();
+
+  const cookieLang = cookieStore.get("starkven_lang")?.value;
+  const cookieCurrency = cookieStore.get("starkven_currency")?.value;
+
+  let initialPreferences: CustomerPreferencesState = {
+    countryCode: "IN",
+    language: isSupportedLanguage(cookieLang) ? cookieLang : "en",
+    currency: isSupportedCurrency(cookieCurrency) ? cookieCurrency : "INR",
+    timezone: "Asia/Kolkata",
+  };
+
+  let initialUser: AuthUserSummary | null = null;
+  try {
+    const supabase = await createSupabaseServerClient();
+    if (supabase) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user && isEmailVerifiedUser(user)) {
+        const metaName =
+          typeof user.user_metadata?.full_name === "string"
+            ? user.user_metadata.full_name.trim()
+            : "";
+        initialUser = {
+          id: user.id,
+          email: user.email ?? "",
+          fullName: metaName,
+        };
+
+        const { data: profilePrefs } = await supabase
+          .from("profiles")
+          .select("country_code, preferred_language, preferred_currency, timezone")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (profilePrefs) {
+          initialPreferences = {
+            countryCode: isSupportedCountry(profilePrefs.country_code)
+              ? profilePrefs.country_code.toUpperCase()
+              : initialPreferences.countryCode,
+            language: isSupportedLanguage(profilePrefs.preferred_language)
+              ? (profilePrefs.preferred_language as SupportedLanguage)
+              : initialPreferences.language,
+            currency: isSupportedCurrency(profilePrefs.preferred_currency)
+              ? (profilePrefs.preferred_currency as SupportedCurrency)
+              : initialPreferences.currency,
+            timezone:
+              typeof profilePrefs.timezone === "string" && profilePrefs.timezone.trim()
+                ? profilePrefs.timezone
+                : initialPreferences.timezone,
+          };
+        }
+      }
+    }
+  } catch {
+    initialUser = null;
+  }
+
+  const initialRates =
+    initialPreferences.currency !== "INR" ? await getInrExchangeRates() : null;
+  const htmlDir = getLanguageDir(initialPreferences.language);
 
   return (
     <html
-      lang="en"
+      lang={initialPreferences.language}
+      dir={htmlDir}
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${manrope.variable} light`}
     >
@@ -86,12 +166,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to main content
         </a>
         <ThemeProvider>
-          <IntroPreloader />
-          <Navbar />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer />
+          <AuthProvider initialUser={initialUser}>
+            <PreferencesProvider
+              initialPreferences={initialPreferences}
+              initialRates={initialRates}
+            >
+              <IntroPreloader />
+              <Navbar />
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+              <Footer />
+            </PreferencesProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

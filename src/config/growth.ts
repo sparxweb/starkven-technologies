@@ -132,7 +132,7 @@ export const AGENCY_FAQS: FaqItem[] = [
     topic: "Pricing",
     question: "How are STARKVEN packages structured and priced?",
     answer:
-      "We offer three clear packages—Launch (₹4,999 setup + ₹14,999/mo), Growth (₹9,999 setup + ₹24,999/mo), and Gold (₹19,999 setup + ₹39,999/mo). One-time setup fees and monthly service fees are always displayed separately, and applicable taxes such as GST apply.",
+      "We offer three clear packages—Launch (₹4,999 setup + ₹17,999/mo introductory, ₹24,999/mo regular), Growth (₹9,999 setup + ₹29,999/mo introductory, ₹39,999/mo regular), and Gold (₹19,999 setup + ₹44,999/mo introductory, ₹59,999/mo regular). One-time setup fees and monthly service fees are always displayed separately, and applicable taxes such as GST apply.",
   },
   {
     topic: "Content deliverables",

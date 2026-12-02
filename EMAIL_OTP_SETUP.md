@@ -9,7 +9,8 @@
 - Component: `src/components/auth/VerifyEmailForm.tsx` + `src/components/auth/OtpInput.tsx`
 - Features:
   - 6 individual numeric inputs with keyboard navigation & full 6-digit paste support.
-  - `supabase.auth.verifyOtp({ email, token, type: "signup" })`.
+  - `supabase.auth.verifyOtp({ email, token, type: "email" })` per official Supabase email-template documentation.
   - `supabase.auth.resend({ type: "signup", email })` with 60-second cooldown.
+  - Redirects verified customers directly to `/portal/request-project` (or safe `next`).
   - Change-email toggle and clear error states for invalid, expired, rate-limited, or network errors.
 - OTP codes are never stored in `localStorage`, database tables, or application logs.

@@ -17,6 +17,18 @@ export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
 }
 
+export function maskEmail(email: string): string {
+  const trimmed = email.trim();
+  const atIndex = trimmed.indexOf("@");
+  if (atIndex <= 0) return trimmed;
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  if (local.length <= 2) {
+    return `${local[0]}***@${domain}`;
+  }
+  return `${local.slice(0, 2)}${"*".repeat(Math.min(Math.max(local.length - 3, 2), 6))}${local.slice(-1)}@${domain}`;
+}
+
 export function validateStrongPassword(password: string): PasswordValidationResult {
   const checks: PasswordChecks = {
     minLength: password.length >= 12,
@@ -45,13 +57,17 @@ export function validateStrongPassword(password: string): PasswordValidationResu
   return { valid: true, checks, message: null };
 }
 
-export function validateOtpToken(token: string): { valid: boolean; clean: string; message: string | null } {
+export function validateOtpToken(
+  token: string,
+  expectedLength = 8
+): { valid: boolean; clean: string; message: string | null } {
   const clean = token.replace(/\s+/g, "").trim();
-  if (!/^\d{6}$/.test(clean)) {
+  const pattern = new RegExp(`^\\d{${expectedLength}}$`);
+  if (!pattern.test(clean)) {
     return {
       valid: false,
       clean,
-      message: "Please enter the complete 6-digit verification code.",
+      message: `Please enter the complete ${expectedLength}-digit verification code.`,
     };
   }
   return { valid: true, clean, message: null };
@@ -112,7 +128,7 @@ export function mapSupabaseAuthError(
   ) {
     return {
       code: "OTP_INVALID",
-      message: "Invalid verification code. Please check the 6-digit code and try again.",
+      message: "Invalid verification code. Please check the 8-digit code and try again.",
     };
   }
 

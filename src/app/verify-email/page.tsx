@@ -16,20 +16,22 @@ export default async function VerifyEmailPage({
   const params = await searchParams;
   const email = typeof params.email === "string" ? params.email.trim() : "";
   const rawNext = typeof params.next === "string" ? params.next : undefined;
-  const nextPath = sanitizeNextPath(rawNext, "/portal");
-  const { configured } = getSupabasePublicConfig();
+  const nextPath = sanitizeNextPath(rawNext, "/portal/request-project");
+  const { configured, missing, invalidUrl } = getSupabasePublicConfig();
 
   return (
     <AuthShell
       badge="Email Verification"
-      title="Enter Your 6-Digit OTP"
+      title="Enter Your 8-Digit OTP"
       description="Verify your email address using the one-time code sent by STARKVEN Authentication to activate your Customer Workspace."
       bullets={[
-        "Supports full 6-digit paste from your inbox",
+        "Supports full 8-digit paste from your inbox",
         "One-time codes expire automatically and cannot be reused",
         "After verification, future logins use email & password only",
       ]}
       configured={configured}
+      missingVars={missing}
+      invalidUrl={invalidUrl}
     >
       <VerifyEmailForm
         configured={configured}

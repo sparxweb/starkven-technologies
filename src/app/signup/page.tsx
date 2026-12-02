@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { getSupabasePublicConfig, sanitizeNextPath } from "@/lib/supabase/config";
+import { redirect } from "next/navigation";
+import {
+  getSupabasePublicConfig,
+  isEmailVerifiedUser,
+  sanitizeNextPath,
+} from "@/lib/supabase/config";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
 
@@ -16,7 +22,18 @@ export default async function SignupPage({
   const params = await searchParams;
   const rawNext = typeof params.next === "string" ? params.next : undefined;
   const nextPath = sanitizeNextPath(rawNext, "/portal/request-project");
-  const { configured } = getSupabasePublicConfig();
+
+  const supabase = await createSupabaseServerClient();
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (isEmailVerifiedUser(user)) {
+      redirect(sanitizeNextPath(rawNext, "/portal"));
+    }
+  }
+
+  const { configured, missing, invalidUrl } = getSupabasePublicConfig();
 
   return (
     <AuthShell
@@ -29,6 +46,8 @@ export default async function SignupPage({
         "Private workspace protected by database Row-Level Security",
       ]}
       configured={configured}
+      missingVars={missing}
+      invalidUrl={invalidUrl}
     >
       <SignupForm configured={configured} nextPath={nextPath} />
     </AuthShell>

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   FileText,
   LayoutDashboard,
@@ -11,16 +11,17 @@ import {
   Settings,
   UserCircle,
 } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
 
 const PORTAL_NAV = [
-  { label: "Overview", href: "/portal", icon: LayoutDashboard },
-  { label: "Request Project", href: "/portal/request-project", icon: PlusCircle },
-  { label: "My Requests", href: "/portal/requests", icon: FileText },
-  { label: "Profile", href: "/portal/profile", icon: UserCircle },
-  { label: "Settings", href: "/portal/settings", icon: Settings },
+  { key: "portal.overview" as const, href: "/portal", icon: LayoutDashboard },
+  { key: "portal.requestProject" as const, href: "/portal/request-project", icon: PlusCircle },
+  { key: "portal.myRequests" as const, href: "/portal/requests", icon: FileText },
+  { key: "portal.profile" as const, href: "/portal/profile", icon: UserCircle },
+  { key: "portal.settings" as const, href: "/portal/settings", icon: Settings },
 ] as const;
 
 interface PortalShellProps {
@@ -31,15 +32,11 @@ interface PortalShellProps {
 
 export function PortalShell({ userEmail, fullName, children }: PortalShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
+  const { signOut } = useAuth();
+  const { t } = usePreferences();
 
   async function handleSignOut() {
-    const supabase = createSupabaseBrowserClient();
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
-    router.push("/login");
-    router.refresh();
+    await signOut();
   }
 
   return (
@@ -48,7 +45,7 @@ export function PortalShell({ userEmail, fullName, children }: PortalShellProps)
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E6E4F0] bg-white px-6 py-4">
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-              STARKVEN Customer Workspace
+              {t("portal.workspaceEyebrow")}
             </p>
             <p className="mt-0.5 text-sm font-semibold text-[#111018]">
               {fullName ? `${fullName} · ` : ""}
@@ -62,7 +59,7 @@ export function PortalShell({ userEmail, fullName, children }: PortalShellProps)
             className="inline-flex items-center gap-2 rounded-full border border-[#D1CCE6] bg-white px-4 py-2 text-xs font-semibold text-[#111018] transition-colors hover:border-[#6D28D9] hover:text-[#6D28D9] cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Sign Out</span>
+            <span>{t("nav.signOut")}</span>
           </button>
         </div>
 
@@ -92,7 +89,7 @@ export function PortalShell({ userEmail, fullName, children }: PortalShellProps)
                         )}
                       >
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{item.label}</span>
+                        <span>{t(item.key)}</span>
                       </Link>
                     </li>
                   );

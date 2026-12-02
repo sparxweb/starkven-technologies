@@ -115,7 +115,7 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
     limitations:
       "Paid advertising included in packages is strictly for Instagram only (YouTube and X paid ads are excluded). Ad spend is paid directly to Meta, and we never guarantee rankings or sales.",
     pricingApproach:
-      "Included in STARKVEN Launch (₹14,999/mo), Growth (₹24,999/mo), and Gold (₹39,999/mo).",
+      "Included in STARKVEN Launch (₹17,999/mo intro; ₹24,999/mo regular), Growth (₹29,999/mo intro; ₹39,999/mo regular), and Gold (₹44,999/mo intro; ₹59,999/mo regular).",
     deliverables: [
       "30 social media posts & 10 reels / month",
       "Content calendar, captions & creative design",

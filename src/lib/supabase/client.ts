@@ -1,10 +1,19 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabasePublicConfig } from "./config";
 
-export function createSupabaseBrowserClient() {
-  const { url, anonKey, configured } = getSupabasePublicConfig();
+let browserClient: SupabaseClient | null = null;
+
+export function createSupabaseBrowserClient(): SupabaseClient | null {
+  if (browserClient) {
+    return browserClient;
+  }
+
+  const { url, publishableKey, configured } = getSupabasePublicConfig();
   if (!configured) {
     return null;
   }
-  return createBrowserClient(url, anonKey);
+
+  browserClient = createBrowserClient(url, publishableKey);
+  return browserClient;
 }

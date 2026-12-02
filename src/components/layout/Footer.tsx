@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FOOTER_NAVIGATION, SITE_CONFIG } from "@/config/site";
 import { Container } from "@/components/ui/Container";
+import { FooterPortalLinks } from "./FooterPortalLinks";
 
 export function Footer() {
   return (
@@ -92,16 +93,21 @@ export function Footer() {
                     {SITE_CONFIG.email}
                   </a>
                 </li>
-                {FOOTER_NAVIGATION.legalAndPortal.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="transition-colors hover:text-[#6D28D9]"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+                <FooterPortalLinks />
+                {FOOTER_NAVIGATION.legalAndPortal
+                  .filter(
+                    (item) => item.href !== "/login" && item.href !== "/signup"
+                  )
+                  .map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="transition-colors hover:text-[#6D28D9]"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </div>
           </div>

@@ -3,6 +3,8 @@ export interface NavItem {
   href: string;
 }
 
+export const STARKVEN_CONTACT_EMAIL = "starkventech@gmail.com";
+
 export const SITE_CONFIG = {
   name: "STARKVEN Technologies",
   shortName: "STARKVEN",
@@ -10,7 +12,7 @@ export const SITE_CONFIG = {
   description:
     "Digital Growth & Technology Agency helping businesses build stronger digital foundations across web development, marketing, automation, and data intelligence.",
   location: "Hyderabad, India — Serving India & International Clients",
-  email: "hello@starkventechnologies.com",
+  email: STARKVEN_CONTACT_EMAIL,
   socialLinks: [
     { label: "Instagram", href: "https://instagram.com", note: "Profile link configurable in Admin" },
     { label: "YouTube", href: "https://youtube.com", note: "Channel link configurable in Admin" },

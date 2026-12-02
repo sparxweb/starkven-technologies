@@ -9,6 +9,8 @@ interface AuthShellProps {
   description: string;
   bullets: string[];
   configured: boolean;
+  missingVars?: string[];
+  invalidUrl?: boolean;
   children: ReactNode;
 }
 
@@ -18,6 +20,8 @@ export function AuthShell({
   description,
   bullets,
   configured,
+  missingVars = [],
+  invalidUrl = false,
   children,
 }: AuthShellProps) {
   return (
@@ -65,11 +69,23 @@ export function AuthShell({
                   <span>Supabase Credentials Not Configured</span>
                 </div>
                 <p className="mt-1.5 text-amber-900">
-                  Set <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-                  <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{" "}
-                  <code className="font-mono">.env.local</code> and apply{" "}
-                  <code className="font-mono break-all">supabase/migrations/001_phase3_customer_portal.sql</code>{" "}
-                  to activate live authentication. No fake login is simulated.
+                  {invalidUrl ? (
+                    <>
+                      <code className="font-mono break-all">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
+                      is not a valid <code className="font-mono">https://</code> URL.{" "}
+                    </>
+                  ) : null}
+                  Missing in <code className="font-mono">.env.local</code>:{" "}
+                  <code className="font-mono break-all">
+                    {missingVars.length > 0
+                      ? missingVars.join(", ")
+                      : "NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"}
+                  </code>
+                  . Then apply{" "}
+                  <code className="font-mono break-all">
+                    supabase/migrations/001_phase3_customer_portal.sql
+                  </code>{" "}
+                  and restart Next.js. No fake login is simulated.
                 </p>
               </div>
             ) : null}

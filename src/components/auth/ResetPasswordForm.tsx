@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabaseDiagnosticMessage } from "@/lib/supabase/config";
 import { mapSupabaseAuthError, validateStrongPassword } from "@/lib/validation/auth";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -40,7 +41,7 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setErrorMessage("Unable to initialize Supabase client.");
+      setErrorMessage(getSupabaseDiagnosticMessage());
       return;
     }
 

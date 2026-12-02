@@ -8,4 +8,8 @@
 4. **URL Configuration**:
    - **Site URL**: `https://starkventechnologies.com` (or `http://localhost:3000` for local dev)
    - **Redirect URLs**: `http://localhost:3000/auth/callback`, `https://starkventechnologies.com/auth/callback`
-5. **Custom SMTP**: Configure Resend SMTP in **Authentication -> SMTP Settings** (see `RESEND_SMTP_SETUP.md`).
+5. **Custom SMTP (Gmail SMTP)**: Configure in **Authentication -> SMTP Settings**:
+   - **Host**: `smtp.gmail.com`
+   - **Port**: `465` (SSL)
+   - **Sender email / Username**: `starkventech@gmail.com`
+   - **Password**: Gmail App Password (set only in Supabase Dashboard, never in `.env.local` or source code)

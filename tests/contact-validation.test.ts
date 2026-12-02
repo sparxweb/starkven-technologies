@@ -13,11 +13,14 @@ test("approved package prices match Launch, Growth, and Gold specifications", ()
   const gold = AGENCY_PACKAGES.find((p) => p.slug === "gold");
 
   assert.equal(launch?.setupFeeInr, 4999);
-  assert.equal(launch?.monthlyFeeInr, 14999);
+  assert.equal(launch?.monthlyFeeInr, 17999);
+  assert.equal(launch?.regularMonthlyFeeInr, 24999);
   assert.equal(growth?.setupFeeInr, 9999);
-  assert.equal(growth?.monthlyFeeInr, 24999);
+  assert.equal(growth?.monthlyFeeInr, 29999);
+  assert.equal(growth?.regularMonthlyFeeInr, 39999);
   assert.equal(gold?.setupFeeInr, 19999);
-  assert.equal(gold?.monthlyFeeInr, 39999);
+  assert.equal(gold?.monthlyFeeInr, 44999);
+  assert.equal(gold?.regularMonthlyFeeInr, 59999);
 });
 
 test("parsePackageQuery resolves launch, growth, gold and rejects invalid values", () => {

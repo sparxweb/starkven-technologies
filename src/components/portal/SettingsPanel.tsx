@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound, LogOut } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Button } from "@/components/ui/Button";
 
 export function SettingsPanel({ email }: { email: string }) {
-  const router = useRouter();
+  const { signOut: handleAuthSignOut } = useAuth();
   const [resetSent, setResetSent] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -25,12 +25,7 @@ export function SettingsPanel({ email }: { email: string }) {
   }
 
   async function signOut() {
-    const supabase = createSupabaseBrowserClient();
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
-    router.push("/login");
-    router.refresh();
+    await handleAuthSignOut();
   }
 
   return (

@@ -6,14 +6,29 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   AGENCY_PACKAGES,
   CONTENT_POLICY_NOTES,
+  INTRO_OFFER_CONFIG,
   PRICING_DISCLOSURES,
 } from "@/config/packages";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 export function PackagesSection() {
   const prefersReducedMotion = useReducedMotion();
+  const { isAuthenticated } = useAuth();
+  const { currency, exchangeRates, formatPrice, t } = usePreferences();
+
+  function getPackageHref(slug: string) {
+    const target = `/portal/request-project?package=${slug}`;
+    return isAuthenticated ? target : `/signup?next=${encodeURIComponent(target)}`;
+  }
+
+  function getCustomQuoteHref() {
+    const target = "/portal/request-project?mode=custom";
+    return isAuthenticated ? target : `/signup?next=${encodeURIComponent(target)}`;
+  }
 
   return (
     <section
@@ -24,15 +39,16 @@ export function PackagesSection() {
         <div className="flex flex-col justify-between gap-6 border-b border-[#D6D6DC] pb-10 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-              Packages &amp; Pricing
+              {t("packages.eyebrow")}
             </p>
             <h2 className="text-chapter-title mt-3 uppercase text-[#0A0A0C]">
-              Three packages. 30 posts &amp; 10 reels monthly.
+              {t("packages.heading")}
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#3A3A44] sm:text-base">
-            Setup charges and monthly service fees are displayed separately. Advertising
-            budgets, domain registration, hosting upgrades, and paid APIs remain separate.
+            Regular rates, introductory launch pricing, and one-time setup fees are
+            displayed transparently. Advertising budgets, domains, hosting, and paid
+            APIs remain separate.
           </p>
         </div>
 
@@ -77,48 +93,74 @@ export function PackagesSection() {
                       Recommended
                     </span>
                   ) : (
-                    <span className="text-[11px] font-medium opacity-70">
-                      Agency Package
+                    <span className="rounded-full border border-[#D1CCE6] bg-[#FAF9FE] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
+                      {pkg.offerLabel}
                     </span>
                   )}
                 </div>
 
-                <h3
-                  className={cn(
-                    "mt-5 font-display text-2xl font-bold uppercase text-[#111018]"
-                  )}
-                >
+                <h3 className="mt-5 font-display text-2xl font-bold uppercase text-[#111018]">
                   {pkg.name}
                 </h3>
-                <p className="mt-1.5 text-xs text-[#4A4958]">
-                  {pkg.target}
+                <p className="mt-2 text-xs leading-relaxed text-[#4A4958]">
+                  {pkg.summary}
                 </p>
 
-                {/* Separated Setup + Monthly Pricing */}
+                {/* Honest Regular vs Introductory Monthly Price + Setup Fee */}
                 <div
                   className={cn(
-                    "mt-5 grid grid-cols-2 gap-3 rounded-xl border p-4",
+                    "mt-5 rounded-xl border p-4 space-y-3",
                     pkg.recommended
                       ? "border-[#D1CCE6] bg-white"
                       : "border-[#E6E4F0] bg-[#FAF9FE]"
                   )}
                 >
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-wider opacity-70">
-                      One-time Setup
-                    </p>
-                    <p className="mt-1 font-display text-2xl font-bold">
-                      {pkg.setupFeeLabel}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#4A4958]">
+                        {pkg.offerLabel}
+                      </span>
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800 border border-emerald-200">
+                        Save {formatPrice(pkg.monthlySavingsInr).display}/month
+                      </span>
+                    </div>
+
+                    <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
+                      <span className="font-display text-2xl font-bold text-[#6D28D9] sm:text-3xl">
+                        {formatPrice(pkg.monthlyFeeInr).display}
+                        <span className="text-xs font-medium text-[#4A4958]">/month</span>
+                      </span>
+                      <span className="text-xs text-[#717082] line-through">
+                        {formatPrice(pkg.regularMonthlyFeeInr).display}/month
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-[#4A4958]">
+                      Regular price {formatPrice(pkg.regularMonthlyFeeInr).display}/month · Introductory offer
+                      {currency !== "INR" && exchangeRates?.available ? ` (Base ${pkg.monthlyFeeLabel} INR)` : ""}
                     </p>
                   </div>
-                  <div className="border-l border-current/15 pl-3">
-                    <p className="font-mono text-[10px] uppercase tracking-wider opacity-70">
-                      Monthly Service
-                    </p>
-                    <p className="mt-1 font-display text-2xl font-bold text-accent">
-                      {pkg.monthlyFeeLabel}
-                    </p>
+
+                  <div className="flex items-center justify-between border-t border-[#E6E4F0] pt-2.5 text-xs">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#4A4958]">
+                      {t("packages.oneTimeSetup")}
+                    </span>
+                    <span className="font-display text-base font-bold text-[#111018]">
+                      {formatPrice(pkg.setupFeeInr).display}
+                    </span>
                   </div>
+                  {currency !== "INR" ? (
+                    <p className="text-[10px] leading-relaxed text-[#4A4958]">
+                      {exchangeRates?.available
+                        ? t("packages.indicativeNote")
+                        : "Live currency conversion is temporarily unavailable; displaying canonical INR."}
+                    </p>
+                  ) : null}
+                </div>
+
+                {/* Suitable Business Type */}
+                <div className="mt-4 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-3.5 py-2.5 text-xs text-[#4A4958]">
+                  <span className="font-semibold text-[#111018]">Suitable for: </span>
+                  {pkg.suitableFor}
                 </div>
 
                 <div className="mt-6 space-y-5">
@@ -137,9 +179,7 @@ export function PackagesSection() {
                               className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
                               aria-hidden="true"
                             />
-                            <span className="text-[#111018]">
-                              {item}
-                            </span>
+                            <span className="text-[#111018]">{item}</span>
                           </li>
                         ))}
                       </ul>
@@ -159,14 +199,22 @@ export function PackagesSection() {
                 </div>
               </div>
 
-              <div className="mt-7 border-t border-current/15 pt-5">
+              <div className="mt-7 space-y-2.5 border-t border-current/15 pt-5">
                 <Button
-                  href={`/signup?next=${encodeURIComponent(`/portal/request-project?package=${pkg.slug}`)}`}
+                  href={getPackageHref(pkg.slug)}
                   variant={pkg.recommended ? "primary" : "outline"}
                   className="w-full justify-center"
                 >
-                  <span>Customise This Package</span>
+                  <span>Select Package</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+                <Button
+                  href={getCustomQuoteHref()}
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-center text-xs"
+                >
+                  <span>Request Custom Quote</span>
                 </Button>
               </div>
             </motion.article>
@@ -180,28 +228,39 @@ export function PackagesSection() {
               Customer Workspace
             </p>
             <h3 className="font-display text-xl font-bold text-[#111018] sm:text-2xl">
-              Ready to configure your package, custom features, and ad budget?
+              Need a custom project scope or negotiable quotation?
             </h3>
             <p className="text-sm text-[#4A4958]">
-              Create a free STARKVEN client account to access the 5-step Project Configurator,
-              save project scope drafts, and submit formal requests for our team to review.
+              {isAuthenticated
+                ? "Your STARKVEN Customer Workspace is active. Configure custom Website, Marketing, AI Automation, or BI requirements and request a formal STARKVEN quotation."
+                : "Sign in or create a free STARKVEN client account to configure custom Website, Marketing, AI Automation, or BI requirements and request a formal STARKVEN quotation."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Button
-              href="/signup?next=/portal/request-project"
+              href={
+                isAuthenticated
+                  ? "/portal/request-project"
+                  : "/signup?next=/portal/request-project"
+              }
               size="md"
             >
-              <span>Create an Account to Customise Your Project</span>
+              <span>
+                {isAuthenticated
+                  ? "Open Custom Project Configurator"
+                  : "Create an Account to Customise Your Project"}
+              </span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button
-              href="/login?next=/portal/request-project"
-              variant="outline"
-              size="md"
-            >
-              <span>Client Login</span>
-            </Button>
+            {!isAuthenticated ? (
+              <Button
+                href="/login?next=/portal/request-project"
+                variant="outline"
+                size="md"
+              >
+                <span>Client Login</span>
+              </Button>
+            ) : null}
           </div>
         </div>
 
@@ -211,6 +270,9 @@ export function PackagesSection() {
             <Info className="h-4 w-4" aria-hidden="true" />
             <span>Pricing Transparency &amp; Scope Disclosures</span>
           </div>
+          <p className="mt-2 text-xs text-[#4A4958]">
+            {INTRO_OFFER_CONFIG.taxNote} {INTRO_OFFER_CONFIG.thirdPartyNote}
+          </p>
           <ul className="mt-4 grid gap-2.5 text-xs leading-relaxed text-[#3A3A44] sm:grid-cols-2">
             {PRICING_DISCLOSURES.map((line) => (
               <li key={line} className="flex items-start gap-2">

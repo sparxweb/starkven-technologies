@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { STARKVEN_CONTACT_EMAIL } from "@/config/site";
 import {
   validateContactPayload,
   type ContactFormPayload,
@@ -95,7 +96,7 @@ export async function POST(request: NextRequest) {
         ok: false,
         code: "BACKEND_NOT_CONFIGURED",
         message:
-          "Your enquiry passed validation, but live database storage is not enabled yet. Please use the pre-filled email draft button below or email hello@starkventechnologies.com directly.",
+          `Your enquiry passed validation, but live database storage is not enabled yet. Please use the pre-filled email draft button below or email ${STARKVEN_CONTACT_EMAIL} directly.`,
       },
       { status: 503 }
     );

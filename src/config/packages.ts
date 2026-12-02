@@ -10,9 +10,15 @@ export interface AgencyPackage {
   name: string;
   recommended?: boolean;
   setupFeeInr: number;
+  regularMonthlyFeeInr: number;
   monthlyFeeInr: number;
+  monthlySavingsInr: number;
   setupFeeLabel: string;
+  regularMonthlyFeeLabel: string;
   monthlyFeeLabel: string;
+  savingsLabel: string;
+  offerLabel: string;
+  suitableFor: string;
   target: string;
   summary: string;
   includedBlocks: PackageCategoryBlock[];
@@ -20,13 +26,22 @@ export interface AgencyPackage {
   automationExecutionLimit: number | null;
 }
 
+export const INTRO_OFFER_CONFIG = {
+  active: true,
+  label: "Limited Launch Offer",
+  expiresAt: null as string | null,
+  taxNote: "Applicable taxes (such as GST) apply transparently on final invoices.",
+  thirdPartyNote:
+    "Third-party charges (ad spend, domain registration, paid hosting upgrades, and paid AI/WhatsApp APIs) are billed separately.",
+} as const;
+
 export const CONTENT_POLICY_NOTES = {
   postsPerMonth: 30,
   reelsPerMonth: 10,
   summary:
-    "All three packages include 30 core feed creatives and 10 edited short-form reels per month. Cross-posting approved content across supported platforms does not multiply the asset count. Clients supply raw video footage; original shoots, actors, locations, and travel are not included.",
+    "All three packages include 30 social media posts and 10 edited short-form reels per month. The 30 creatives can be reused across the platforms included in the selected package—they do not mean 30 separate original creatives for every platform. Reels are edited from footage supplied by the customer; original shoots, photography, actors, travel, and advanced video production are excluded unless separately quoted.",
   revisions:
-    "Two reasonable revision rounds per content batch; additional revisions are quoted separately. Includes a monthly content calendar and approval workflow.",
+    "Two reasonable revision rounds per content batch are included. Additional revisions are quoted separately.",
 } as const;
 
 export const AGENCY_PACKAGES: AgencyPackage[] = [
@@ -36,50 +51,52 @@ export const AGENCY_PACKAGES: AgencyPackage[] = [
     code: "PKG—01",
     name: "STARKVEN Launch",
     setupFeeInr: 4999,
-    monthlyFeeInr: 14999,
+    regularMonthlyFeeInr: 24999,
+    monthlyFeeInr: 17999,
+    monthlySavingsInr: 7000,
     setupFeeLabel: "₹4,999",
-    monthlyFeeLabel: "₹14,999",
+    regularMonthlyFeeLabel: "₹24,999",
+    monthlyFeeLabel: "₹17,999",
+    savingsLabel: "Save ₹7,000/month",
+    offerLabel: INTRO_OFFER_CONFIG.label,
+    suitableFor: "Small businesses, local brands & new founders launching online.",
     target: "Small businesses launching a complete digital & content presence.",
     summary:
-      "Full 30 posts + 10 reels monthly content engine paired with a one-page responsive landing website and starter Instagram campaign.",
+      "Full 30 posts + 10 edited reels monthly content engine paired with a one-page responsive landing website and basic Instagram ad management.",
     includedBlocks: [
       {
         category: "Content (30 Posts + 10 Reels / Mo)",
         items: [
-          "30 social media posts per month (core creatives)",
-          "10 reels per month (edited from client-supplied footage)",
-          "Instagram & YouTube Shorts organic publishing",
-          "Captions, hashtags & monthly content calendar",
-          "Basic content planning & 2 revision rounds per batch",
+          "30 social media posts per month",
+          "10 edited short-form reels per month",
+          "Instagram organic publishing",
+          "YouTube Shorts organic publishing",
+          "2 revision rounds per content batch",
         ],
       },
       {
-        category: "Advertising (Instagram Only)",
+        category: "Website & SEO",
         items: [
-          "One Instagram campaign setup",
-          "Basic campaign monitoring (1 active campaign)",
-          "Advertising budget excluded (paid directly to Meta)",
+          "One-page responsive business landing website",
+          "WhatsApp enquiry integration",
+          "Contact form",
+          "Basic technical SEO",
         ],
       },
       {
-        category: "Website",
+        category: "Advertising & Reporting",
         items: [
-          "One-page landing website (responsive)",
-          "WhatsApp enquiry button & contact form",
-          "Basic technical SEO & free deployment subdomain",
+          "Basic Instagram advertising campaign setup and management",
+          "Monthly activity report",
         ],
-      },
-      {
-        category: "Reporting",
-        items: ["Monthly content activity report"],
       },
     ],
     notIncluded: [
       "Custom domain registration",
       "Paid hosting upgrades",
-      "Instagram advertising budget",
+      "Instagram advertising budget (paid directly to Meta)",
       "Paid API usage & premium subscriptions",
-      "Original video shoots, actors, locations & travel",
+      "Original video shoots, photography, actors & travel",
     ],
     automationExecutionLimit: null,
   },
@@ -90,58 +107,54 @@ export const AGENCY_PACKAGES: AgencyPackage[] = [
     name: "STARKVEN Growth",
     recommended: true,
     setupFeeInr: 9999,
-    monthlyFeeInr: 24999,
+    regularMonthlyFeeInr: 39999,
+    monthlyFeeInr: 29999,
+    monthlySavingsInr: 10000,
     setupFeeLabel: "₹9,999",
-    monthlyFeeLabel: "₹24,999",
+    regularMonthlyFeeLabel: "₹39,999",
+    monthlyFeeLabel: "₹29,999",
+    savingsLabel: "Save ₹10,000/month",
+    offerLabel: INTRO_OFFER_CONFIG.label,
+    suitableFor: "Growing SMEs wanting a 5-page website, multi-platform reach & lead automation.",
     target:
       "Growing businesses wanting a 5-page website, multi-platform content, and enquiry automation.",
     summary:
-      "Our recommended growth system combining a 5-page website, 30 posts + 10 reels across IG/YT/X, Instagram campaign optimisation, and basic automation.",
+      "Recommended growth system combining a 5-page responsive website, 30 posts + 10 edited reels across IG/YT/X, Instagram campaign management, and lead automation.",
     includedBlocks: [
       {
         category: "Content (30 Posts + 10 Reels / Mo)",
         items: [
-          "30 social media posts per month (core creatives)",
-          "10 reels per month (edited from client-supplied footage)",
-          "Instagram, YouTube Shorts & X organic publishing",
-          "Captions, hashtags & monthly content calendar",
-          "Content approval workflow & 2 revision rounds per batch",
+          "30 social media posts per month",
+          "10 edited short-form reels per month",
+          "Instagram organic publishing",
+          "YouTube Shorts organic publishing",
+          "X organic publishing",
         ],
       },
       {
-        category: "Advertising (Instagram Only)",
+        category: "Website & Advertising",
         items: [
-          "One active Instagram campaign",
-          "Campaign setup, basic monitoring & optimisation",
-          "Monthly campaign report",
+          "Premium responsive website up to 5 pages",
+          "One active Instagram advertising campaign",
+          "WhatsApp integration & contact forms",
+          "Basic technical SEO",
         ],
       },
       {
-        category: "Website",
-        items: [
-          "Premium website up to 5 pages (professional UI/UX)",
-          "Responsive design & custom domain connection",
-          "WhatsApp integration, contact forms, basic on-page SEO & launch support",
-        ],
-      },
-      {
-        category: "Automation (Scope-Bounded)",
+        category: "Automation & Reporting",
         items: [
           "One basic business automation",
-          "Website enquiry capture -> Google Sheets lead storage -> Email notification",
-          "Up to 300 workflow executions per month",
+          "Lead capture to Google Sheets and email notification",
+          "Maximum 300 automation executions per month",
+          "Monthly performance report",
         ],
-      },
-      {
-        category: "Reporting",
-        items: ["Monthly performance report"],
       },
     ],
     notIncluded: [
       "Custom domain registration & paid hosting upgrades",
       "Instagram advertising budget (paid directly to Meta)",
       "Paid AI API usage & premium third-party subscriptions",
-      "Original video shoots, actors, locations & travel",
+      "Original video shoots, photography, actors & travel",
     ],
     automationExecutionLimit: 300,
   },
@@ -151,51 +164,45 @@ export const AGENCY_PACKAGES: AgencyPackage[] = [
     code: "PKG—03",
     name: "STARKVEN Gold",
     setupFeeInr: 19999,
-    monthlyFeeInr: 39999,
+    regularMonthlyFeeInr: 59999,
+    monthlyFeeInr: 44999,
+    monthlySavingsInr: 15000,
     setupFeeLabel: "₹19,999",
-    monthlyFeeLabel: "₹39,999",
-    target: "Businesses needing an 8-page website, dual Instagram campaigns, and dual workflows.",
+    regularMonthlyFeeLabel: "₹59,999",
+    monthlyFeeLabel: "₹44,999",
+    savingsLabel: "Save ₹15,000/month",
+    offerLabel: INTRO_OFFER_CONFIG.label,
+    suitableFor: "Established businesses needing an 8-page maintained website, 2 ad campaigns & priority support.",
+    target:
+      "Businesses needing an 8-page maintained website, dual Instagram campaigns, and dual workflows.",
     summary:
-      "Our most complete digital growth system with an 8-page maintained website, 30 posts + 10 reels across IG/YT/X, 2 Instagram campaigns, and 1,000 workflow runs.",
+      "Complete digital growth system with an 8-page maintained website, 30 posts + 10 edited reels across IG/YT/X, up to 2 Instagram campaigns, and 1,000 workflow runs.",
     includedBlocks: [
       {
         category: "Content (30 Posts + 10 Reels / Mo)",
         items: [
-          "30 social media posts per month (core creatives)",
-          "10 reels per month (edited from client-supplied footage)",
-          "Instagram, YouTube Shorts & X organic publishing",
-          "Content planning, calendar, captions & approval workflow",
-          "2 revision rounds per batch",
+          "30 social media posts per month",
+          "10 edited short-form reels per month",
+          "Instagram organic publishing",
+          "YouTube Shorts organic publishing",
+          "X organic publishing",
         ],
       },
       {
-        category: "Advertising (Instagram Only)",
+        category: "Website & Advertising",
         items: [
-          "Up to two active Instagram campaigns",
-          "Campaign setup, monitoring & optimisation",
-          "Monthly performance report",
+          "Premium responsive website up to 8 pages",
+          "Website maintenance",
+          "Up to two active Instagram advertising campaigns",
+          "WhatsApp integration & basic technical SEO",
         ],
       },
       {
-        category: "Website",
+        category: "Automation, Dashboard & Support",
         items: [
-          "Premium website up to 8 pages (advanced visual design)",
-          "Responsive architecture & custom domain connection",
-          "WhatsApp integration, contact forms, technical & on-page SEO",
-          "Website maintenance & launch support",
-        ],
-      },
-      {
-        category: "Automation (Scope-Bounded)",
-        items: [
-          "Up to two basic workflows (lead capture, Sheets, email & follow-up alerts)",
-          "Up to 1,000 combined workflow executions per month",
-        ],
-      },
-      {
-        category: "Reporting & Support",
-        items: [
-          "Monthly performance dashboard & activity report",
+          "Up to two basic business automations",
+          "Maximum 1,000 combined automation executions per month",
+          "Monthly performance dashboard and report",
           "Priority support",
         ],
       },
@@ -212,10 +219,10 @@ export const AGENCY_PACKAGES: AgencyPackage[] = [
 
 export const PRICING_DISCLOSURES: string[] = [
   "One-time setup fees and monthly recurring service fees are billed separately.",
+  "Introductory monthly prices reflect STARKVEN's limited launch offer compared to regular monthly rates.",
   "Instagram paid advertising is the only paid advertising included in the packages (YouTube and X paid ads are excluded).",
   "Organic content publishing covers Instagram, YouTube Shorts, and X according to the selected package.",
   "Customers pay Meta directly for advertising spend using their own ad account.",
-  "Suggested starting ad test: ₹300/day for 7 days (a suggested test budget, not a universal Meta minimum or a promise of leads).",
   "Domain registration is paid separately by the customer; the customer owns their domain and registrar account.",
   "Hosting charges are separate unless explicitly included in a written agreement.",
   "AI API usage, WhatsApp Business Platform/API charges, and paid automation tools are separately billed.",

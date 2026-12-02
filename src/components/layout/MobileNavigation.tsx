@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, LayoutDashboard, LogOut, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
@@ -16,6 +17,7 @@ interface MobileNavigationProps {
 
 export function MobileNavigation({ open, pathname, onClose }: MobileNavigationProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { user, isAuthenticated, signOut } = useAuth();
 
   useEffect(() => {
     if (!open) return;
@@ -93,24 +95,73 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
               })}
             </ul>
 
-            <div className="mt-5 grid gap-2.5 border-t border-[#E6E4F0] pt-5 sm:grid-cols-2">
-              <Button
-                href="/login"
-                variant="outline"
-                onClick={onClose}
-                className="w-full justify-center"
-              >
-                <span>Login</span>
-              </Button>
-              <Button
-                href="/signup"
-                onClick={onClose}
-                className="w-full justify-center"
-              >
-                <span>Create Account</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
+            {isAuthenticated && user ? (
+              <div className="mt-5 space-y-3 border-t border-[#E6E4F0] pt-5">
+                <div className="rounded-xl bg-[#FAF9FE] px-3.5 py-2.5 text-xs">
+                  <p className="font-semibold text-[#111018]">
+                    {user.fullName || "STARKVEN Client"}
+                  </p>
+                  <p className="truncate text-[#4A4958]">{user.email}</p>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Button
+                    href="/portal"
+                    onClick={onClose}
+                    className="w-full justify-center"
+                  >
+                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                    <span>Dashboard</span>
+                  </Button>
+                  <Button
+                    href="/portal/profile"
+                    variant="outline"
+                    onClick={onClose}
+                    className="w-full justify-center"
+                  >
+                    <span>Profile</span>
+                  </Button>
+                  <Button
+                    href="/portal/settings"
+                    variant="outline"
+                    onClick={onClose}
+                    className="w-full justify-center"
+                  >
+                    <span>Settings</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={async () => {
+                      onClose();
+                      await signOut();
+                    }}
+                    className="w-full justify-center"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>Sign Out</span>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-2.5 border-t border-[#E6E4F0] pt-5 sm:grid-cols-2">
+                <Button
+                  href="/login"
+                  variant="outline"
+                  onClick={onClose}
+                  className="w-full justify-center"
+                >
+                  <span>Login</span>
+                </Button>
+                <Button
+                  href="/signup"
+                  onClick={onClose}
+                  className="w-full justify-center"
+                >
+                  <span>Create Account</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </div>
+            )}
           </motion.nav>
         </div>
       ) : null}

@@ -19,6 +19,7 @@ import {
   CONFIGURATOR_CATEGORIES,
   CONFIGURATOR_REQUIREMENT_OPTIONS,
 } from "@/config/configurator";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -38,10 +39,6 @@ interface ProjectConfiguratorProps {
   defaultWebsiteUrl?: string;
 }
 
-function formatInr(amount: number) {
-  return `₹${amount.toLocaleString("en-IN")}`;
-}
-
 export function ProjectConfigurator({
   initialPackageSlug = null,
   defaultBusinessName = "",
@@ -49,6 +46,8 @@ export function ProjectConfigurator({
   defaultWebsiteUrl = "",
 }: ProjectConfiguratorProps) {
   const router = useRouter();
+  const { formatPrice } = usePreferences();
+  const formatInr = (amount: number) => formatPrice(amount).display;
   const matchedInitialPkg = initialPackageSlug
     ? AGENCY_PACKAGES.find(
         (p) =>

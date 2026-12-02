@@ -5,10 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { sanitizeNextPath } from "@/lib/supabase/config";
+import {
+  getSupabaseDiagnosticMessage,
+  sanitizeNextPath,
+} from "@/lib/supabase/config";
 import {
   isValidEmail,
   mapSupabaseAuthError,
+  maskEmail,
   validateOtpToken,
 } from "@/lib/validation/auth";
 import { Input } from "@/components/ui/Input";
@@ -29,7 +33,7 @@ export function VerifyEmailForm({
   nextPath,
 }: VerifyEmailFormProps) {
   const router = useRouter();
-  const safeNext = sanitizeNextPath(nextPath, "/portal");
+  const safeNext = sanitizeNextPath(nextPath, "/portal/request-project");
 
   const [email, setEmail] = useState(initialEmail);
   const [editingEmail, setEditingEmail] = useState(!initialEmail);
@@ -70,26 +74,34 @@ export function VerifyEmailForm({
 
     const tokenCheck = validateOtpToken(otp);
     if (!tokenCheck.valid) {
-      setErrorMessage(tokenCheck.message ?? "Invalid 6-digit OTP.");
+      setErrorMessage(tokenCheck.message ?? "Invalid 8-digit OTP.");
       return;
     }
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setErrorMessage("Unable to initialize Supabase client.");
+      setErrorMessage(getSupabaseDiagnosticMessage());
       return;
     }
 
     setSubmitting(true);
     try {
-      const { error } = await supabase.auth.verifyOtp({
+      const { data, error } = await supabase.auth.verifyOtp({
         email: trimmedEmail,
         token: tokenCheck.clean,
-        type: "signup",
+        type: "email",
       });
 
-      if (error) {
-        const mapped = mapSupabaseAuthError(error.message, "otp");
+      if (
+        error ||
+        !data.session ||
+        !data.user ||
+        !(data.user.email_confirmed_at || data.user.confirmed_at)
+      ) {
+        const mapped = mapSupabaseAuthError(
+          error?.message ?? "Verification session could not be established.",
+          "otp"
+        );
         setErrorMessage(mapped.message);
         return;
       }
@@ -127,7 +139,7 @@ export function VerifyEmailForm({
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setErrorMessage("Unable to initialize Supabase client.");
+      setErrorMessage(getSupabaseDiagnosticMessage());
       return;
     }
 
@@ -145,7 +157,7 @@ export function VerifyEmailForm({
       }
 
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      setInfoMessage(`A new 6-digit verification code was sent to ${trimmedEmail}.`);
+      setInfoMessage(`A new 8-digit verification code was sent to ${trimmedEmail}.`);
     } catch {
       setErrorMessage("Network error while resending verification code.");
     } finally {
@@ -215,7 +227,7 @@ export function VerifyEmailForm({
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-4 py-3 text-xs">
           <div>
             <span className="text-[#4A4958]">Verification code sent to </span>
-            <strong className="text-[#111018]">{email}</strong>
+            <strong className="text-[#111018]">{maskEmail(email)}</strong>
           </div>
           <button
             type="button"

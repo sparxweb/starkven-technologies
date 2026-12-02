@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowUpRight, Check, Loader2 } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { sanitizeNextPath } from "@/lib/supabase/config";
+import {
+  getSupabaseDiagnosticMessage,
+  sanitizeNextPath,
+} from "@/lib/supabase/config";
 import {
   mapSupabaseAuthError,
   validateSignupInput,
@@ -21,6 +25,7 @@ interface SignupFormProps {
 
 export function SignupForm({ configured, nextPath }: SignupFormProps) {
   const router = useRouter();
+  const { isAuthenticated, loading } = useAuth();
   const safeNext = sanitizeNextPath(nextPath, "/portal/request-project");
 
   const [fullName, setFullName] = useState("");
@@ -32,12 +37,30 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [existingAccountEmail, setExistingAccountEmail] = useState<string | null>(null);
 
   const passwordState = validateStrongPassword(password);
+
+  useEffect(() => {
+    if (!loading && isAuthenticated) {
+      router.replace("/portal");
+      router.refresh();
+    }
+  }, [loading, isAuthenticated, router]);
+
+  if (!loading && isAuthenticated) {
+    return (
+      <div className="flex items-center gap-2.5 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4 text-sm text-[#4A4958]">
+        <Loader2 className="h-4 w-4 animate-spin text-[#6D28D9]" aria-hidden="true" />
+        <span>You are already signed in. Redirecting to your STARKVEN Dashboard...</span>
+      </div>
+    );
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage("");
+    setExistingAccountEmail(null);
 
     if (!configured) {
       setErrorMessage(
@@ -60,19 +83,17 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setErrorMessage("Unable to initialize Supabase client.");
+      setErrorMessage(getSupabaseDiagnosticMessage());
       return;
     }
 
     const trimmedEmail = email.trim();
     setSubmitting(true);
     try {
-      const origin = window.location.origin;
       const { data, error } = await supabase.auth.signUp({
         email: trimmedEmail,
         password,
         options: {
-          emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
           data: {
             full_name: fullName.trim(),
             business_name: businessName.trim(),
@@ -81,12 +102,38 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
       });
 
       if (error) {
+        const lower = error.message.toLowerCase();
+        if (lower.includes("already registered") || lower.includes("user already exists")) {
+          setErrorMessage(
+            "An account with this email already exists. Please sign in with your password, or verify your email if you haven't confirmed it yet."
+          );
+          setExistingAccountEmail(trimmedEmail);
+          return;
+        }
         const mapped = mapSupabaseAuthError(error.message, "signup");
         setErrorMessage(mapped.message);
         return;
       }
 
-      if (data.session) {
+      // Supabase returns empty identities when email already exists and Confirm Email is ON.
+      if (
+        data.user &&
+        Array.isArray(data.user.identities) &&
+        data.user.identities.length === 0
+      ) {
+        setErrorMessage(
+          "An account with this email already exists. If already verified, sign in with your password. If unverified, resend your verification OTP below."
+        );
+        setExistingAccountEmail(trimmedEmail);
+        return;
+      }
+
+      // Never allow an unverified signup session to bypass email OTP verification.
+      if (data.session && !(data.user?.email_confirmed_at || data.user?.confirmed_at)) {
+        await supabase.auth.signOut();
+      }
+
+      if (data.session && (data.user?.email_confirmed_at || data.user?.confirmed_at)) {
         router.push(safeNext);
         router.refresh();
         return;
@@ -107,17 +154,36 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
       {errorMessage ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-900"
+          className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-900"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
-          <span>{errorMessage}</span>
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </div>
+          {existingAccountEmail ? (
+            <div className="flex flex-wrap gap-4 pl-6">
+              <Link
+                href={`/login?next=${encodeURIComponent(safeNext)}`}
+                className="font-semibold text-[#6D28D9] hover:underline"
+              >
+                Sign in with password -&gt;
+              </Link>
+              <Link
+                href={`/verify-email?email=${encodeURIComponent(existingAccountEmail)}&next=${encodeURIComponent(safeNext)}`}
+                className="font-semibold text-[#6D28D9] hover:underline"
+              >
+                Resend verification OTP -&gt;
+              </Link>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
+          id="full_name"
           label="Full Name"
-          name="fullName"
+          name="full_name"
           autoComplete="name"
           placeholder="Your full name"
           value={fullName}
@@ -125,6 +191,7 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
           required
         />
         <Input
+          id="email"
           label="Email Address"
           name="email"
           type="email"
@@ -137,8 +204,10 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
       </div>
 
       <Input
+        id="business_name"
         label="Business Name (Optional)"
-        name="businessName"
+        name="business_name"
+        type="text"
         autoComplete="organization"
         placeholder="Your company or brand"
         value={businessName}
@@ -147,6 +216,7 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
+          id="password"
           label="Password"
           name="password"
           type="password"
@@ -157,8 +227,9 @@ export function SignupForm({ configured, nextPath }: SignupFormProps) {
           required
         />
         <Input
+          id="confirm_password"
           label="Confirm Password"
-          name="confirmPassword"
+          name="confirm_password"
           type="password"
           autoComplete="new-password"
           placeholder="Repeat password"
