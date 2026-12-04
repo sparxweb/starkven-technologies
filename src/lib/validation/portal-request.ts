@@ -2,12 +2,14 @@ import {
   calculateProjectEstimate,
   CONFIGURATOR_REQUIREMENT_OPTIONS,
   type ProjectEstimateResult,
+  type RequirementSelectionInput,
 } from "@/config/configurator";
 import { findPackageByQuery } from "@/config/packages";
 
 export interface PortalProjectRequestInput {
   packageId?: string | null;
   requirementKeys?: string[];
+  requirementItems?: RequirementSelectionInput[];
   adBudgetInr?: number;
   adBudgetNote?: string;
   businessName?: string;
@@ -23,6 +25,7 @@ export interface PortalProjectRequestValidationResult {
   sanitized?: {
     packageId: string | null;
     requirementKeys: string[];
+    requirementItems: Array<{ key: string; quantity: number }>;
     adBudgetInr: number;
     adBudgetNote: string;
     businessName: string;
@@ -48,14 +51,39 @@ export function validatePortalProjectRequest(
     errors.packageId = "Selected package does not match an approved STARKVEN package.";
   }
 
-  const requirementKeys = Array.isArray(payload.requirementKeys)
-    ? payload.requirementKeys
-        .filter((k): k is string => typeof k === "string")
-        .map((k) => k.trim())
-        .filter((k) => VALID_ITEM_KEYS.has(k))
-    : [];
+  const normalizedItems: Array<{ key: string; quantity: number }> = [];
+  if (Array.isArray(payload.requirementItems) && payload.requirementItems.length > 0) {
+    for (const raw of payload.requirementItems) {
+      if (!raw || typeof raw.key !== "string") continue;
+      const key = raw.key.trim();
+      const opt = CONFIGURATOR_REQUIREMENT_OPTIONS.find((o) => o.key === key);
+      if (!opt) continue;
+      const qty =
+        typeof raw.quantity === "number" && Number.isFinite(raw.quantity)
+          ? Math.floor(raw.quantity)
+          : 1;
+      if (qty < 1 || qty > 100) {
+        errors.requirementItems = "Item quantities must be between 1 and 100.";
+        break;
+      }
+      normalizedItems.push({
+        key,
+        quantity: opt.allowQuantity ? Math.min(qty, opt.maxQuantity) : 1,
+      });
+    }
+  } else if (Array.isArray(payload.requirementKeys)) {
+    for (const k of payload.requirementKeys) {
+      if (typeof k !== "string") continue;
+      const key = k.trim();
+      if (VALID_ITEM_KEYS.has(key) && !normalizedItems.some((item) => item.key === key)) {
+        normalizedItems.push({ key, quantity: 1 });
+      }
+    }
+  }
 
-  if (!resolvedPkg && requirementKeys.length === 0) {
+  const requirementKeys = normalizedItems.map((i) => i.key);
+
+  if (!resolvedPkg && normalizedItems.length === 0) {
     errors.scope = "Select at least one STARKVEN package or custom requirement.";
   }
 
@@ -107,7 +135,7 @@ export function validatePortalProjectRequest(
 
   const estimate = calculateProjectEstimate({
     packageId: resolvedPkg?.id ?? null,
-    requirementKeys,
+    requirementItems: normalizedItems,
     adBudgetInr,
   });
 
@@ -117,6 +145,7 @@ export function validatePortalProjectRequest(
     sanitized: {
       packageId: estimate.packageId,
       requirementKeys,
+      requirementItems: normalizedItems,
       adBudgetInr: estimate.adBudgetInr,
       adBudgetNote,
       businessName,

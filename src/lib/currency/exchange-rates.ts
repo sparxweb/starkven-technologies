@@ -105,8 +105,8 @@ export function formatCurrencyAmount(
   }
 
   const rate = snapshot.rates[targetCurrency]!;
-  const convertedValue = Math.round(amountInr * rate);
   const meta = SUPPORTED_CURRENCIES.find((c) => c.code === targetCurrency)!;
+  const convertedValue = Number((amountInr * rate).toFixed(meta.decimals));
 
   try {
     const formatted = new Intl.NumberFormat(meta.locale, {

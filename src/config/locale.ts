@@ -22,13 +22,27 @@ export type SupportedLanguage =
 export type SupportedCurrency =
   | "INR"
   | "USD"
+  | "AED"
   | "EUR"
   | "GBP"
-  | "AED"
-  | "SGD"
+  | "SAR"
+  | "QAR"
+  | "KWD"
+  | "BHD"
+  | "OMR"
   | "CAD"
   | "AUD"
-  | "JPY";
+  | "SGD"
+  | "MYR"
+  | "JPY"
+  | "CNY"
+  | "CHF"
+  | "NZD"
+  | "ZAR"
+  | "KRW"
+  | "BDT"
+  | "PKR"
+  | "NPR";
 
 export interface LanguageOption {
   code: SupportedLanguage;
@@ -72,14 +86,28 @@ export const SUPPORTED_CURRENCIES: ReadonlyArray<{
   decimals: number;
 }> = [
   { code: "INR", name: "Indian Rupee", symbol: "₹", locale: "en-IN", decimals: 0 },
-  { code: "USD", name: "US Dollar", symbol: "$", locale: "en-US", decimals: 0 },
-  { code: "EUR", name: "Euro", symbol: "€", locale: "en-IE", decimals: 0 },
-  { code: "GBP", name: "British Pound", symbol: "£", locale: "en-GB", decimals: 0 },
-  { code: "AED", name: "UAE Dirham", symbol: "AED", locale: "en-AE", decimals: 0 },
-  { code: "SGD", name: "Singapore Dollar", symbol: "SGD", locale: "en-SG", decimals: 0 },
-  { code: "CAD", name: "Canadian Dollar", symbol: "CAD", locale: "en-CA", decimals: 0 },
-  { code: "AUD", name: "Australian Dollar", symbol: "AUD", locale: "en-AU", decimals: 0 },
+  { code: "USD", name: "US Dollar", symbol: "$", locale: "en-US", decimals: 2 },
+  { code: "AED", name: "UAE Dirham", symbol: "AED", locale: "en-AE", decimals: 2 },
+  { code: "EUR", name: "Euro", symbol: "€", locale: "en-IE", decimals: 2 },
+  { code: "GBP", name: "British Pound", symbol: "£", locale: "en-GB", decimals: 2 },
+  { code: "SAR", name: "Saudi Riyal", symbol: "SAR", locale: "en-SA", decimals: 2 },
+  { code: "QAR", name: "Qatari Riyal", symbol: "QAR", locale: "en-QA", decimals: 2 },
+  { code: "KWD", name: "Kuwaiti Dinar", symbol: "KWD", locale: "en-KW", decimals: 3 },
+  { code: "BHD", name: "Bahraini Dinar", symbol: "BHD", locale: "en-BH", decimals: 3 },
+  { code: "OMR", name: "Omani Rial", symbol: "OMR", locale: "en-OM", decimals: 3 },
+  { code: "CAD", name: "Canadian Dollar", symbol: "CAD", locale: "en-CA", decimals: 2 },
+  { code: "AUD", name: "Australian Dollar", symbol: "AUD", locale: "en-AU", decimals: 2 },
+  { code: "SGD", name: "Singapore Dollar", symbol: "SGD", locale: "en-SG", decimals: 2 },
+  { code: "MYR", name: "Malaysian Ringgit", symbol: "RM", locale: "en-MY", decimals: 2 },
   { code: "JPY", name: "Japanese Yen", symbol: "¥", locale: "ja-JP", decimals: 0 },
+  { code: "CNY", name: "Chinese Yuan", symbol: "CN¥", locale: "zh-CN", decimals: 2 },
+  { code: "CHF", name: "Swiss Franc", symbol: "CHF", locale: "de-CH", decimals: 2 },
+  { code: "NZD", name: "New Zealand Dollar", symbol: "NZ$", locale: "en-NZ", decimals: 2 },
+  { code: "ZAR", name: "South African Rand", symbol: "R", locale: "en-ZA", decimals: 2 },
+  { code: "KRW", name: "South Korean Won", symbol: "₩", locale: "ko-KR", decimals: 0 },
+  { code: "BDT", name: "Bangladeshi Taka", symbol: "৳", locale: "en-BD", decimals: 2 },
+  { code: "PKR", name: "Pakistani Rupee", symbol: "PKR", locale: "en-PK", decimals: 2 },
+  { code: "NPR", name: "Nepalese Rupee", symbol: "NPR", locale: "en-NP", decimals: 2 },
 ];
 
 export interface CountryOption {
@@ -98,20 +126,23 @@ const PRIORITY_COUNTRIES: Record<
   IN: { lang: "en", curr: "INR", tz: "Asia/Kolkata" },
   US: { lang: "en-US", curr: "USD", tz: "America/New_York" },
   AE: { lang: "ar", curr: "AED", tz: "Asia/Dubai" },
-  SA: { lang: "ar", curr: "USD", tz: "Asia/Riyadh" },
-  QA: { lang: "ar", curr: "USD", tz: "Asia/Qatar" },
-  KW: { lang: "ar", curr: "USD", tz: "Asia/Kuwait" },
-  OM: { lang: "ar", curr: "USD", tz: "Asia/Muscat" },
-  BH: { lang: "ar", curr: "USD", tz: "Asia/Bahrain" },
+  SA: { lang: "ar", curr: "SAR", tz: "Asia/Riyadh" },
+  QA: { lang: "ar", curr: "QAR", tz: "Asia/Qatar" },
+  KW: { lang: "ar", curr: "KWD", tz: "Asia/Kuwait" },
+  OM: { lang: "ar", curr: "OMR", tz: "Asia/Muscat" },
+  BH: { lang: "ar", curr: "BHD", tz: "Asia/Bahrain" },
   EG: { lang: "ar", curr: "USD", tz: "Africa/Cairo" },
   GB: { lang: "en-GB", curr: "GBP", tz: "Europe/London" },
   SG: { lang: "en", curr: "SGD", tz: "Asia/Singapore" },
+  MY: { lang: "en", curr: "MYR", tz: "Asia/Kuala_Lumpur" },
   CA: { lang: "en", curr: "CAD", tz: "America/Toronto" },
   AU: { lang: "en", curr: "AUD", tz: "Australia/Sydney" },
   JP: { lang: "ja", curr: "JPY", tz: "Asia/Tokyo" },
+  CN: { lang: "zh-CN", curr: "CNY", tz: "Asia/Shanghai" },
+  KR: { lang: "ko", curr: "KRW", tz: "Asia/Seoul" },
   DE: { lang: "de", curr: "EUR", tz: "Europe/Berlin" },
   AT: { lang: "de", curr: "EUR", tz: "Europe/Vienna" },
-  CH: { lang: "de", curr: "EUR", tz: "Europe/Zurich" },
+  CH: { lang: "de", curr: "CHF", tz: "Europe/Zurich" },
   FR: { lang: "fr", curr: "EUR", tz: "Europe/Paris" },
   BE: { lang: "fr", curr: "EUR", tz: "Europe/Brussels" },
   ES: { lang: "es", curr: "EUR", tz: "Europe/Madrid" },
@@ -123,7 +154,11 @@ const PRIORITY_COUNTRIES: Record<
   NL: { lang: "en", curr: "EUR", tz: "Europe/Amsterdam" },
   IE: { lang: "en", curr: "EUR", tz: "Europe/Dublin" },
   PT: { lang: "en", curr: "EUR", tz: "Europe/Lisbon" },
-  NZ: { lang: "en", curr: "AUD", tz: "Pacific/Auckland" },
+  NZ: { lang: "en", curr: "NZD", tz: "Pacific/Auckland" },
+  ZA: { lang: "en", curr: "ZAR", tz: "Africa/Johannesburg" },
+  BD: { lang: "en", curr: "BDT", tz: "Asia/Dhaka" },
+  PK: { lang: "en", curr: "PKR", tz: "Asia/Karachi" },
+  NP: { lang: "en", curr: "NPR", tz: "Asia/Kathmandu" },
 };
 
 // Complete ISO 3166-1 countries & territories (249 entries)

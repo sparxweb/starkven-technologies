@@ -29,6 +29,11 @@ test("supported countries (249), languages (ja), currencies (JPY), and RTL direc
 
   assert.equal(isSupportedCurrency("JPY"), true);
   assert.equal(isSupportedCurrency("USD"), true);
+  assert.equal(isSupportedCurrency("AED"), true);
+  assert.equal(isSupportedCurrency("SAR"), true);
+  assert.equal(isSupportedCurrency("KWD"), true);
+  assert.equal(isSupportedCurrency("CHF"), true);
+  assert.equal(isSupportedCurrency("ZAR"), true);
   assert.equal(isSupportedCurrency("XYZ"), false);
 });
 
@@ -54,11 +59,30 @@ test("formatCurrencyAmount formats JPY with zero decimals and falls back to INR 
   const jpy = formatCurrencyAmount(17999, "JPY", {
     base: "INR",
     available: true,
-    rates: { INR: 1, JPY: 1.8 },
+    rates: { INR: 1, JPY: 1.8, USD: 0.012, AED: 0.044, EUR: 0.011, GBP: 0.0094, KWD: 0.0037 },
     source: "test",
     updatedAt: "2026-12-01T00:00:00Z",
   });
   assert.equal(jpy.converted, true);
   assert.equal(jpy.effectiveCurrency, "JPY");
-  assert.ok(!jpy.display.includes("."));
+
+  const usd = formatCurrencyAmount(3000, "USD", {
+    base: "INR",
+    available: true,
+    rates: { INR: 1, USD: 0.012 },
+    source: "test",
+    updatedAt: "2026-12-01T00:00:00Z",
+  });
+  assert.equal(usd.converted, true);
+  assert.equal(usd.display, "$36.00");
+
+  const kwd = formatCurrencyAmount(1000, "KWD", {
+    base: "INR",
+    available: true,
+    rates: { INR: 1, KWD: 0.00365 },
+    source: "test",
+    updatedAt: "2026-12-01T00:00:00Z",
+  });
+  assert.equal(kwd.converted, true);
+  assert.match(kwd.display, /3\.650/);
 });

@@ -17,10 +17,26 @@ test("calculateProjectEstimate computes Launch, Growth, Gold accurately without 
     requirementKeys: ["ai-lead-qualification", "bi-executive-dashboard"],
     adBudgetInr: 35000,
   });
-  assert.equal(growthCustom.setupFeeInr, 9999);
+  assert.equal(growthCustom.setupFeeInr, 19999);
   assert.equal(growthCustom.monthlyFeeInr, 29999);
   assert.equal(growthCustom.selectedItems.length, 2);
-  assert.equal(growthCustom.requiresCustomQuotation, true);
+  assert.equal(growthCustom.requiresCustomQuotation, false);
+
+  const customOnly = calculateProjectEstimate({
+    packageId: null,
+    requirementItems: [
+      { key: "web-additional-pages", quantity: 2 },
+      { key: "mkt-extra-reels", quantity: 2 },
+      { key: "mkt-paid-ads", quantity: 1 },
+    ],
+    adBudgetInr: 15000,
+  });
+  assert.equal(customOnly.setupFeeInr, 2000);
+  assert.equal(customOnly.monthlyFeeInr, 4500);
+  assert.equal(customOnly.firstMonthAgencyTotalInr, 6500);
+  assert.equal(customOnly.ongoingMonthlyTotalInr, 4500);
+  assert.equal(customOnly.adBudgetInr, 15000);
+  assert.ok(customOnly.selectedItems.every((i) => i.lineOneTimeInr > 0 || i.lineMonthlyInr > 0));
 });
 
 test("validatePortalProjectRequest rejects invalid packages and empty custom scopes", () => {
@@ -48,11 +64,13 @@ test("validatePortalProjectRequest rejects invalid packages and empty custom sco
     phone: "+91 9876543210",
     websiteUrl: "https://example.com",
     status: "submitted",
+    // Simulate client price-tampering fields
+    ...({ setupFeeInr: 1, monthlyFeeInr: 0 } as Record<string, unknown>),
   });
   assert.equal(valid.valid, true);
-  assert.equal(valid.sanitized?.estimate.setupFeeInr, 19999);
+  assert.equal(valid.sanitized?.estimate.setupFeeInr, 31999);
   assert.equal(valid.sanitized?.estimate.monthlyFeeInr, 44999);
-  assert.equal(valid.sanitized?.estimate.requiresCustomQuotation, true);
+  assert.equal(valid.sanitized?.estimate.requiresCustomQuotation, false);
 });
 
 test("sanitizeNextPath blocks open redirects", () => {

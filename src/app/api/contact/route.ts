@@ -20,6 +20,18 @@ function getClientIp(request: NextRequest): string {
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
   const windowStart = now - RATE_LIMIT_WINDOW_MS;
+
+  if (ipHits.size > 200) {
+    for (const [key, timestamps] of ipHits.entries()) {
+      const active = timestamps.filter((ts) => ts > windowStart);
+      if (active.length === 0) {
+        ipHits.delete(key);
+      } else {
+        ipHits.set(key, active);
+      }
+    }
+  }
+
   const recent = (ipHits.get(ip) ?? []).filter((ts) => ts > windowStart);
   if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
     ipHits.set(ip, recent);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -9,8 +9,9 @@ import {
   Check,
   CheckCircle2,
   Loader2,
+  Minus,
+  Plus,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
 import {
   AD_BUDGET_TIERS,
@@ -19,6 +20,8 @@ import {
   CONFIGURATOR_CATEGORIES,
   CONFIGURATOR_REQUIREMENT_OPTIONS,
 } from "@/config/configurator";
+import { SUPPORTED_CURRENCIES, type SupportedCurrency } from "@/config/locale";
+import { formatCanonicalInr } from "@/lib/currency/exchange-rates";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -39,6 +42,87 @@ interface ProjectConfiguratorProps {
   defaultWebsiteUrl?: string;
 }
 
+const DRAFT_STORAGE_KEY = "starkven_configurator_draft_v1";
+
+interface ConfiguratorDraft {
+  step: number;
+  selectedPackageId: string;
+  selectedItemsMap: Record<string, number>;
+  adBudgetInr: number;
+  adBudgetNote: string;
+}
+
+const DEFAULT_DRAFT: ConfiguratorDraft = {
+  step: 1,
+  selectedPackageId: "starkven-growth",
+  selectedItemsMap: {},
+  adBudgetInr: 0,
+  adBudgetNote: "",
+};
+
+let cachedDraft: ConfiguratorDraft | null = null;
+const draftListeners = new Set<() => void>();
+
+function readDraftFromStorage(): ConfiguratorDraft {
+  if (cachedDraft) return cachedDraft;
+  if (typeof window === "undefined") return DEFAULT_DRAFT;
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ConfiguratorDraft>;
+      cachedDraft = {
+        step:
+          typeof parsed.step === "number" && parsed.step >= 1 && parsed.step <= 5
+            ? parsed.step
+            : DEFAULT_DRAFT.step,
+        selectedPackageId:
+          typeof parsed.selectedPackageId === "string"
+            ? parsed.selectedPackageId
+            : DEFAULT_DRAFT.selectedPackageId,
+        selectedItemsMap:
+          parsed.selectedItemsMap && typeof parsed.selectedItemsMap === "object"
+            ? parsed.selectedItemsMap
+            : {},
+        adBudgetInr:
+          typeof parsed.adBudgetInr === "number" && parsed.adBudgetInr >= 0
+            ? parsed.adBudgetInr
+            : 0,
+        adBudgetNote:
+          typeof parsed.adBudgetNote === "string" ? parsed.adBudgetNote : "",
+      };
+      return cachedDraft;
+    }
+  } catch {
+    // Ignore invalid sessionStorage draft
+  }
+  cachedDraft = { ...DEFAULT_DRAFT };
+  return cachedDraft;
+}
+
+function updateConfiguratorDraft(
+  updater: (prev: ConfiguratorDraft) => ConfiguratorDraft
+) {
+  const next = updater(readDraftFromStorage());
+  cachedDraft = next;
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+  for (const listener of draftListeners) {
+    listener();
+  }
+}
+
+function subscribeConfiguratorDraft(listener: () => void) {
+  draftListeners.add(listener);
+  return () => {
+    draftListeners.delete(listener);
+  };
+}
+
 export function ProjectConfigurator({
   initialPackageSlug = null,
   defaultBusinessName = "",
@@ -46,7 +130,7 @@ export function ProjectConfigurator({
   defaultWebsiteUrl = "",
 }: ProjectConfiguratorProps) {
   const router = useRouter();
-  const { formatPrice } = usePreferences();
+  const { currency, setCurrency, exchangeRates, formatPrice } = usePreferences();
   const formatInr = (amount: number) => formatPrice(amount).display;
   const matchedInitialPkg = initialPackageSlug
     ? AGENCY_PACKAGES.find(
@@ -57,13 +141,49 @@ export function ProjectConfigurator({
       ) ?? null
     : AGENCY_PACKAGES[1];
 
-  const [step, setStep] = useState<number>(1);
-  const [selectedPackageId, setSelectedPackageId] = useState<string>(
-    matchedInitialPkg ? matchedInitialPkg.id : "custom-only"
+  const serverDraft = useMemo<ConfiguratorDraft>(
+    () => ({
+      step: 1,
+      selectedPackageId: matchedInitialPkg ? matchedInitialPkg.id : "custom-only",
+      selectedItemsMap: {},
+      adBudgetInr: 0,
+      adBudgetNote: "",
+    }),
+    [matchedInitialPkg]
   );
-  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-  const [adBudgetInr, setAdBudgetInr] = useState<number>(0);
-  const [adBudgetNote, setAdBudgetNote] = useState<string>("");
+
+  const storedDraft = useSyncExternalStore(
+    subscribeConfiguratorDraft,
+    readDraftFromStorage,
+    () => serverDraft
+  );
+
+  const [overridePackageId, setOverridePackageId] = useState<string | null>(
+    initialPackageSlug ? (matchedInitialPkg ? matchedInitialPkg.id : "custom-only") : null
+  );
+
+  const step = storedDraft.step;
+  const selectedPackageId = overridePackageId ?? storedDraft.selectedPackageId;
+  const selectedItemsMap = storedDraft.selectedItemsMap;
+  const adBudgetInr = storedDraft.adBudgetInr;
+  const adBudgetNote = storedDraft.adBudgetNote;
+
+  const setStep = (next: number | ((prev: number) => number)) => {
+    updateConfiguratorDraft((prev) => ({
+      ...prev,
+      step: typeof next === "function" ? next(prev.step) : next,
+    }));
+  };
+  const setSelectedPackageId = (nextId: string) => {
+    setOverridePackageId(null);
+    updateConfiguratorDraft((prev) => ({ ...prev, selectedPackageId: nextId }));
+  };
+  const setAdBudgetInr = (amount: number) => {
+    updateConfiguratorDraft((prev) => ({ ...prev, adBudgetInr: amount }));
+  };
+  const setAdBudgetNote = (note: string) => {
+    updateConfiguratorDraft((prev) => ({ ...prev, adBudgetNote: note }));
+  };
 
   const [businessName, setBusinessName] = useState(defaultBusinessName);
   const [phone, setPhone] = useState(defaultPhone);
@@ -71,40 +191,70 @@ export function ProjectConfigurator({
   const [notes, setNotes] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [submittedRequestId, setSubmittedRequestId] = useState<string | null>(null);
+
+  const requirementItems = useMemo(
+    () =>
+      Object.entries(selectedItemsMap).map(([key, quantity]) => ({
+        key,
+        quantity,
+      })),
+    [selectedItemsMap]
+  );
 
   const estimate = useMemo(
     () =>
       calculateProjectEstimate({
         packageId: selectedPackageId === "custom-only" ? null : selectedPackageId,
-        requirementKeys: selectedKeys,
+        requirementItems,
         adBudgetInr,
       }),
-    [selectedPackageId, selectedKeys, adBudgetInr]
+    [selectedPackageId, requirementItems, adBudgetInr]
   );
 
   function toggleRequirement(key: string) {
-    setSelectedKeys((prev) =>
-      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
-    );
+    updateConfiguratorDraft((prev) => {
+      const nextMap = { ...prev.selectedItemsMap };
+      if (key in nextMap) {
+        delete nextMap[key];
+      } else {
+        nextMap[key] = 1;
+      }
+      return { ...prev, selectedItemsMap: nextMap };
+    });
+  }
+
+  function updateQuantity(key: string, delta: number, maxQuantity: number) {
+    updateConfiguratorDraft((prev) => {
+      const current = prev.selectedItemsMap[key] ?? 1;
+      const nextQty = Math.min(Math.max(current + delta, 1), maxQuantity);
+      return {
+        ...prev,
+        selectedItemsMap: { ...prev.selectedItemsMap, [key]: nextQty },
+      };
+    });
   }
 
   function handleReset() {
-    setStep(1);
-    setSelectedPackageId("starkven-growth");
-    setSelectedKeys([]);
-    setAdBudgetInr(0);
-    setAdBudgetNote("");
+    setOverridePackageId(null);
+    updateConfiguratorDraft(() => ({ ...DEFAULT_DRAFT }));
     setNotes("");
     setErrorMessage("");
     setSubmittedRequestId(null);
+    try {
+      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
   }
 
   async function submitProjectRequest(status: "draft" | "submitted") {
+    if (submittingRef.current) return;
     setErrorMessage("");
 
-    if (selectedPackageId === "custom-only" && selectedKeys.length === 0) {
+    if (selectedPackageId === "custom-only" && requirementItems.length === 0) {
       setErrorMessage("Select a base package or at least one custom requirement.");
       return;
     }
@@ -114,6 +264,7 @@ export function ProjectConfigurator({
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const response = await fetch("/api/portal/requests", {
@@ -121,7 +272,7 @@ export function ProjectConfigurator({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           packageId: selectedPackageId,
-          requirementKeys: selectedKeys,
+          requirementItems,
           adBudgetInr,
           adBudgetNote,
           businessName,
@@ -156,6 +307,7 @@ export function ProjectConfigurator({
     } catch {
       setErrorMessage("Network error while submitting request. Please try again.");
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -321,12 +473,12 @@ export function ProjectConfigurator({
                     Custom Scope Only (No Base Package)
                   </p>
                   <p className="text-xs text-[#4A4958]">
-                    Configure custom Website, Automation, Marketing, or BI deliverables for
-                    a STARKVEN quotation.
+                    Select individual Website, Marketing, Automation, or BI services with
+                    transparent itemized pricing.
                   </p>
                 </div>
                 <span className="rounded-full bg-white px-3 py-1 font-mono text-[11px] font-semibold text-[#6D28D9]">
-                  Requires quotation
+                  Itemized pricing
                 </span>
               </button>
             </div>
@@ -337,12 +489,11 @@ export function ProjectConfigurator({
             <div className="space-y-6">
               <div>
                 <h2 className="font-display text-xl font-bold text-[#111018]">
-                  Step 2 — Custom Requirements
+                  Step 2 — Custom Services &amp; Add-Ons
                 </h2>
                 <p className="mt-1 text-sm text-[#4A4958]">
-                  Select any additional capabilities beyond your base package. Custom
-                  items are scoped individually and marked{" "}
-                  <strong>Requires STARKVEN quotation</strong>.
+                  Select any additional services. One-time and monthly charges are billed
+                  separately and update your bill immediately.
                 </p>
               </div>
 
@@ -360,12 +511,24 @@ export function ProjectConfigurator({
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
                       {items.map((item) => {
-                        const checked = selectedKeys.includes(item.key);
+                        const checked = item.key in selectedItemsMap;
+                        const qty = selectedItemsMap[item.key] ?? 1;
+                        const unitInr =
+                          item.billingType === "monthly"
+                            ? item.monthlyPriceInr
+                            : item.oneTimePriceInr;
                         return (
-                          <button
+                          <div
                             key={item.key}
-                            type="button"
                             onClick={() => toggleRequirement(item.key)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                toggleRequirement(item.key);
+                              }
+                            }}
                             className={cn(
                               "flex flex-col justify-between rounded-xl border p-4 text-left transition-colors cursor-pointer",
                               checked
@@ -373,28 +536,66 @@ export function ProjectConfigurator({
                                 : "border-[#E6E4F0] bg-[#FAF9FE] hover:border-[#6D28D9]/45"
                             )}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="text-sm font-semibold text-[#111018]">
-                                {item.label}
-                              </span>
-                              <span
-                                className={cn(
-                                  "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border",
-                                  checked
-                                    ? "border-[#6D28D9] bg-[#6D28D9] text-white"
-                                    : "border-[#D1CCE6] bg-white"
-                                )}
-                              >
-                                {checked ? <Check className="h-3 w-3" /> : null}
-                              </span>
+                            <div>
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="text-sm font-semibold text-[#111018]">
+                                  {item.label}
+                                </span>
+                                <span
+                                  className={cn(
+                                    "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border",
+                                    checked
+                                      ? "border-[#6D28D9] bg-[#6D28D9] text-white"
+                                      : "border-[#D1CCE6] bg-white"
+                                  )}
+                                >
+                                  {checked ? <Check className="h-3 w-3" /> : null}
+                                </span>
+                              </div>
+                              <p className="mt-1.5 text-xs text-[#4A4958]">
+                                {item.description}
+                              </p>
                             </div>
-                            <p className="mt-1.5 text-xs text-[#4A4958]">
-                              {item.description}
-                            </p>
-                            <span className="mt-3 inline-block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
-                              Requires STARKVEN quotation
-                            </span>
-                          </button>
+
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E4F0]/80 pt-2.5">
+                              <div>
+                                <span className="font-mono text-xs font-bold text-[#6D28D9]">
+                                  {formatInr(unitInr)}
+                                  {item.billingType === "monthly" ? "/mo" : " one-time"}
+                                </span>
+                                <span className="ml-1.5 text-[11px] text-[#717082]">
+                                  per {item.unitLabel}
+                                </span>
+                              </div>
+
+                              {checked && item.allowQuantity ? (
+                                <div
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D1CCE6] bg-white px-1.5 py-0.5"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <button
+                                    type="button"
+                                    aria-label={`Decrease ${item.label} quantity`}
+                                    onClick={() => updateQuantity(item.key, -1, item.maxQuantity)}
+                                    className="rounded p-1 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
+                                  >
+                                    <Minus className="h-3 w-3" />
+                                  </button>
+                                  <span className="min-w-[1.25rem] text-center font-mono text-xs font-semibold text-[#111018]">
+                                    {qty}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    aria-label={`Increase ${item.label} quantity`}
+                                    onClick={() => updateQuantity(item.key, 1, item.maxQuantity)}
+                                    className="rounded p-1 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
+                                  >
+                                    <Plus className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              ) : null}
+                            </div>
+                          </div>
                         );
                       })}
                     </div>
@@ -483,32 +684,39 @@ export function ProjectConfigurator({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E4F0] pb-3">
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-wider text-[#6D28D9]">
-                      Selected Base Package
+                      Selected Scope
                     </p>
                     <p className="font-display text-lg font-bold text-[#111018]">
                       {estimate.packageName}
                     </p>
                   </div>
-                  {estimate.requiresCustomQuotation ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F0FF] px-3 py-1 font-mono text-[11px] font-semibold text-[#6D28D9]">
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Requires STARKVEN quotation</span>
-                    </span>
-                  ) : null}
+                  <span className="rounded-full bg-[#F4F0FF] px-3 py-1 font-mono text-[11px] font-semibold text-[#6D28D9]">
+                    {currency} ({exchangeRates?.available ? "Live rate" : "Canonical INR"})
+                  </span>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-3 text-sm">
                   <div className="rounded-lg border border-[#E6E4F0] bg-white p-3.5">
-                    <p className="text-xs text-[#4A4958]">One-Time Setup Fee</p>
+                    <p className="text-xs text-[#4A4958]">One-Time Total</p>
                     <p className="mt-1 font-display text-xl font-bold text-[#111018]">
                       {formatInr(estimate.setupFeeInr)}
                     </p>
+                    {currency !== "INR" ? (
+                      <p className="mt-0.5 text-[11px] text-[#717082]">
+                        Base: {formatCanonicalInr(estimate.setupFeeInr)}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="rounded-lg border border-[#E6E4F0] bg-white p-3.5">
-                    <p className="text-xs text-[#4A4958]">Monthly Service Fee</p>
+                    <p className="text-xs text-[#4A4958]">Monthly Recurring</p>
                     <p className="mt-1 font-display text-xl font-bold text-[#6D28D9]">
                       {formatInr(estimate.monthlyFeeInr)}/mo
                     </p>
+                    {currency !== "INR" ? (
+                      <p className="mt-0.5 text-[11px] text-[#717082]">
+                        Base: {formatCanonicalInr(estimate.monthlyFeeInr)}/mo
+                      </p>
+                    ) : null}
                   </div>
                   <div className="rounded-lg border border-[#E6E4F0] bg-white p-3.5">
                     <p className="text-xs text-[#4A4958]">Separate Ad Budget</p>
@@ -520,25 +728,35 @@ export function ProjectConfigurator({
 
                 <div>
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4A4958]">
-                    Custom Requirements ({estimate.selectedItems.length})
+                    Selected Services &amp; Add-Ons ({estimate.selectedItems.length})
                   </p>
                   {estimate.selectedItems.length === 0 ? (
                     <p className="mt-1 text-xs text-[#4A4958]">
-                      No additional custom requirements selected.
+                      No additional custom services selected.
                     </p>
                   ) : (
                     <ul className="mt-2 space-y-1.5 text-xs">
-                      {estimate.selectedItems.map((item) => (
-                        <li
-                          key={item.key}
-                          className="flex items-center justify-between rounded-lg border border-[#E6E4F0] bg-white px-3 py-2"
-                        >
-                          <span className="font-medium text-[#111018]">{item.label}</span>
-                          <span className="font-mono text-[10px] font-semibold text-[#6D28D9]">
-                            Requires STARKVEN quotation
-                          </span>
-                        </li>
-                      ))}
+                      {estimate.selectedItems.map((item) => {
+                        const lineAmount =
+                          item.billingType === "monthly"
+                            ? item.lineMonthlyInr
+                            : item.lineOneTimeInr;
+                        return (
+                          <li
+                            key={item.key}
+                            className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E4F0] bg-white px-3 py-2"
+                          >
+                            <span className="font-medium text-[#111018]">
+                              {item.label}
+                              {item.quantity > 1 ? ` × ${item.quantity}` : ""}
+                            </span>
+                            <span className="font-mono text-xs font-semibold text-[#6D28D9]">
+                              {formatInr(lineAmount)}
+                              {item.billingType === "monthly" ? "/mo" : " one-time"}
+                            </span>
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </div>
@@ -666,28 +884,42 @@ export function ProjectConfigurator({
 
         {/* Light Theme Live Summary Panel */}
         <aside className="rounded-2xl border border-[#E6E4F0] bg-white p-6 xl:col-span-4 h-fit">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-            Live Scope Summary
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
+              Live Scope Summary
+            </p>
+            <select
+              aria-label="Display currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
+              className="rounded-lg border border-[#D1CCE6] bg-[#FAF9FE] px-2.5 py-1 font-mono text-xs font-semibold text-[#111018] focus:border-[#6D28D9] focus:outline-none"
+            >
+              {SUPPORTED_CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code}
+                </option>
+              ))}
+            </select>
+          </div>
           <h3 className="mt-1 font-display text-lg font-bold text-[#111018]">
             {estimate.packageName}
           </h3>
 
           <dl className="mt-5 space-y-3 border-t border-[#E6E4F0] pt-4 text-sm">
             <div className="flex items-center justify-between">
-              <dt className="text-[#4A4958]">Setup Fee (One-Time)</dt>
+              <dt className="text-[#4A4958]">One-Time Total</dt>
               <dd className="font-semibold text-[#111018]">
                 {formatInr(estimate.setupFeeInr)}
               </dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-[#4A4958]">Monthly Service Fee</dt>
+              <dt className="text-[#4A4958]">Ongoing Monthly</dt>
               <dd className="font-semibold text-[#6D28D9]">
-                {formatInr(estimate.monthlyFeeInr)}/mo
+                {formatInr(estimate.ongoingMonthlyTotalInr)}/mo
               </dd>
             </div>
             <div className="flex items-center justify-between border-t border-[#E6E4F0] pt-3">
-              <dt className="font-semibold text-[#111018]">First-Month STARKVEN</dt>
+              <dt className="font-semibold text-[#111018]">First-Month Total</dt>
               <dd className="font-display text-lg font-bold text-[#111018]">
                 {formatInr(estimate.firstMonthAgencyTotalInr)}
               </dd>
@@ -702,12 +934,14 @@ export function ProjectConfigurator({
 
           <div className="mt-5 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4 text-xs text-[#4A4958]">
             <p className="font-semibold text-[#111018]">
-              Custom Items Selected: {estimate.selectedItems.length}
+              Add-Ons Selected: {estimate.selectedItems.length}
             </p>
             <p className="mt-1">
-              {estimate.requiresCustomQuotation
-                ? "Includes custom scope items marked as Requires STARKVEN quotation."
-                : "Standard package scope with transparent setup and monthly fees."}
+              {currency !== "INR" && exchangeRates?.available
+                ? `Converted from canonical INR via ${exchangeRates.source} (${exchangeRates.updatedAt ?? "cached"}).`
+                : currency !== "INR"
+                ? "Live exchange rates unavailable — displaying canonical INR."
+                : "Canonical INR pricing. One-time and monthly charges are separated."}
             </p>
           </div>
         </aside>

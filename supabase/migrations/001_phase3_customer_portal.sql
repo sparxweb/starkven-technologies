@@ -281,3 +281,13 @@ create policy "Customers can mark own notifications read"
   on public.customer_notifications for update
   using (auth.uid() = customer_id)
   with check (auth.uid() = customer_id);
+
+-- ============================================================================
+-- 8. MINIMAL TABLE GRANTS FOR AUTHENTICATED CUSTOMERS
+-- ============================================================================
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.profiles to authenticated;
+grant select, insert, update on table public.project_requests to authenticated;
+grant select, insert on table public.project_request_items to authenticated;
+grant select, insert on table public.project_request_notes to authenticated;
+grant select, update on table public.customer_notifications to authenticated;

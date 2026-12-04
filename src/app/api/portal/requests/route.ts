@@ -3,6 +3,55 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import { validatePortalProjectRequest } from "@/lib/validation/portal-request";
 
+function formatRequestDbError(error: {
+  code?: string;
+  message?: string;
+}) {
+  const code = error.code ?? "UNKNOWN";
+  const msg = (error.message ?? "").toLowerCase();
+
+  if (code === "PGRST205" || msg.includes("could not find the table")) {
+    return {
+      status: 503,
+      code: "MIGRATION_REQUIRED",
+      message:
+        "Project requests database tables are not initialized yet. Please run supabase/migrations/001_phase3_customer_portal.sql in Supabase SQL Editor.",
+    };
+  }
+
+  if (code === "PGRST204" || (msg.includes("column") && msg.includes("schema cache"))) {
+    return {
+      status: 503,
+      code: "MIGRATION_REQUIRED",
+      message:
+        "Project requests database schema is out of date. Please run the pending Supabase migration.",
+    };
+  }
+
+  if (code === "42501") {
+    return {
+      status: 403,
+      code: "PERMISSION_DENIED",
+      message:
+        "Database permissions for project requests are not granted yet. Please verify table grants and RLS policies.",
+    };
+  }
+
+  if (code === "23503" || code === "23514") {
+    return {
+      status: 400,
+      code: "CONSTRAINT_VIOLATION",
+      message: "Submitted project request values did not match database constraints.",
+    };
+  }
+
+  return {
+    status: 500,
+    code: "REQUEST_DB_ERROR",
+    message: "Unable to save project request right now. Please try again.",
+  };
+}
+
 export async function GET() {
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
@@ -42,9 +91,15 @@ export async function GET() {
     .order("created_at", { ascending: false });
 
   if (error) {
+    console.error("[portal/requests GET]", {
+      userId: user.id,
+      code: error.code,
+      message: error.message,
+    });
+    const mapped = formatRequestDbError(error);
     return NextResponse.json(
-      { ok: false, code: "QUERY_FAILED", message: error.message },
-      { status: 500 }
+      { ok: false, code: mapped.code, message: mapped.message },
+      { status: mapped.status }
     );
   }
 
@@ -140,13 +195,19 @@ export async function POST(request: Request) {
     .single();
 
   if (insertError || !createdRequest) {
+    console.error("[portal/requests POST insert]", {
+      userId: user.id,
+      code: insertError?.code,
+      message: insertError?.message,
+    });
+    const mapped = formatRequestDbError(insertError ?? {});
     return NextResponse.json(
       {
         ok: false,
-        code: "INSERT_FAILED",
-        message: insertError?.message ?? "Unable to save project request.",
+        code: mapped.code,
+        message: mapped.message,
       },
-      { status: 500 }
+      { status: mapped.status }
     );
   }
 
@@ -156,10 +217,10 @@ export async function POST(request: Request) {
       customer_id: user.id,
       category: item.category,
       item_key: item.key,
-      item_label: item.label,
+      item_label: item.quantity > 1 ? `${item.label} × ${item.quantity}` : item.label,
       pricing_status: item.pricingStatus,
-      setup_fee_inr: null,
-      monthly_fee_inr: null,
+      setup_fee_inr: item.lineOneTimeInr,
+      monthly_fee_inr: item.lineMonthlyInr,
     }));
 
     const { error: itemsError } = await supabase
@@ -167,11 +228,17 @@ export async function POST(request: Request) {
       .insert(itemsToInsert);
 
     if (itemsError) {
+      console.error("[portal/requests POST items]", {
+        userId: user.id,
+        requestId: createdRequest.id,
+        code: itemsError.code,
+        message: itemsError.message,
+      });
       return NextResponse.json(
         {
           ok: false,
           code: "ITEMS_INSERT_FAILED",
-          message: itemsError.message,
+          message: "Unable to save additional scope items for this request.",
         },
         { status: 500 }
       );
