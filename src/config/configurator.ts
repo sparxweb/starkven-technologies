@@ -13,6 +13,7 @@ export interface SelectedConfiguratorItem extends ConfiguratorRequirementOption 
   quantity: number;
   lineOneTimeInr: number;
   lineMonthlyInr: number;
+  lineTotalInr: number;
 }
 
 export const CONFIGURATOR_CATEGORIES: ReadonlyArray<{
@@ -24,19 +25,19 @@ export const CONFIGURATOR_CATEGORIES: ReadonlyArray<{
     id: "content",
     label: "Social Media Content Add-Ons",
     description:
-      "Extra Instagram posts, more than 5 Reels/month, YouTube Shorts edits, or extra X posts (quoted separately).",
+      "Per-item add-ons for extra Instagram posts, Reel editing, separately requested YouTube Shorts, or X posts (included in first payment, excluded from recurring monthly).",
   },
   {
     id: "website",
     label: "Website Add-Ons",
     description:
-      "Additional website pages beyond your package limit or custom website functionality (quoted separately).",
+      "One-time additional website pages (₹1,000/page) or custom website features (quoted separately).",
   },
   {
     id: "advertising",
     label: "Instagram Advertising Add-Ons",
     description:
-      "Additional managed Instagram advertising campaigns beyond package limits (ad spend separate).",
+      "Recurring monthly management for additional Instagram ad campaigns (₹1,500/mo; ad spend paid directly to Meta).",
   },
 ];
 
@@ -85,33 +86,63 @@ export function calculateProjectEstimate(input: {
 }): ProjectEstimateResult {
   const pkg = input.packageId ? findPackageByQuery(input.packageId) : null;
 
-  const keys: string[] = [];
+  const quantityByKey = new Map<string, number>();
   if (Array.isArray(input.requirementItems) && input.requirementItems.length > 0) {
     for (const entry of input.requirementItems) {
-      if (entry && typeof entry.key === "string" && !keys.includes(entry.key)) {
-        keys.push(entry.key);
-      }
+      if (!entry || typeof entry.key !== "string") continue;
+      const key = entry.key.trim();
+      const opt = CONFIGURATOR_REQUIREMENT_OPTIONS.find((o) => o.key === key);
+      if (!opt) continue;
+      const rawQty =
+        typeof entry.quantity === "number" && Number.isFinite(entry.quantity)
+          ? Math.floor(entry.quantity)
+          : 1;
+      if (rawQty <= 0) continue;
+      const prevQty = quantityByKey.get(key) ?? 0;
+      const merged = opt.allowQuantity
+        ? Math.min(opt.maxQuantity, Math.max(1, prevQty + rawQty))
+        : 1;
+      quantityByKey.set(key, merged);
     }
   } else if (Array.isArray(input.requirementKeys)) {
-    for (const key of input.requirementKeys) {
-      if (typeof key === "string" && !keys.includes(key)) {
-        keys.push(key);
+    for (const rawKey of input.requirementKeys) {
+      if (typeof rawKey !== "string") continue;
+      const key = rawKey.trim();
+      if (!quantityByKey.has(key) && CONFIGURATOR_REQUIREMENT_OPTIONS.some((o) => o.key === key)) {
+        quantityByKey.set(key, 1);
       }
     }
   }
 
-  const selectedItems: SelectedConfiguratorItem[] = keys
-    .map((k) => CONFIGURATOR_REQUIREMENT_OPTIONS.find((o) => o.key === k))
-    .filter((o): o is ConfiguratorRequirementOption => Boolean(o))
-    .map((opt) => ({
+  const selectedItems: SelectedConfiguratorItem[] = [];
+  for (const [key, quantity] of quantityByKey.entries()) {
+    const opt = CONFIGURATOR_REQUIREMENT_OPTIONS.find((o) => o.key === key);
+    if (!opt) continue;
+
+    const lineMonthlyInr =
+      opt.pricingStatus === "priced" && opt.billingType === "monthly"
+        ? opt.unitPriceInr * quantity
+        : 0;
+    const lineOneTimeInr =
+      opt.pricingStatus === "priced" &&
+      (opt.billingType === "one_time" || opt.billingType === "per_item")
+        ? opt.unitPriceInr * quantity
+        : 0;
+    const lineTotalInr = lineOneTimeInr + lineMonthlyInr;
+
+    selectedItems.push({
       ...opt,
-      quantity: 1,
-      lineOneTimeInr: 0,
-      lineMonthlyInr: 0,
-    }));
+      quantity,
+      lineOneTimeInr,
+      lineMonthlyInr,
+      lineTotalInr,
+    });
+  }
 
   const packageSetupFeeInr = pkg ? pkg.setupFeeInr : 0;
   const packageMonthlyFeeInr = pkg ? pkg.monthlyFeeInr : 0;
+  const addonsOneTimeInr = selectedItems.reduce((sum, item) => sum + item.lineOneTimeInr, 0);
+  const addonsMonthlyInr = selectedItems.reduce((sum, item) => sum + item.lineMonthlyInr, 0);
 
   const adBudgetInr =
     typeof input.adBudgetInr === "number" &&
@@ -134,22 +165,23 @@ export function calculateProjectEstimate(input: {
       ? Math.round(input.hostingMonthlyInr)
       : 0;
 
-  const firstMonthAgencyTotalInr = packageSetupFeeInr + packageMonthlyFeeInr;
-  const ongoingMonthlyTotalInr = packageMonthlyFeeInr;
-  const firstPaymentTotalInr =
-    firstMonthAgencyTotalInr + domainFeeInr + hostingMonthlyInr + adBudgetInr;
-  const recurringMonthlyTotalInr =
-    packageMonthlyFeeInr + hostingMonthlyInr + adBudgetInr;
+  const setupFeeInr = packageSetupFeeInr + addonsOneTimeInr;
+  const monthlyFeeInr = packageMonthlyFeeInr + addonsMonthlyInr;
+  const firstMonthAgencyTotalInr = setupFeeInr + monthlyFeeInr;
+  const ongoingMonthlyTotalInr = monthlyFeeInr;
+  // STARKVEN First Payment & Recurring Monthly Payment exclude client ad spend and third-party costs.
+  const firstPaymentTotalInr = firstMonthAgencyTotalInr;
+  const recurringMonthlyTotalInr = ongoingMonthlyTotalInr;
 
   return {
     packageId: pkg ? pkg.id : null,
     packageName: pkg ? pkg.name : "Custom Scope Only",
     packageSetupFeeInr,
     packageMonthlyFeeInr,
-    addonsOneTimeInr: 0,
-    addonsMonthlyInr: 0,
-    setupFeeInr: packageSetupFeeInr,
-    monthlyFeeInr: packageMonthlyFeeInr,
+    addonsOneTimeInr,
+    addonsMonthlyInr,
+    setupFeeInr,
+    monthlyFeeInr,
     domainFeeInr,
     hostingMonthlyInr,
     adBudgetInr,
@@ -158,7 +190,9 @@ export function calculateProjectEstimate(input: {
     firstPaymentTotalInr,
     recurringMonthlyTotalInr,
     selectedItems,
-    requiresCustomQuotation: !pkg || selectedItems.length > 0,
+    requiresCustomQuotation: selectedItems.some(
+      (item) => item.pricingStatus === "requires_quotation"
+    ),
   };
 }
 

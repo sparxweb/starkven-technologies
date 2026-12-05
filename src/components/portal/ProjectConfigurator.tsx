@@ -9,7 +9,11 @@ import {
   Check,
   CheckCircle2,
   Loader2,
+  Minus,
+  Plus,
   RotateCcw,
+  ShoppingCart,
+  Trash2,
 } from "lucide-react";
 import {
   AD_BUDGET_TIERS,
@@ -236,13 +240,40 @@ export function ProjectConfigurator({
     [selectedPackageId, requirementItems, adBudgetInr, domainFeeInr, hostingMonthlyInr]
   );
 
-  function toggleRequirement(key: string) {
+  function addToCart(key: string) {
+    const opt = CONFIGURATOR_REQUIREMENT_OPTIONS.find((o) => o.key === key);
+    if (!opt) return;
     updateConfiguratorDraft((prev) => {
       const nextMap = { ...prev.selectedItemsMap };
       if (key in nextMap) {
-        delete nextMap[key];
+        if (opt.allowQuantity) {
+          nextMap[key] = Math.min(opt.maxQuantity, (nextMap[key] ?? 1) + 1);
+        }
       } else {
         nextMap[key] = 1;
+      }
+      return { ...prev, selectedItemsMap: nextMap };
+    });
+  }
+
+  function removeFromCart(key: string) {
+    updateConfiguratorDraft((prev) => {
+      if (!(key in prev.selectedItemsMap)) return prev;
+      const nextMap = { ...prev.selectedItemsMap };
+      delete nextMap[key];
+      return { ...prev, selectedItemsMap: nextMap };
+    });
+  }
+
+  function updateQuantity(key: string, delta: number, maxQuantity: number) {
+    updateConfiguratorDraft((prev) => {
+      const current = prev.selectedItemsMap[key] ?? 1;
+      const nextQty = current + delta;
+      const nextMap = { ...prev.selectedItemsMap };
+      if (nextQty <= 0) {
+        delete nextMap[key];
+      } else {
+        nextMap[key] = Math.min(maxQuantity, nextQty);
       }
       return { ...prev, selectedItemsMap: nextMap };
     });
@@ -498,17 +529,27 @@ export function ProjectConfigurator({
             </div>
           ) : null}
 
-          {/* STEP 2: CUSTOM REQUIREMENTS */}
+          {/* STEP 2: PRICED ADD-ON CART */}
           {step === 2 ? (
             <div className="space-y-6">
-              <div>
-                <h2 className="font-display text-xl font-bold text-[#111018]">
-                  Step 2 — Need More? Add Custom Services
-                </h2>
-                <p className="mt-1 text-sm text-[#4A4958]">
-                  Select any custom add-ons below. All custom services require a separate
-                  quotation based on your exact scope.
-                </p>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-[#111018]">
+                    Step 2 — Add-On Cart &amp; Custom Services
+                  </h2>
+                  <p className="mt-1 text-sm text-[#4A4958]">
+                    Add extra posts, Reel or YouTube Shorts editing, website pages, or ad
+                    campaigns. One-time/per-item charges apply to your first payment only;
+                    only monthly add-ons recur.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-[#F4F0FF] px-3 py-1 font-mono text-xs font-semibold text-[#6D28D9]">
+                  <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {estimate.selectedItems.length}{" "}
+                    {estimate.selectedItems.length === 1 ? "item" : "items"} in cart
+                  </span>
+                </span>
               </div>
 
               {CONFIGURATOR_CATEGORIES.map((category) => {
@@ -525,54 +566,123 @@ export function ProjectConfigurator({
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
                       {items.map((item) => {
-                        const checked = item.key in selectedItemsMap;
+                        const inCart = item.key in selectedItemsMap;
+                        const qty = inCart ? selectedItemsMap[item.key] ?? 1 : 1;
+                        const subtotalInr =
+                          item.pricingStatus === "priced" ? item.unitPriceInr * qty : 0;
+
                         return (
                           <div
                             key={item.key}
-                            onClick={() => toggleRequirement(item.key)}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                toggleRequirement(item.key);
-                              }
-                            }}
                             className={cn(
-                              "flex flex-col justify-between rounded-xl border p-4 text-left transition-colors cursor-pointer",
-                              checked
+                              "flex flex-col justify-between rounded-xl border p-4 text-left transition-colors",
+                              inCart
                                 ? "border-2 border-[#6D28D9] bg-[#F4F0FF]"
-                                : "border-[#E6E4F0] bg-[#FAF9FE] hover:border-[#6D28D9]/45"
+                                : "border-[#E6E4F0] bg-[#FAF9FE]"
                             )}
                           >
                             <div>
                               <div className="flex items-start justify-between gap-2">
-                                <span className="text-sm font-semibold text-[#111018]">
-                                  {item.label}
-                                </span>
-                                <span
-                                  className={cn(
-                                    "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border",
-                                    checked
-                                      ? "border-[#6D28D9] bg-[#6D28D9] text-white"
-                                      : "border-[#D1CCE6] bg-white"
-                                  )}
-                                >
-                                  {checked ? <Check className="h-3 w-3" /> : null}
-                                </span>
+                                <div>
+                                  <span className="text-sm font-semibold text-[#111018]">
+                                    {item.label}
+                                  </span>
+                                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                    <span className="rounded-full border border-[#E6E4F0] bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#6D28D9]">
+                                      {item.billingLabel}
+                                    </span>
+                                    {inCart ? (
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-[#6D28D9] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                                        <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                                        Selected
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                </div>
                               </div>
-                              <p className="mt-1.5 text-xs text-[#4A4958]">
+                              <p className="mt-2 text-xs text-[#4A4958]">
                                 {item.description}
                               </p>
                             </div>
 
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E4F0]/80 pt-2.5">
-                              <span className="font-mono text-xs font-bold text-[#6D28D9]">
-                                {item.pricingLabel}
-                              </span>
-                              <span className="text-[11px] text-[#717082]">
-                                To be quoted separately
-                              </span>
+                            <div className="mt-3 space-y-3 border-t border-[#E6E4F0]/80 pt-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <div>
+                                  <span className="font-mono text-sm font-bold text-[#111018]">
+                                    {item.pricingStatus === "priced"
+                                      ? formatInr(item.unitPriceInr)
+                                      : "Custom quotation"}
+                                    {item.billingType === "monthly" ? "/mo" : ""}
+                                  </span>
+                                  {item.pricingStatus === "priced" ? (
+                                    <span className="ml-1 text-[11px] text-[#717082]">
+                                      / {item.unitLabel}
+                                    </span>
+                                  ) : null}
+                                </div>
+                                {inCart && item.pricingStatus === "priced" ? (
+                                  <span className="font-mono text-xs font-semibold text-[#6D28D9]">
+                                    Subtotal: {formatInr(subtotalInr)}
+                                    {item.billingType === "monthly" ? "/mo" : ""}
+                                  </span>
+                                ) : null}
+                              </div>
+
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                {inCart && item.allowQuantity ? (
+                                  <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D1CCE6] bg-white px-1.5 py-0.5">
+                                    <button
+                                      type="button"
+                                      aria-label={`Decrease ${item.label} quantity`}
+                                      onClick={() =>
+                                        updateQuantity(item.key, -1, item.maxQuantity)
+                                      }
+                                      className="rounded p-1 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
+                                    >
+                                      <Minus className="h-3 w-3" />
+                                    </button>
+                                    <span className="min-w-[1.5rem] text-center font-mono text-xs font-semibold text-[#111018]">
+                                      {qty}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      aria-label={`Increase ${item.label} quantity`}
+                                      onClick={() =>
+                                        updateQuantity(item.key, 1, item.maxQuantity)
+                                      }
+                                      className="rounded p-1 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
+                                    >
+                                      <Plus className="h-3 w-3" />
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-[11px] text-[#717082]">
+                                    {item.pricingStatus === "requires_quotation"
+                                      ? "Quoted before work begins"
+                                      : "Select to set quantity"}
+                                  </span>
+                                )}
+
+                                {inCart ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => removeFromCart(item.key)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 cursor-pointer"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Remove</span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => addToCart(item.key)}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-[#6D28D9] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#5B21B6] cursor-pointer"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Add to Cart</span>
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </div>
                         );
@@ -703,21 +813,18 @@ export function ProjectConfigurator({
 
                 <div className="grid gap-3 sm:grid-cols-3 text-sm">
                   <div className="rounded-lg border border-[#E6E4F0] bg-white p-3.5">
-                    <p className="text-xs text-[#4A4958]">First Payment</p>
+                    <p className="text-xs text-[#4A4958]">STARKVEN First Payment</p>
                     <p className="mt-1 font-display text-xl font-bold text-[#111018]">
                       {formatInr(estimate.firstPaymentTotalInr)}
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#717082]">
-                      Setup ({formatInr(estimate.setupFeeInr)}) + Month 1 (
-                      {formatInr(estimate.monthlyFeeInr)})
-                      {estimate.domainFeeInr > 0
-                        ? ` + Domain (${formatInr(estimate.domainFeeInr)})`
+                      Setup ({formatInr(estimate.packageSetupFeeInr)}) + Month 1 (
+                      {formatInr(estimate.packageMonthlyFeeInr)})
+                      {estimate.addonsOneTimeInr > 0
+                        ? ` + One-time add-ons (${formatInr(estimate.addonsOneTimeInr)})`
                         : ""}
-                      {estimate.hostingMonthlyInr > 0
-                        ? ` + Hosting (${formatInr(estimate.hostingMonthlyInr)})`
-                        : ""}
-                      {estimate.adBudgetInr > 0
-                        ? ` + Ad spend (${formatInr(estimate.adBudgetInr)})`
+                      {estimate.addonsMonthlyInr > 0
+                        ? ` + Monthly add-ons (${formatInr(estimate.addonsMonthlyInr)})`
                         : ""}
                     </p>
                     {currency !== "INR" ? (
@@ -727,17 +834,14 @@ export function ProjectConfigurator({
                     ) : null}
                   </div>
                   <div className="rounded-lg border border-[#E6E4F0] bg-white p-3.5">
-                    <p className="text-xs text-[#4A4958]">Recurring Monthly</p>
+                    <p className="text-xs text-[#4A4958]">STARKVEN Recurring Monthly</p>
                     <p className="mt-1 font-display text-xl font-bold text-[#6D28D9]">
                       {formatInr(estimate.recurringMonthlyTotalInr)}/mo
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#717082]">
-                      Agency ({formatInr(estimate.monthlyFeeInr)})
-                      {estimate.hostingMonthlyInr > 0
-                        ? ` + Hosting (${formatInr(estimate.hostingMonthlyInr)})`
-                        : ""}
-                      {estimate.adBudgetInr > 0
-                        ? ` + Ad spend (${formatInr(estimate.adBudgetInr)})`
+                      Package ({formatInr(estimate.packageMonthlyFeeInr)})
+                      {estimate.addonsMonthlyInr > 0
+                        ? ` + Monthly add-ons (${formatInr(estimate.addonsMonthlyInr)})`
                         : ""}
                     </p>
                     {currency !== "INR" ? (
@@ -747,36 +851,64 @@ export function ProjectConfigurator({
                     ) : null}
                   </div>
                   <div className="rounded-lg border border-[#E6E4F0] bg-white p-3.5">
-                    <p className="text-xs text-[#4A4958]">Separate Ad Budget</p>
+                    <p className="text-xs text-[#4A4958]">Ad Budget (Separate)</p>
                     <p className="mt-1 font-display text-xl font-bold text-[#111018]">
                       {formatInr(estimate.adBudgetInr)}/mo
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#717082]">
-                      Paid directly to Meta / ad platform
+                      Paid directly to Meta (not STARKVEN revenue)
                     </p>
                   </div>
                 </div>
 
+                {(estimate.domainFeeInr > 0 || estimate.hostingMonthlyInr > 0) ? (
+                  <div className="rounded-lg border border-[#E6E4F0] bg-white px-4 py-3 text-xs text-[#4A4958]">
+                    <span className="font-semibold text-[#111018]">
+                      Third-Party Expenses (Separate):{" "}
+                    </span>
+                    {estimate.domainFeeInr > 0
+                      ? `Domain ${formatInr(estimate.domainFeeInr)} one-time`
+                      : ""}
+                    {estimate.domainFeeInr > 0 && estimate.hostingMonthlyInr > 0 ? " · " : ""}
+                    {estimate.hostingMonthlyInr > 0
+                      ? `Hosting ${formatInr(estimate.hostingMonthlyInr)}/mo`
+                      : ""}
+                  </div>
+                ) : null}
+
                 <div>
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4A4958]">
-                    Custom Services &amp; Add-Ons ({estimate.selectedItems.length})
+                    Selected Add-Ons Cart ({estimate.selectedItems.length})
                   </p>
                   {estimate.selectedItems.length === 0 ? (
                     <p className="mt-1 text-xs text-[#4A4958]">
-                      No additional custom services selected.
+                      No add-ons selected.
                     </p>
                   ) : (
                     <ul className="mt-2 space-y-1.5 text-xs">
                       {estimate.selectedItems.map((item) => (
                         <li
                           key={item.key}
-                          className="flex items-center justify-between gap-3 rounded-lg border border-[#E6E4F0] bg-white px-3 py-2"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6E4F0] bg-white px-3 py-2"
                         >
-                          <span className="font-medium text-[#111018]">
-                            {item.label}
-                          </span>
+                          <div>
+                            <span className="font-medium text-[#111018]">
+                              {item.label}
+                            </span>
+                            <span className="ml-2 font-mono text-[11px] text-[#717082]">
+                              ({item.billingLabel}
+                              {item.pricingStatus === "priced"
+                                ? ` · ${formatInr(item.unitPriceInr)} × ${item.quantity}`
+                                : ""}
+                              )
+                            </span>
+                          </div>
                           <span className="font-mono text-xs font-semibold text-[#6D28D9]">
-                            To be quoted separately
+                            {item.pricingStatus === "priced"
+                              ? `${formatInr(item.lineTotalInr)}${
+                                  item.billingType === "monthly" ? "/mo" : ""
+                                }`
+                              : "Custom quotation"}
                           </span>
                         </li>
                       ))}
@@ -905,11 +1037,12 @@ export function ProjectConfigurator({
           </div>
         </div>
 
-        {/* Light Theme Live Summary Panel */}
+        {/* Light Theme Live Cart & Scope Summary Panel */}
         <aside className="rounded-2xl border border-[#E6E4F0] bg-white p-6 xl:col-span-4 h-fit">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-              Live Scope Summary
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
+              <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Live Cart ({estimate.selectedItems.length})</span>
             </p>
             <select
               aria-label="Display currency"
@@ -927,44 +1060,119 @@ export function ProjectConfigurator({
           <h3 className="mt-1 font-display text-lg font-bold text-[#111018]">
             {estimate.packageName}
           </h3>
+          {estimate.packageId ? (
+            <p className="mt-0.5 text-[11px] text-[#4A4958]">
+              Includes 12 IG posts · 5 Reels/Shorts · 12 X posts/mo
+            </p>
+          ) : null}
 
-          <dl className="mt-5 space-y-3 border-t border-[#E6E4F0] pt-4 text-sm">
+          {/* Cart Items */}
+          <div className="mt-4 border-t border-[#E6E4F0] pt-4">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4A4958]">
+              Selected Add-Ons
+            </p>
+            {estimate.selectedItems.length === 0 ? (
+              <p className="mt-2 text-xs text-[#717082]">
+                No add-ons in cart yet.
+              </p>
+            ) : (
+              <ul className="mt-2 space-y-2">
+                {estimate.selectedItems.map((item) => (
+                  <li
+                    key={item.key}
+                    className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-2.5 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-[#111018]">{item.label}</p>
+                        <p className="text-[11px] text-[#717082]">
+                          {item.billingLabel}
+                          {item.pricingStatus === "priced"
+                            ? ` · ${formatInr(item.unitPriceInr)} × ${item.quantity}`
+                            : ""}
+                        </p>
+                      </div>
+                      <span className="font-mono font-bold text-[#6D28D9]">
+                        {item.pricingStatus === "priced"
+                          ? `${formatInr(item.lineTotalInr)}${
+                              item.billingType === "monthly" ? "/mo" : ""
+                            }`
+                          : "As quoted"}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      {item.allowQuantity ? (
+                        <div className="inline-flex items-center gap-1 rounded-md border border-[#D1CCE6] bg-white px-1 py-0.5">
+                          <button
+                            type="button"
+                            aria-label={`Decrease ${item.label} in cart`}
+                            onClick={() => updateQuantity(item.key, -1, item.maxQuantity)}
+                            className="rounded p-0.5 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="min-w-[1.25rem] text-center font-mono text-[11px] font-semibold text-[#111018]">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Increase ${item.label} in cart`}
+                            onClick={() => updateQuantity(item.key, 1, item.maxQuantity)}
+                            className="rounded p-0.5 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-[#717082]">Custom quote</span>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.label} from cart`}
+                        onClick={() => removeFromCart(item.key)}
+                        className="text-[11px] font-medium text-red-700 hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <dl className="mt-4 space-y-2.5 border-t border-[#E6E4F0] pt-4 text-sm">
             <div className="flex items-center justify-between">
-              <dt className="text-[#4A4958]">STARKVEN Setup</dt>
+              <dt className="text-[#4A4958]">Package Setup (One-Time)</dt>
               <dd className="font-semibold text-[#111018]">
-                {formatInr(estimate.setupFeeInr)}
+                {formatInr(estimate.packageSetupFeeInr)}
               </dd>
             </div>
+            {estimate.addonsOneTimeInr > 0 ? (
+              <div className="flex items-center justify-between">
+                <dt className="text-[#4A4958]">One-Time / Per-Item Add-Ons</dt>
+                <dd className="font-semibold text-[#111018]">
+                  {formatInr(estimate.addonsOneTimeInr)}
+                </dd>
+              </div>
+            ) : null}
             <div className="flex items-center justify-between">
-              <dt className="text-[#4A4958]">STARKVEN Monthly</dt>
+              <dt className="text-[#4A4958]">Package Monthly</dt>
               <dd className="font-semibold text-[#6D28D9]">
-                {formatInr(estimate.monthlyFeeInr)}/mo
+                {formatInr(estimate.packageMonthlyFeeInr)}/mo
               </dd>
             </div>
-            {estimate.domainFeeInr > 0 ? (
+            {estimate.addonsMonthlyInr > 0 ? (
               <div className="flex items-center justify-between">
-                <dt className="text-[#4A4958]">Domain (One-Time)</dt>
-                <dd className="font-medium text-[#111018]">
-                  {formatInr(estimate.domainFeeInr)}
+                <dt className="text-[#4A4958]">Recurring Monthly Add-Ons</dt>
+                <dd className="font-semibold text-[#6D28D9]">
+                  {formatInr(estimate.addonsMonthlyInr)}/mo
                 </dd>
               </div>
             ) : null}
-            {estimate.hostingMonthlyInr > 0 ? (
-              <div className="flex items-center justify-between">
-                <dt className="text-[#4A4958]">Hosting (Separate)</dt>
-                <dd className="font-medium text-[#111018]">
-                  {formatInr(estimate.hostingMonthlyInr)}/mo
-                </dd>
-              </div>
-            ) : null}
-            <div className="flex items-center justify-between">
-              <dt className="text-[#4A4958]">Ad Budget (Separate)</dt>
-              <dd className="font-medium text-[#111018]">
-                {formatInr(estimate.adBudgetInr)}/mo
-              </dd>
-            </div>
+
             <div className="flex items-center justify-between border-t border-[#E6E4F0] pt-3">
-              <dt className="font-semibold text-[#111018]">First Payment</dt>
+              <dt className="font-semibold text-[#111018]">First Payment (STARKVEN)</dt>
               <dd className="font-display text-lg font-bold text-[#111018]">
                 {formatInr(estimate.firstPaymentTotalInr)}
               </dd>
@@ -977,17 +1185,41 @@ export function ProjectConfigurator({
             </div>
           </dl>
 
-          <div className="mt-5 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4 text-xs text-[#4A4958]">
-            <p className="font-semibold text-[#111018]">
-              Custom Add-Ons Selected: {estimate.selectedItems.length}
-              {estimate.selectedItems.length > 0 ? " (Quoted separately)" : ""}
+          <div className="mt-4 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5 text-xs space-y-1.5">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4A4958]">
+              Separate Client Expenses (Not STARKVEN Revenue)
             </p>
-            <p className="mt-1">
+            <div className="flex items-center justify-between text-[#4A4958]">
+              <span>Meta Ad Budget</span>
+              <span className="font-semibold text-[#111018]">
+                {formatInr(estimate.adBudgetInr)}/mo
+              </span>
+            </div>
+            {estimate.domainFeeInr > 0 ? (
+              <div className="flex items-center justify-between text-[#4A4958]">
+                <span>Domain (One-Time)</span>
+                <span className="font-semibold text-[#111018]">
+                  {formatInr(estimate.domainFeeInr)}
+                </span>
+              </div>
+            ) : null}
+            {estimate.hostingMonthlyInr > 0 ? (
+              <div className="flex items-center justify-between text-[#4A4958]">
+                <span>Hosting (Monthly)</span>
+                <span className="font-semibold text-[#111018]">
+                  {formatInr(estimate.hostingMonthlyInr)}/mo
+                </span>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="mt-4 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5 text-xs text-[#4A4958]">
+            <p>
               {currency !== "INR" && exchangeRates?.available
                 ? `Converted from canonical INR via ${exchangeRates.source} (${exchangeRates.updatedAt ?? "cached"}).`
                 : currency !== "INR"
                 ? "Live exchange rates unavailable — displaying canonical INR."
-                : "Canonical INR pricing. Setup, monthly retainers, and third-party ad/domain/hosting costs are separated."}
+                : "Canonical INR pricing. One-time charges are excluded from recurring monthly totals."}
             </p>
           </div>
         </aside>

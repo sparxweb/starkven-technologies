@@ -53,27 +53,38 @@ export function validatePortalProjectRequest(
     errors.packageId = "Selected package does not match an approved STARKVEN package.";
   }
 
-  const normalizedItems: Array<{ key: string; quantity: number }> = [];
+  const qtyMap = new Map<string, number>();
   if (Array.isArray(payload.requirementItems) && payload.requirementItems.length > 0) {
     for (const raw of payload.requirementItems) {
       if (!raw || typeof raw.key !== "string") continue;
       const key = raw.key.trim();
       const opt = CONFIGURATOR_REQUIREMENT_OPTIONS.find((o) => o.key === key);
       if (!opt) continue;
-      normalizedItems.push({
-        key,
-        quantity: 1,
-      });
+      const rawQty =
+        typeof raw.quantity === "number" && Number.isFinite(raw.quantity)
+          ? Math.floor(raw.quantity)
+          : 1;
+      if (rawQty <= 0) continue;
+      const prevQty = qtyMap.get(key) ?? 0;
+      const clamped = opt.allowQuantity
+        ? Math.min(opt.maxQuantity, Math.max(1, prevQty + rawQty))
+        : 1;
+      qtyMap.set(key, clamped);
     }
   } else if (Array.isArray(payload.requirementKeys)) {
     for (const k of payload.requirementKeys) {
       if (typeof k !== "string") continue;
       const key = k.trim();
-      if (VALID_ITEM_KEYS.has(key) && !normalizedItems.some((item) => item.key === key)) {
-        normalizedItems.push({ key, quantity: 1 });
+      if (VALID_ITEM_KEYS.has(key) && !qtyMap.has(key)) {
+        qtyMap.set(key, 1);
       }
     }
   }
+
+  const normalizedItems = Array.from(qtyMap.entries()).map(([key, quantity]) => ({
+    key,
+    quantity,
+  }));
 
   const requirementKeys = normalizedItems.map((i) => i.key);
 

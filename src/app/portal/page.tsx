@@ -44,8 +44,9 @@ export default async function PortalOverviewPage() {
           Welcome to Your STARKVEN Workspace
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4A4958]">
-          Configure a new project package, add custom Website, Marketing, AI
-          Automation, or Data &amp; BI requirements, and track STARKVEN quotation reviews.
+          Configure a new project package, add Business Website, Social Media Content,
+          Reels/Shorts, or Instagram Advertising add-ons, and track STARKVEN quotation
+          reviews.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">

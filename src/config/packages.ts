@@ -26,13 +26,21 @@ export interface AgencyPackage {
   automationExecutionLimit: number | null;
 }
 
+export type AddonBillingType = "per_item" | "one_time" | "monthly" | "custom_quote";
+
 export interface CustomAddonOption {
   key: string;
   category: "content" | "website" | "advertising";
   label: string;
   description: string;
-  pricingLabel: "Request a Custom Quote";
-  pricingStatus: "requires_quotation";
+  billingType: AddonBillingType;
+  billingLabel: string;
+  unitLabel: string;
+  unitPriceInr: number;
+  allowQuantity: boolean;
+  maxQuantity: number;
+  pricingLabel: string;
+  pricingStatus: "priced" | "requires_quotation";
 }
 
 export const INTRO_OFFER_CONFIG = {
@@ -225,56 +233,101 @@ export const CUSTOM_ADDONS: readonly CustomAddonOption[] = [
     category: "content",
     label: "Additional Instagram Post",
     description: "Extra feed post creation and publishing beyond the 12 included monthly posts.",
-    pricingLabel: "Request a Custom Quote",
-    pricingStatus: "requires_quotation",
+    billingType: "per_item",
+    billingLabel: "Per post",
+    unitLabel: "post",
+    unitPriceInr: 250,
+    allowQuantity: true,
+    maxQuantity: 50,
+    pricingLabel: "₹250 / post",
+    pricingStatus: "priced",
   },
   {
     key: "addon-instagram-reel",
     category: "content",
-    label: "Additional Instagram Reel",
+    label: "Additional Instagram Reel Editing",
     description:
-      "Need more than 5 edited Reels per month? Extra Reel editing from client-supplied footage requires a custom quote.",
-    pricingLabel: "Request a Custom Quote",
-    pricingStatus: "requires_quotation",
+      "Extra Reel editing from client-supplied footage beyond the 5 included monthly Reels.",
+    billingType: "per_item",
+    billingLabel: "Per reel",
+    unitLabel: "reel",
+    unitPriceInr: 800,
+    allowQuantity: true,
+    maxQuantity: 30,
+    pricingLabel: "₹800 / reel",
+    pricingStatus: "priced",
   },
   {
     key: "addon-youtube-shorts",
     category: "content",
     label: "Additional YouTube Shorts Editing",
-    description: "Extra short-form vertical video editing and publishing beyond the 5 shared monthly videos.",
-    pricingLabel: "Request a Custom Quote",
-    pricingStatus: "requires_quotation",
+    description:
+      "Extra YouTube Shorts editing for separately requested videos only. Included Reels are republished as Shorts at no extra charge.",
+    billingType: "per_item",
+    billingLabel: "Per Short",
+    unitLabel: "Short",
+    unitPriceInr: 500,
+    allowQuantity: true,
+    maxQuantity: 30,
+    pricingLabel: "₹500 / Short",
+    pricingStatus: "priced",
   },
   {
     key: "addon-x-post",
     category: "content",
     label: "Additional X (Twitter) Post",
     description: "Extra X post creation and publishing beyond the 12 included monthly posts.",
-    pricingLabel: "Request a Custom Quote",
-    pricingStatus: "requires_quotation",
+    billingType: "per_item",
+    billingLabel: "Per post",
+    unitLabel: "post",
+    unitPriceInr: 150,
+    allowQuantity: true,
+    maxQuantity: 50,
+    pricingLabel: "₹150 / post",
+    pricingStatus: "priced",
   },
   {
     key: "addon-website-page",
     category: "website",
     label: "Additional Website Page",
-    description: "Extra page beyond your selected package limit (3, 5, or 8 pages).",
-    pricingLabel: "Request a Custom Quote",
-    pricingStatus: "requires_quotation",
-  },
-  {
-    key: "addon-custom-web-functionality",
-    category: "website",
-    label: "Custom Website Functionality",
-    description: "Custom booking flows, calculators, or specialized frontend features scoped before work begins.",
-    pricingLabel: "Request a Custom Quote",
-    pricingStatus: "requires_quotation",
+    description: "One-time extra page beyond your selected package limit (3, 5, or 8 pages).",
+    billingType: "one_time",
+    billingLabel: "One-time per page",
+    unitLabel: "page",
+    unitPriceInr: 1000,
+    allowQuantity: true,
+    maxQuantity: 25,
+    pricingLabel: "₹1,000 / page",
+    pricingStatus: "priced",
   },
   {
     key: "addon-instagram-ad-campaign",
     category: "advertising",
-    label: "Additional Instagram Advertising Campaign",
-    description: "Extra managed Instagram ad campaign beyond your package allowance (ad spend separate).",
-    pricingLabel: "Request a Custom Quote",
+    label: "Additional Instagram Ad Campaign Management",
+    description:
+      "Monthly management of an extra Instagram ad campaign beyond your package allowance (ad spend paid separately to Meta).",
+    billingType: "monthly",
+    billingLabel: "Monthly",
+    unitLabel: "campaign",
+    unitPriceInr: 1500,
+    allowQuantity: true,
+    maxQuantity: 10,
+    pricingLabel: "₹1,500 / mo",
+    pricingStatus: "priced",
+  },
+  {
+    key: "addon-custom-web-functionality",
+    category: "website",
+    label: "Custom Website Feature",
+    description:
+      "Custom booking flows, calculators, or specialized frontend features scoped and quoted separately before work begins.",
+    billingType: "custom_quote",
+    billingLabel: "As quoted",
+    unitLabel: "feature",
+    unitPriceInr: 0,
+    allowQuantity: false,
+    maxQuantity: 1,
+    pricingLabel: "Custom quotation",
     pricingStatus: "requires_quotation",
   },
 ];
