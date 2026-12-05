@@ -16,6 +16,8 @@ export default async function RequestProjectPage({
   const packageParam = typeof params.package === "string" ? params.package : null;
 
   const supabase = await createSupabaseServerClient();
+  let fullName = "";
+  let email = "";
   let businessName = "";
   let phone = "";
   let websiteUrl = "";
@@ -27,9 +29,11 @@ export default async function RequestProjectPage({
     if (user) {
       const { data: profile } = await supabase
         .from("profiles")
-        .select("business_name, phone, website_url")
+        .select("full_name, email, business_name, phone, website_url")
         .eq("id", user.id)
         .maybeSingle();
+      fullName = profile?.full_name ?? "";
+      email = profile?.email ?? user.email ?? "";
       businessName = profile?.business_name ?? "";
       phone = profile?.phone ?? "";
       websiteUrl = profile?.website_url ?? "";
@@ -39,6 +43,8 @@ export default async function RequestProjectPage({
   return (
     <ProjectConfigurator
       initialPackageSlug={packageParam}
+      defaultFullName={fullName}
+      defaultEmail={email}
       defaultBusinessName={businessName}
       defaultPhone={phone}
       defaultWebsiteUrl={websiteUrl}

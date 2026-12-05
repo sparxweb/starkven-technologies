@@ -67,14 +67,68 @@ test("validatePortalProjectRequest rejects invalid packages and empty custom sco
   assert.equal(invalidPkg.valid, false);
   assert.ok(invalidPkg.errors.packageId);
 
-  const missingBusiness = validatePortalProjectRequest({
-    packageId: "gold",
+  const missingEmail = validatePortalProjectRequest({
+    packageId: "launch",
+    fullName: "Ananya Rao",
+    email: "",
+    confirmationAccepted: true,
     status: "submitted",
-    businessName: "",
   });
-  assert.equal(missingBusiness.valid, false);
-  assert.ok(missingBusiness.errors.businessName);
+  assert.equal(missingEmail.valid, false);
+  assert.ok(missingEmail.errors.email);
 
+  const invalidEmail = validatePortalProjectRequest({
+    packageId: "launch",
+    fullName: "Ananya Rao",
+    email: "not-an-email",
+    confirmationAccepted: true,
+    status: "submitted",
+  });
+  assert.equal(invalidEmail.valid, false);
+  assert.ok(invalidEmail.errors.email);
+
+  const missingConfirmation = validatePortalProjectRequest({
+    packageId: "launch",
+    fullName: "Ananya Rao",
+    email: "Ananya.Rao@gmail.com",
+    confirmationAccepted: false,
+    status: "submitted",
+  });
+  assert.equal(missingConfirmation.valid, false);
+  assert.ok(missingConfirmation.errors.confirmationAccepted);
+
+  // Package-only with optional businessName & optional WhatsApp omitted
+  const packageOnly = validatePortalProjectRequest({
+    packageId: "launch",
+    fullName: "Ananya Rao",
+    email: "  Ananya.Rao@GMAIL.com ",
+    businessName: "",
+    phone: "",
+    confirmationAccepted: true,
+    idempotencyKey: "idem-launch-001",
+    status: "submitted",
+  });
+  assert.equal(packageOnly.valid, true);
+  assert.equal(packageOnly.sanitized?.email, "ananya.rao@gmail.com");
+  assert.equal(packageOnly.sanitized?.idempotencyKey, "idem-launch-001");
+  assert.equal(packageOnly.sanitized?.estimate.firstPaymentTotalInr, 9998);
+  assert.equal(packageOnly.sanitized?.estimate.recurringMonthlyTotalInr, 6999);
+
+  // One add-on
+  const oneAddon = validatePortalProjectRequest({
+    packageId: "growth",
+    requirementItems: [{ key: "addon-instagram-post", quantity: 2 }],
+    fullName: "Rohan Sharma",
+    email: "rohan@gmail.com",
+    confirmationAccepted: true,
+    status: "submitted",
+  });
+  assert.equal(oneAddon.valid, true);
+  assert.equal(oneAddon.sanitized?.estimate.addonsOneTimeInr, 500);
+  assert.equal(oneAddon.sanitized?.estimate.firstPaymentTotalInr, 15498);
+  assert.equal(oneAddon.sanitized?.estimate.recurringMonthlyTotalInr, 9999);
+
+  // Multiple add-ons + optional WhatsApp + price-tampering protection
   const valid = validatePortalProjectRequest({
     packageId: "gold",
     requirementItems: [
@@ -84,9 +138,12 @@ test("validatePortalProjectRequest rejects invalid packages and empty custom sco
     adBudgetInr: 20000,
     domainFeeInr: 999,
     hostingMonthlyInr: 499,
+    fullName: "Starkven Client",
+    email: "client@gmail.com",
     businessName: "Starkven Client Pvt Ltd",
     phone: "+91 9876543210",
     websiteUrl: "https://example.com",
+    confirmationAccepted: true,
     status: "submitted",
     // Simulate client price-tampering fields
     ...({ setupFeeInr: 1, monthlyFeeInr: 0 } as Record<string, unknown>),

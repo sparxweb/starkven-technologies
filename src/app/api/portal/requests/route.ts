@@ -1,6 +1,8 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
+import { sendQuotationSubmissionEmails } from "@/lib/email/quotations";
 import { validatePortalProjectRequest } from "@/lib/validation/portal-request";
 
 function formatRequestDbError(error: {
@@ -9,6 +11,15 @@ function formatRequestDbError(error: {
 }) {
   const code = error.code ?? "UNKNOWN";
   const msg = (error.message ?? "").toLowerCase();
+
+  if (code === "PGRST202" || code === "42883" || msg.includes("create_v1_quotation_atomic")) {
+    return {
+      status: 503,
+      code: "MIGRATION_REQUIRED",
+      message:
+        "Quotation workflow migration 006 is required. Please execute supabase/migrations/006_v1_quotation_billing_and_invoices.sql in Supabase SQL Editor.",
+    };
+  }
 
   if (code === "PGRST205" || msg.includes("could not find the table")) {
     return {
@@ -166,41 +177,89 @@ export async function POST(request: Request) {
     packageId,
     adBudgetInr,
     adBudgetNote,
+    fullName,
+    email,
     businessName,
     phone,
     websiteUrl,
     notes,
+    idempotencyKey,
     status,
     estimate,
   } = validation.sanitized;
 
-  const { data: createdRequest, error: insertError } = await supabase
-    .from("project_requests")
-    .insert({
-      customer_id: user.id,
+  const quoteRef = `SVQ-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${randomBytes(3).toString("hex").toUpperCase()}`;
+
+  const atomicPayload = {
+    status,
+    idempotency_key: idempotencyKey,
+    quote_ref: quoteRef,
+    package_id: packageId,
+    package_name: estimate.packageName,
+    setup_fee_inr: estimate.setupFeeInr,
+    monthly_fee_inr: estimate.monthlyFeeInr,
+    package_setup_fee_inr: estimate.packageSetupFeeInr,
+    package_monthly_fee_inr: estimate.packageMonthlyFeeInr,
+    addons_one_time_inr: estimate.addonsOneTimeInr,
+    addons_monthly_inr: estimate.addonsMonthlyInr,
+    first_payment_total_inr: estimate.firstPaymentTotalInr,
+    recurring_monthly_total_inr: estimate.recurringMonthlyTotalInr,
+    ad_budget_inr: adBudgetInr,
+    ad_budget_note: adBudgetNote,
+    requires_custom_quotation: estimate.requiresCustomQuotation,
+    business_name: businessName,
+    phone,
+    website_url: websiteUrl,
+    notes,
+    contact_json: {
+      full_name: fullName,
+      email,
+      phone,
+    },
+    business_json: {
+      business_name: businessName,
+      website_url: websiteUrl,
+    },
+    project_json: {
       package_id: packageId,
       package_name: estimate.packageName,
-      status,
-      setup_fee_inr: estimate.setupFeeInr,
-      monthly_fee_inr: estimate.monthlyFeeInr,
+      notes,
+      requires_custom_quotation: estimate.requiresCustomQuotation,
+    },
+    budget_json: {
       ad_budget_inr: adBudgetInr,
       ad_budget_note: adBudgetNote,
-      requires_custom_quotation: estimate.requiresCustomQuotation,
-      business_name: businessName,
-      phone,
-      website_url: websiteUrl,
-      notes,
-    })
-    .select("*")
-    .single();
+      domain_fee_inr: estimate.domainFeeInr,
+      hosting_monthly_inr: estimate.hostingMonthlyInr,
+    },
+    items: estimate.selectedItems.map((item) => ({
+      category: item.category,
+      item_key: item.key,
+      item_label: item.quantity > 1 ? `${item.label} × ${item.quantity}` : item.label,
+      service_name: item.label,
+      service_description: item.description,
+      billing_type: item.billingType,
+      pricing_status: item.pricingStatus,
+      quantity: item.quantity,
+      unit_price_inr: item.unitPriceInr,
+      setup_fee_inr: item.lineOneTimeInr,
+      monthly_fee_inr: item.lineMonthlyInr,
+      line_total_inr: item.lineTotalInr,
+    })),
+  };
 
-  if (insertError || !createdRequest) {
-    console.error("[portal/requests POST insert]", {
+  const { data: rpcResult, error: rpcError } = await supabase.rpc(
+    "create_v1_quotation_atomic",
+    { p_payload: atomicPayload }
+  );
+
+  if (rpcError || !rpcResult) {
+    console.error("[portal/requests POST atomic]", {
       userId: user.id,
-      code: insertError?.code,
-      message: insertError?.message,
+      code: rpcError?.code,
+      message: rpcError?.message,
     });
-    const mapped = formatRequestDbError(insertError ?? {});
+    const mapped = formatRequestDbError(rpcError ?? {});
     return NextResponse.json(
       {
         ok: false,
@@ -211,46 +270,54 @@ export async function POST(request: Request) {
     );
   }
 
-  if (estimate.selectedItems.length > 0) {
-    const itemsToInsert = estimate.selectedItems.map((item) => ({
-      request_id: createdRequest.id,
-      customer_id: user.id,
-      category: item.category,
-      item_key: item.key,
-      item_label: item.quantity > 1 ? `${item.label} × ${item.quantity}` : item.label,
-      pricing_status: item.pricingStatus,
-      setup_fee_inr: item.lineOneTimeInr,
-      monthly_fee_inr: item.lineMonthlyInr,
-    }));
+  const resultObj = rpcResult as {
+    duplicate?: boolean;
+    request?: { id: string } | null;
+    quotation?: { id: string; quote_ref: string; created_at?: string } | null;
+    items?: unknown[];
+  };
 
-    const { error: itemsError } = await supabase
-      .from("project_request_items")
-      .insert(itemsToInsert);
+  let emailStatus: {
+    manager: { status: string; recipient: string; error: string | null };
+    client: { status: string; recipient: string; error: string | null };
+  } | null = null;
 
-    if (itemsError) {
-      console.error("[portal/requests POST items]", {
-        userId: user.id,
-        requestId: createdRequest.id,
-        code: itemsError.code,
-        message: itemsError.message,
-      });
-      return NextResponse.json(
-        {
-          ok: false,
-          code: "ITEMS_INSERT_FAILED",
-          message: "Unable to save additional scope items for this request.",
-        },
-        { status: 500 }
-      );
-    }
+  if (status === "submitted" && !resultObj.duplicate && resultObj.quotation) {
+    const outcomes = await sendQuotationSubmissionEmails({
+      quoteRef: resultObj.quotation.quote_ref || quoteRef,
+      submittedAtIso: resultObj.quotation.created_at || new Date().toISOString(),
+      fullName,
+      email,
+      businessName,
+      phone,
+      websiteUrl,
+      notes,
+      estimate,
+    });
+    emailStatus = {
+      manager: {
+        status: outcomes.manager.status,
+        recipient: outcomes.manager.recipient,
+        error: outcomes.manager.error,
+      },
+      client: {
+        status: outcomes.client.status,
+        recipient: outcomes.client.recipient,
+        error: outcomes.client.error,
+      },
+    };
   }
 
   return NextResponse.json(
     {
       ok: true,
-      request: createdRequest,
+      duplicate: Boolean(resultObj.duplicate),
+      request: resultObj.request ?? null,
+      quotation: resultObj.quotation ?? null,
+      items: resultObj.items ?? [],
       estimate,
+      emailStatus,
     },
-    { status: 201 }
+    { status: resultObj.duplicate ? 200 : 201 }
   );
 }

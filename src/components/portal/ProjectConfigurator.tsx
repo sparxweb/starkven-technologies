@@ -11,6 +11,7 @@ import {
   Loader2,
   Minus,
   Plus,
+  Printer,
   RotateCcw,
   ShoppingCart,
   Trash2,
@@ -39,6 +40,8 @@ const STEPS = [
 
 interface ProjectConfiguratorProps {
   initialPackageSlug?: string | null;
+  defaultFullName?: string;
+  defaultEmail?: string;
   defaultBusinessName?: string;
   defaultPhone?: string;
   defaultWebsiteUrl?: string;
@@ -139,6 +142,8 @@ function subscribeConfiguratorDraft(listener: () => void) {
 
 export function ProjectConfigurator({
   initialPackageSlug = null,
+  defaultFullName = "",
+  defaultEmail = "",
   defaultBusinessName = "",
   defaultPhone = "",
   defaultWebsiteUrl = "",
@@ -209,15 +214,28 @@ export function ProjectConfigurator({
     updateConfiguratorDraft((prev) => ({ ...prev, adBudgetNote: note }));
   };
 
+  const [fullName, setFullName] = useState(defaultFullName);
+  const [email, setEmail] = useState(defaultEmail);
   const [businessName, setBusinessName] = useState(defaultBusinessName);
   const [phone, setPhone] = useState(defaultPhone);
   const [websiteUrl, setWebsiteUrl] = useState(defaultWebsiteUrl);
   const [notes, setNotes] = useState("");
+  const [confirmationAccepted, setConfirmationAccepted] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  const idempotencyKeyRef = useRef<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
-  const [submittedRequestId, setSubmittedRequestId] = useState<string | null>(null);
+  const [submittedResult, setSubmittedResult] = useState<{
+    requestId: string;
+    quoteRef: string | null;
+    submittedAt: string;
+    status: "draft" | "submitted";
+    emailStatus?: {
+      manager: { status: string; recipient: string; error: string | null };
+      client: { status: string; recipient: string; error: string | null };
+    } | null;
+  } | null>(null);
 
   const requirementItems = useMemo(
     () =>
@@ -283,8 +301,10 @@ export function ProjectConfigurator({
     setOverridePackageId(null);
     updateConfiguratorDraft(() => ({ ...DEFAULT_DRAFT }));
     setNotes("");
+    setConfirmationAccepted(false);
     setErrorMessage("");
-    setSubmittedRequestId(null);
+    setSubmittedResult(null);
+    idempotencyKeyRef.current = null;
     try {
       sessionStorage.removeItem(DRAFT_STORAGE_KEY);
     } catch {
@@ -301,9 +321,31 @@ export function ProjectConfigurator({
       return;
     }
 
-    if (status === "submitted" && businessName.trim().length < 2) {
-      setErrorMessage("Please enter your business or brand name before submitting.");
-      return;
+    if (status === "submitted") {
+      if (fullName.trim().length < 2) {
+        setErrorMessage("Please enter your full name before submitting.");
+        return;
+      }
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedEmail)) {
+        setErrorMessage(
+          "Please enter a valid Gmail or email address so we can send payment instructions and receipts."
+        );
+        return;
+      }
+      if (!confirmationAccepted) {
+        setErrorMessage(
+          "Please confirm that this is an unpaid quotation request for review, not a payment receipt."
+        );
+        return;
+      }
+    }
+
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `req_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
     }
 
     submittingRef.current = true;
@@ -319,10 +361,14 @@ export function ProjectConfigurator({
           domainFeeInr,
           hostingMonthlyInr,
           adBudgetNote,
+          fullName,
+          email,
           businessName,
           phone,
           websiteUrl,
           notes,
+          confirmationAccepted,
+          idempotencyKey: idempotencyKeyRef.current,
           status,
         }),
       });
@@ -331,7 +377,12 @@ export function ProjectConfigurator({
         ok?: boolean;
         message?: string;
         errors?: Record<string, string>;
-        request?: { id: string };
+        request?: { id: string; created_at?: string };
+        quotation?: { id: string; quote_ref: string; created_at?: string } | null;
+        emailStatus?: {
+          manager: { status: string; recipient: string; error: string | null };
+          client: { status: string; recipient: string; error: string | null };
+        } | null;
       };
 
       if (!response.ok || !payload.ok) {
@@ -346,7 +397,17 @@ export function ProjectConfigurator({
         return;
       }
 
-      setSubmittedRequestId(payload.request?.id ?? "saved");
+      setSubmittedResult({
+        requestId: payload.request?.id ?? payload.quotation?.id ?? "saved",
+        quoteRef: payload.quotation?.quote_ref ?? null,
+        submittedAt:
+          payload.quotation?.created_at ??
+          payload.request?.created_at ??
+          new Date().toISOString(),
+        status,
+        emailStatus: payload.emailStatus ?? null,
+      });
+      idempotencyKeyRef.current = null;
       router.refresh();
     } catch {
       setErrorMessage("Network error while submitting request. Please try again.");
@@ -356,21 +417,138 @@ export function ProjectConfigurator({
     }
   }
 
-  if (submittedRequestId) {
+  if (submittedResult) {
+    const emailNotice =
+      submittedResult.emailStatus?.client.status === "sent"
+        ? `Acknowledgement sent to ${submittedResult.emailStatus.client.recipient}.`
+        : submittedResult.emailStatus?.client.status === "skipped_unconfigured"
+        ? "Quotation saved in Supabase. Live email delivery is pending RESEND_API_KEY configuration on the server."
+        : submittedResult.emailStatus?.client.status === "failed"
+        ? `Quotation saved in Supabase, but email delivery failed (${submittedResult.emailStatus.client.error ?? "provider error"}).`
+        : null;
+
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-white p-8 shadow-xs">
-        <div className="flex items-center gap-2.5 text-emerald-700">
-          <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-          <h2 className="font-display text-2xl font-bold text-[#111018]">
-            Project Request Saved
-          </h2>
+      <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E6E4F0] pb-5">
+          <div>
+            <div className="flex items-center gap-2 text-emerald-700">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider">
+                {submittedResult.status === "draft"
+                  ? "Draft Saved"
+                  : "Quotation Request Submitted"}
+              </span>
+            </div>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[#111018]">
+              STARKVEN Technologies — Quotation
+            </h2>
+            <p className="mt-1 text-xs text-[#4A4958]">
+              {submittedResult.quoteRef ? (
+                <>
+                  Quotation Ref:{" "}
+                  <strong className="font-mono text-[#111018]">
+                    {submittedResult.quoteRef}
+                  </strong>{" "}
+                  ·{" "}
+                </>
+              ) : null}
+              Date:{" "}
+              {new Date(submittedResult.submittedAt).toLocaleDateString("en-IN", {
+                dateStyle: "medium",
+              })}
+            </p>
+          </div>
+          <span className="rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 font-mono text-xs font-bold uppercase text-amber-900">
+            Payment Status: UNPAID
+          </span>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-[#4A4958]">
-          Your configured scope for <strong>{estimate.packageName}</strong> has been
-          recorded in your STARKVEN workspace (Reference:{" "}
-          <code className="font-mono text-xs">{submittedRequestId}</code>).
+
+        <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4 text-xs">
+          <div className="space-y-1">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
+              Client Details
+            </p>
+            <p className="font-semibold text-[#111018]">{fullName || "Customer"}</p>
+            <p className="text-[#4A4958]">{email}</p>
+            {businessName ? <p className="text-[#4A4958]">{businessName}</p> : null}
+            {phone ? <p className="text-[#4A4958]">WhatsApp/Phone: {phone}</p> : null}
+          </div>
+          <div className="space-y-1">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
+              Selected Package
+            </p>
+            <p className="font-semibold text-[#111018]">{estimate.packageName}</p>
+            <p className="text-[#4A4958]">
+              Setup: {formatInr(estimate.packageSetupFeeInr)} · Monthly:{" "}
+              {formatInr(estimate.packageMonthlyFeeInr)}/mo
+            </p>
+          </div>
+        </div>
+
+        {estimate.selectedItems.length > 0 ? (
+          <div>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4A4958]">
+              Itemized Add-Ons
+            </p>
+            <ul className="mt-2 space-y-1.5 text-xs">
+              {estimate.selectedItems.map((item) => (
+                <li
+                  key={item.key}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E4F0] px-3 py-2"
+                >
+                  <span className="text-[#111018]">
+                    <strong>{item.label}</strong> ({item.billingLabel} × {item.quantity})
+                  </span>
+                  <span className="font-mono font-semibold text-[#6D28D9]">
+                    {item.pricingStatus === "priced"
+                      ? `${formatInr(item.lineTotalInr)}${
+                          item.billingType === "monthly" ? "/mo" : ""
+                        }`
+                      : "Custom quotation"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <div className="grid gap-3 sm:grid-cols-3 text-sm">
+          <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5">
+            <p className="text-xs text-[#4A4958]">First Payment (STARKVEN)</p>
+            <p className="mt-1 font-display text-xl font-bold text-[#111018]">
+              {formatInr(estimate.firstPaymentTotalInr)}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5">
+            <p className="text-xs text-[#4A4958]">Recurring Monthly</p>
+            <p className="mt-1 font-display text-xl font-bold text-[#6D28D9]">
+              {formatInr(estimate.recurringMonthlyTotalInr)}/mo
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5">
+            <p className="text-xs text-[#4A4958]">Meta Ad Budget (Separate)</p>
+            <p className="mt-1 font-display text-xl font-bold text-[#111018]">
+              {formatInr(estimate.adBudgetInr)}/mo
+            </p>
+          </div>
+        </div>
+
+        <p className="text-xs text-[#4A4958]">
+          Applicable taxes will be handled according to tax requirements. STARKVEN will
+          review your quotation and send manual payment instructions before billing begins.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+
+        {emailNotice ? (
+          <div className="rounded-xl border border-[#D1CCE6] bg-[#F4F0FF] p-3.5 text-xs text-[#111018]">
+            {emailNotice}
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap gap-3 print:hidden">
+          <Button type="button" variant="outline" size="md" onClick={() => window.print()}>
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            <span>Print / Download Quotation</span>
+          </Button>
           <Button href="/portal/requests" size="md">
             View My Requests
           </Button>
@@ -924,25 +1102,44 @@ export function ProjectConfigurator({
             <div className="space-y-4">
               <div>
                 <h2 className="font-display text-xl font-bold text-[#111018]">
-                  Step 5 — Business Context &amp; Submit
+                  Step 5 — Client Details &amp; Submit Quotation Request
                 </h2>
                 <p className="mt-1 text-sm text-[#4A4958]">
-                  Provide your business details and any notes so STARKVEN can review your
-                  request and prepare your final scope.
+                  Provide your name and email address so STARKVEN can send your
+                  acknowledgement, payment instructions, and paid receipt.
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="Business / Brand Name"
+                  label="Full Name"
+                  name="fullName"
+                  placeholder="Your full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
+                <Input
+                  label="Gmail / Email Address"
+                  name="email"
+                  type="email"
+                  placeholder="you@gmail.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="Business / Brand Name (Optional)"
                   name="businessName"
                   placeholder="Your company name"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  required
                 />
                 <Input
-                  label="Phone / WhatsApp (Optional)"
+                  label="WhatsApp / Phone Number (Optional)"
                   name="phone"
                   type="tel"
                   placeholder="+91 98765 43210"
@@ -977,6 +1174,20 @@ export function ProjectConfigurator({
                 />
               </div>
 
+              <label className="flex items-start gap-3 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5 text-xs text-[#111018] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={confirmationAccepted}
+                  onChange={(e) => setConfirmationAccepted(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-[#D1CCE6] text-[#6D28D9] focus:ring-[#6D28D9]"
+                />
+                <span>
+                  I understand this submission creates an <strong>unpaid quotation</strong>{" "}
+                  for STARKVEN review, not a payment receipt. Payment instructions will be
+                  sent separately to my email address.
+                </span>
+              </label>
+
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Button
                   type="button"
@@ -987,7 +1198,7 @@ export function ProjectConfigurator({
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      <span>Submitting Request...</span>
+                      <span>Submitting Quotation...</span>
                     </>
                   ) : (
                     <span>Submit Project Request</span>

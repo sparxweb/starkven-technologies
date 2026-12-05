@@ -14,10 +14,14 @@ export interface PortalProjectRequestInput {
   domainFeeInr?: number;
   hostingMonthlyInr?: number;
   adBudgetNote?: string;
+  fullName?: string;
+  email?: string;
   businessName?: string;
   phone?: string;
   websiteUrl?: string;
   notes?: string;
+  confirmationAccepted?: boolean;
+  idempotencyKey?: string;
   status?: "draft" | "submitted";
 }
 
@@ -30,16 +34,20 @@ export interface PortalProjectRequestValidationResult {
     requirementItems: Array<{ key: string; quantity: number }>;
     adBudgetInr: number;
     adBudgetNote: string;
+    fullName: string;
+    email: string;
     businessName: string;
     phone: string;
     websiteUrl: string;
     notes: string;
+    idempotencyKey: string | null;
     status: "draft" | "submitted";
     estimate: ProjectEstimateResult;
   };
 }
 
 const VALID_ITEM_KEYS = new Set(CONFIGURATOR_REQUIREMENT_OPTIONS.map((i) => i.key));
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function validatePortalProjectRequest(
   payload: PortalProjectRequestInput
@@ -109,6 +117,15 @@ export function validatePortalProjectRequest(
       ? Math.round(payload.hostingMonthlyInr)
       : 0;
 
+  const fullName =
+    typeof payload.fullName === "string" ? payload.fullName.trim().slice(0, 120) : "";
+  const email =
+    typeof payload.email === "string" ? payload.email.trim().toLowerCase().slice(0, 160) : "";
+  const idempotencyKey =
+    typeof payload.idempotencyKey === "string" && payload.idempotencyKey.trim().length > 0
+      ? payload.idempotencyKey.trim().slice(0, 128)
+      : null;
+
   const businessName =
     typeof payload.businessName === "string" ? payload.businessName.trim().slice(0, 140) : "";
   const phone = typeof payload.phone === "string" ? payload.phone.trim().slice(0, 32) : "";
@@ -139,8 +156,21 @@ export function validatePortalProjectRequest(
 
   const status: "draft" | "submitted" = payload.status === "draft" ? "draft" : "submitted";
 
-  if (status === "submitted" && businessName.length < 2) {
-    errors.businessName = "Please enter your business or brand name before submitting.";
+  if (status === "submitted") {
+    if (fullName.length < 2) {
+      errors.fullName = "Please enter your full name before submitting.";
+    }
+    if (!email) {
+      errors.email = "Please enter your Gmail or email address so we can send payment instructions and receipts.";
+    } else if (!EMAIL_REGEX.test(email)) {
+      errors.email = "Please enter a valid email address (for example, name@gmail.com).";
+    }
+    if (payload.confirmationAccepted !== true) {
+      errors.confirmationAccepted =
+        "Please confirm that this is an unpaid quotation request for review, not a payment receipt.";
+    }
+  } else if (email && !EMAIL_REGEX.test(email)) {
+    errors.email = "Please enter a valid email address.";
   }
 
   if (Object.keys(errors).length > 0) {
@@ -164,10 +194,13 @@ export function validatePortalProjectRequest(
       requirementItems: normalizedItems,
       adBudgetInr: estimate.adBudgetInr,
       adBudgetNote,
+      fullName,
+      email,
       businessName,
       phone,
       websiteUrl,
       notes,
+      idempotencyKey,
       status,
       estimate,
     },

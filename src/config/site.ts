@@ -14,10 +14,10 @@ export const SITE_CONFIG = {
   location: "Hyderabad, India — Serving India & International Clients",
   email: STARKVEN_CONTACT_EMAIL,
   socialLinks: [
-    { label: "Instagram", href: "https://instagram.com", note: "Profile link configurable in Admin" },
-    { label: "YouTube", href: "https://youtube.com", note: "Channel link configurable in Admin" },
-    { label: "X", href: "https://x.com", note: "Profile link configurable in Admin" },
-    { label: "LinkedIn", href: "https://linkedin.com", note: "Company link configurable in Admin" },
+    { label: "Instagram", href: "https://www.instagram.com/starkventech/", note: "Profile link configurable in Admin" },
+    { label: "YouTube", href: "https://www.youtube.com/@STARKVEN", note: "Channel link configurable in Admin" },
+    { label: "X", href: "https://x.com/starkventech", note: "Profile link configurable in Admin" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/starkven-tech-b5122a454/", note: "Company link configurable in Admin" },
   ],
 } as const;
 
