@@ -228,6 +228,7 @@ export function ProjectConfigurator({
   const [errorMessage, setErrorMessage] = useState("");
   const [submittedResult, setSubmittedResult] = useState<{
     requestId: string;
+    quotationId: string | null;
     quoteRef: string | null;
     submittedAt: string;
     status: "draft" | "submitted";
@@ -399,6 +400,7 @@ export function ProjectConfigurator({
 
       setSubmittedResult({
         requestId: payload.request?.id ?? payload.quotation?.id ?? "saved",
+        quotationId: payload.quotation?.id ?? null,
         quoteRef: payload.quotation?.quote_ref ?? null,
         submittedAt:
           payload.quotation?.created_at ??
@@ -420,11 +422,11 @@ export function ProjectConfigurator({
   if (submittedResult) {
     const emailNotice =
       submittedResult.emailStatus?.client.status === "sent"
-        ? `Acknowledgement sent to ${submittedResult.emailStatus.client.recipient}.`
+        ? `Quotation saved. Acknowledgement email accepted by Resend for ${submittedResult.emailStatus.client.recipient}.`
         : submittedResult.emailStatus?.client.status === "skipped_unconfigured"
-        ? "Quotation saved in Supabase. Live email delivery is pending RESEND_API_KEY configuration on the server."
+        ? "Quotation saved successfully. Email delivery is pending configuration."
         : submittedResult.emailStatus?.client.status === "failed"
-        ? `Quotation saved in Supabase, but email delivery failed (${submittedResult.emailStatus.client.error ?? "provider error"}).`
+        ? `Quotation saved successfully, but email delivery failed (${submittedResult.emailStatus.client.error ?? "provider error"}).`
         : null;
 
     return (
@@ -544,14 +546,28 @@ export function ProjectConfigurator({
           </div>
         ) : null}
 
-        <div className="flex flex-wrap gap-3 print:hidden">
-          <Button type="button" variant="outline" size="md" onClick={() => window.print()}>
-            <Printer className="h-4 w-4" aria-hidden="true" />
-            <span>Print / Download Quotation</span>
-          </Button>
+        <div className="flex flex-wrap gap-3">
+          {submittedResult.quotationId ? (
+            <a
+              href={`/api/portal/quotations/${submittedResult.quotationId}/pdf`}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D1CCE6] bg-white px-5 py-2.5 text-sm font-semibold text-[#111018] transition-colors hover:border-[#6D28D9] hover:text-[#6D28D9]"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              <span>Download Quotation PDF</span>
+            </a>
+          ) : null}
           <Button href="/portal/requests" size="md">
             View My Requests
           </Button>
+          {submittedResult.quotationId ? (
+            <Button
+              href={`/portal/requests/${submittedResult.quotationId}`}
+              variant="outline"
+              size="md"
+            >
+              View Quotation Details
+            </Button>
+          ) : null}
           <Button type="button" variant="outline" size="md" onClick={handleReset}>
             Configure Another Project
           </Button>

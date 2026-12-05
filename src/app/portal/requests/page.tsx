@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight, FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/Button";
+import {
+  formatInr,
+  getPaymentStatusDisplay,
+  getStatusBadgeClasses,
+} from "@/lib/billing/status";
 
 export const metadata: Metadata = {
-  title: "My Project Requests",
+  title: "My Quotations & Requests",
   robots: { index: false, follow: false },
 };
-
-function formatInr(amount: number) {
-  return `₹${amount.toLocaleString("en-IN")}`;
-}
 
 export default async function PortalRequestsPage() {
   const supabase = await createSupabaseServerClient();
@@ -20,94 +23,162 @@ export default async function PortalRequestsPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: requests } = await supabase
-    .from("project_requests")
-    .select("*, project_request_items(*)")
-    .eq("customer_id", user.id)
-    .order("created_at", { ascending: false });
+  const [{ data: quotations }, { data: invoices }, { data: drafts }] = await Promise.all([
+    supabase
+      .from("quotation_requests")
+      .select("*, quotation_items(*)")
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("invoices")
+      .select("id, quotation_id, billing_id, amount_received_inr")
+      .eq("customer_id", user.id),
+    supabase
+      .from("project_requests")
+      .select("id, package_name, status, setup_fee_inr, monthly_fee_inr, created_at")
+      .eq("customer_id", user.id)
+      .eq("status", "draft")
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const invoiceByQuoteId = new Map(
+    (invoices ?? []).map((inv) => [inv.quotation_id, inv])
+  );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E6E4F0] bg-white p-6">
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-            Submitted &amp; Saved Scopes
+            Quotations &amp; Billing Status
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold text-[#111018]">
-            My Project Requests
+            My Project Quotations
           </h1>
         </div>
-        <Button href="/portal/request-project" size="sm">
-          New Project Request
-        </Button>
+        <div className="flex flex-wrap gap-2.5">
+          <Button href="/portal/invoices" variant="outline" size="sm">
+            Invoices &amp; Receipts
+          </Button>
+          <Button href="/portal/request-project" size="sm">
+            New Quotation Request
+          </Button>
+        </div>
       </div>
 
-      {requests && requests.length > 0 ? (
+      {quotations && quotations.length > 0 ? (
         <div className="space-y-4">
-          {requests.map((req) => {
-            const items = Array.isArray(req.project_request_items)
-              ? req.project_request_items
-              : [];
+          {quotations.map((q) => {
+            const items = Array.isArray(q.quotation_items) ? q.quotation_items : [];
+            const project = (q.project_json ?? {}) as { package_name?: string };
+            const budget = (q.budget_json ?? {}) as { ad_budget_inr?: number };
+            const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status);
+            const invoice = invoiceByQuoteId.get(q.id);
+
             return (
               <article
-                key={req.id}
-                className="rounded-2xl border border-[#E6E4F0] bg-white p-6"
+                key={q.id}
+                className="rounded-2xl border border-[#E6E4F0] bg-white p-6 space-y-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E4F0] pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E6E4F0] pb-4">
                   <div>
-                    <h2 className="font-display text-lg font-bold text-[#111018]">
-                      {req.package_name || "Custom Scope"}
+                    <p className="font-mono text-xs font-bold text-[#6D28D9]">
+                      {q.quote_ref}
+                    </p>
+                    <h2 className="mt-0.5 font-display text-lg font-bold text-[#111018]">
+                      {project.package_name || "Custom Scope"}
                     </h2>
                     <p className="text-xs text-[#4A4958]">
-                      {req.business_name || "No business name"} · Created{" "}
-                      {new Date(req.created_at).toLocaleDateString("en-IN")}
+                      Submitted{" "}
+                      {new Date(q.created_at).toLocaleDateString("en-IN", {
+                        dateStyle: "medium",
+                      })}
+                      {invoice ? (
+                        <>
+                          {" · "}Billing ID:{" "}
+                          <strong className="font-mono text-emerald-800">
+                            {invoice.billing_id}
+                          </strong>
+                        </>
+                      ) : null}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {req.requires_custom_quotation ? (
-                      <span className="rounded-full bg-[#F4F0FF] px-3 py-1 font-mono text-[10px] font-semibold text-[#6D28D9]">
-                        Requires STARKVEN quotation
-                      </span>
-                    ) : null}
-                    <span className="rounded-full border border-[#D1CCE6] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#111018]">
-                      {req.status}
-                    </span>
-                  </div>
+                  <span
+                    className={`rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase ${getStatusBadgeClasses(
+                      statusInfo.tone
+                    )}`}
+                  >
+                    {statusInfo.label}
+                  </span>
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
+                <div className="grid gap-3 sm:grid-cols-3 text-sm">
                   <div className="rounded-xl bg-[#FAF9FE] p-3">
-                    <p className="text-xs text-[#4A4958]">Setup Fee</p>
+                    <p className="text-xs text-[#4A4958]">First Payment (STARKVEN)</p>
                     <p className="font-bold text-[#111018]">
-                      {formatInr(req.setup_fee_inr)}
+                      {formatInr(q.first_month_total_inr)}
                     </p>
                   </div>
                   <div className="rounded-xl bg-[#FAF9FE] p-3">
-                    <p className="text-xs text-[#4A4958]">Monthly Fee</p>
+                    <p className="text-xs text-[#4A4958]">Recurring Monthly</p>
                     <p className="font-bold text-[#6D28D9]">
-                      {formatInr(req.monthly_fee_inr)}/mo
+                      {formatInr(q.ongoing_monthly_total_inr)}/mo
                     </p>
                   </div>
                   <div className="rounded-xl bg-[#FAF9FE] p-3">
-                    <p className="text-xs text-[#4A4958]">Separate Ad Budget</p>
+                    <p className="text-xs text-[#4A4958]">Ad Budget (Separate)</p>
                     <p className="font-bold text-[#111018]">
-                      {formatInr(req.ad_budget_inr)}/mo
+                      {formatInr(budget.ad_budget_inr ?? 0)}/mo
                     </p>
                   </div>
                 </div>
 
                 {items.length > 0 ? (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {items.map((item: { id: string; item_label: string }) => (
-                      <span
-                        key={item.id}
-                        className="rounded-full border border-[#E6E4F0] bg-[#FAF9FE] px-3 py-1 text-xs text-[#111018]"
-                      >
-                        {item.item_label}
-                      </span>
-                    ))}
+                  <div className="flex flex-wrap gap-2">
+                    {items.map(
+                      (item: {
+                        id: string;
+                        service_name: string;
+                        quantity: number;
+                        line_total_inr: number;
+                      }) => (
+                        <span
+                          key={item.id}
+                          className="rounded-full border border-[#E6E4F0] bg-[#FAF9FE] px-3 py-1 text-xs text-[#111018]"
+                        >
+                          {item.service_name} × {item.quantity} (
+                          {formatInr(item.line_total_inr)})
+                        </span>
+                      )
+                    )}
                   </div>
                 ) : null}
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Link
+                    href={`/portal/requests/${q.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6]"
+                  >
+                    <span>View Details</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <a
+                    href={`/api/portal/quotations/${q.id}/pdf`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-white px-4 py-2 text-xs font-semibold text-[#111018] hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                  >
+                    <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Download Quotation PDF</span>
+                  </a>
+                  {invoice ? (
+                    <a
+                      href={`/api/portal/invoices/${invoice.id}/pdf`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                    >
+                      <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Download Paid Receipt ({invoice.billing_id})</span>
+                    </a>
+                  ) : null}
+                </div>
               </article>
             );
           })}
@@ -115,15 +186,38 @@ export default async function PortalRequestsPage() {
       ) : (
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-8 text-center">
           <p className="text-sm text-[#4A4958]">
-            You have not created any project requests yet.
+            You have not submitted any project quotations yet.
           </p>
           <div className="mt-4">
-            <Button href="/portal/request-project" size="md">
-              Launch 5-Step Project Configurator
+            <Button href="/portal/request-project" size="sm">
+              Launch Project Configurator
             </Button>
           </div>
         </div>
       )}
+
+      {drafts && drafts.length > 0 ? (
+        <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6 space-y-3">
+          <h2 className="font-display text-base font-bold text-[#111018]">
+            Saved Drafts
+          </h2>
+          <ul className="space-y-2 text-xs">
+            {drafts.map((d) => (
+              <li
+                key={d.id}
+                className="flex items-center justify-between rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-4 py-2.5"
+              >
+                <span className="font-medium text-[#111018]">
+                  {d.package_name || "Custom Scope"} (Draft)
+                </span>
+                <span className="text-[#4A4958]">
+                  {new Date(d.created_at).toLocaleDateString("en-IN")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

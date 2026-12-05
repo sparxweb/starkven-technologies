@@ -273,8 +273,30 @@ export async function POST(request: Request) {
   const resultObj = rpcResult as {
     duplicate?: boolean;
     request?: { id: string } | null;
-    quotation?: { id: string; quote_ref: string; created_at?: string } | null;
-    items?: unknown[];
+    quotation?: {
+      id: string;
+      customer_id?: string;
+      quote_ref: string;
+      created_at?: string;
+      one_time_subtotal_inr?: number;
+      monthly_subtotal_inr?: number;
+      extras_one_time_inr?: number;
+      extras_monthly_inr?: number;
+      first_month_total_inr?: number;
+      ongoing_monthly_total_inr?: number;
+      contact_json?: { full_name?: string; email?: string; phone?: string };
+      business_json?: { business_name?: string; website_url?: string };
+      project_json?: { package_name?: string; notes?: string };
+      budget_json?: { ad_budget_inr?: number };
+    } | null;
+    items?: Array<{
+      service_name: string;
+      service_description?: string;
+      billing_type: string;
+      quantity: number;
+      unit_price_inr: number;
+      line_total_inr: number;
+    }>;
   };
 
   let emailStatus: {
@@ -283,17 +305,41 @@ export async function POST(request: Request) {
   } | null = null;
 
   if (status === "submitted" && !resultObj.duplicate && resultObj.quotation) {
-    const outcomes = await sendQuotationSubmissionEmails({
-      quoteRef: resultObj.quotation.quote_ref || quoteRef,
-      submittedAtIso: resultObj.quotation.created_at || new Date().toISOString(),
-      fullName,
-      email,
-      businessName,
-      phone,
-      websiteUrl,
-      notes,
-      estimate,
-    });
+    const savedQuote = resultObj.quotation;
+    const savedContact = savedQuote.contact_json ?? {};
+    const savedBusiness = savedQuote.business_json ?? {};
+    const savedProject = savedQuote.project_json ?? {};
+    const savedBudget = savedQuote.budget_json ?? {};
+
+    const savedEstimate = {
+      ...estimate,
+      packageName: savedProject.package_name || estimate.packageName,
+      packageSetupFeeInr: Number(savedQuote.one_time_subtotal_inr ?? estimate.packageSetupFeeInr),
+      packageMonthlyFeeInr: Number(savedQuote.monthly_subtotal_inr ?? estimate.packageMonthlyFeeInr),
+      addonsOneTimeInr: Number(savedQuote.extras_one_time_inr ?? estimate.addonsOneTimeInr),
+      addonsMonthlyInr: Number(savedQuote.extras_monthly_inr ?? estimate.addonsMonthlyInr),
+      firstPaymentTotalInr: Number(savedQuote.first_month_total_inr ?? estimate.firstPaymentTotalInr),
+      recurringMonthlyTotalInr: Number(savedQuote.ongoing_monthly_total_inr ?? estimate.recurringMonthlyTotalInr),
+      adBudgetInr: Number(savedBudget.ad_budget_inr ?? adBudgetInr),
+    };
+
+    const outcomes = await sendQuotationSubmissionEmails(
+      {
+        quotationId: savedQuote.id,
+        customerId: savedQuote.customer_id || user.id,
+        quoteRef: savedQuote.quote_ref || quoteRef,
+        submittedAtIso: savedQuote.created_at || new Date().toISOString(),
+        fullName: savedContact.full_name || fullName,
+        email: savedContact.email || email,
+        businessName: savedBusiness.business_name ?? businessName,
+        phone: savedContact.phone ?? phone,
+        websiteUrl: savedBusiness.website_url ?? websiteUrl,
+        notes: savedProject.notes ?? notes,
+        estimate: savedEstimate,
+        savedItems: Array.isArray(resultObj.items) ? resultObj.items : undefined,
+      },
+      supabase
+    );
     emailStatus = {
       manager: {
         status: outcomes.manager.status,

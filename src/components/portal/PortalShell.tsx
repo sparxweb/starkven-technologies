@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   PlusCircle,
+  Receipt,
   Settings,
   UserCircle,
 } from "lucide-react";
@@ -17,11 +18,12 @@ import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
 
 const PORTAL_NAV = [
-  { key: "portal.overview" as const, href: "/portal", icon: LayoutDashboard },
-  { key: "portal.requestProject" as const, href: "/portal/request-project", icon: PlusCircle },
-  { key: "portal.myRequests" as const, href: "/portal/requests", icon: FileText },
-  { key: "portal.profile" as const, href: "/portal/profile", icon: UserCircle },
-  { key: "portal.settings" as const, href: "/portal/settings", icon: Settings },
+  { key: "portal.overview" as const, label: undefined, href: "/portal", icon: LayoutDashboard },
+  { key: "portal.requestProject" as const, label: undefined, href: "/portal/request-project", icon: PlusCircle },
+  { key: "portal.myRequests" as const, label: undefined, href: "/portal/requests", icon: FileText },
+  { key: undefined, label: "Invoices & Receipts", href: "/portal/invoices", icon: Receipt },
+  { key: "portal.profile" as const, label: undefined, href: "/portal/profile", icon: UserCircle },
+  { key: "portal.settings" as const, label: undefined, href: "/portal/settings", icon: Settings },
 ] as const;
 
 interface PortalShellProps {
@@ -89,7 +91,7 @@ export function PortalShell({ userEmail, fullName, children }: PortalShellProps)
                         )}
                       >
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{t(item.key)}</span>
+                        <span>{item.key ? t(item.key) : item.label}</span>
                       </Link>
                     </li>
                   );
