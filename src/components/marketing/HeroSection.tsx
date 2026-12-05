@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowUpRight,
-  BarChart3,
   Bot,
   Clapperboard,
   Globe,
@@ -20,11 +19,10 @@ import {
 } from "./ProjectVisuals";
 
 const CAPABILITY_STRIP = [
-  { label: "Web Engineering", icon: Globe },
-  { label: "30 Posts + 10 Reels", icon: Clapperboard },
+  { label: "Business Websites", icon: Globe },
+  { label: "12 IG Posts + 5 Reels/Shorts", icon: Clapperboard },
+  { label: "12 X Posts / Month", icon: Bot },
   { label: "Instagram Ads", icon: Megaphone },
-  { label: "AI Automation", icon: Bot },
-  { label: "Data & BI", icon: BarChart3 },
 ] as const;
 
 const GALLERY_ROW_ONE = [
@@ -61,7 +59,7 @@ const GALLERY_ROW_ONE = [
 const GALLERY_ROW_TWO = [
   {
     kind: "powerbi" as const,
-    label: "Power BI Dashboards",
+    label: "Monthly Campaign Reporting",
   },
   {
     kind: "image" as const,

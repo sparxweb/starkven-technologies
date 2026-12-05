@@ -16,8 +16,8 @@ const PRACTICAL_GROWTH_PROCESS = [
   { step: "01", title: "Understand the business", detail: "Clarify your services, customer questions, and current digital bottlenecks." },
   { step: "02", title: "Identify digital gaps", detail: "Pinpoint slow pages, inconsistent posting, missed enquiries, or manual spreadsheet work." },
   { step: "03", title: "Plan the solution", detail: "Select Launch, Growth, Gold, or a custom build with transparent third-party scopes." },
-  { step: "04", title: "Implement", detail: "Build responsive pages, produce 30 posts + 10 reels/mo, and wire scoped workflows." },
-  { step: "05", title: "Measure", detail: "Review monthly activity reports, Instagram ad metrics, and Power BI KPIs." },
+  { step: "04", title: "Implement", detail: "Build responsive websites, produce 12 IG posts, 5 shared Reels/Shorts, and 12 X posts monthly." },
+  { step: "05", title: "Measure", detail: "Review monthly activity and Instagram advertising performance reports in Growth & Gold." },
   { step: "06", title: "Improve", detail: "Iterate creatives, landing copy, and enquiry routing based on real business feedback." },
 ];
 

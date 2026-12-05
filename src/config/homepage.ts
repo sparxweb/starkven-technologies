@@ -66,7 +66,7 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
     limitations:
       "Domain registration, paid hosting upgrades, and paid third-party subscriptions are separate from agency setup fees.",
     pricingApproach:
-      "Included in STARKVEN Launch (1-page), Growth (up to 5 pages), and Gold (up to 8 pages), or scoped as a custom build.",
+      "Included in STARKVEN Launch (up to 3 pages, ₹2,999 setup), Growth (up to 5 pages, ₹4,999 setup), and Gold (up to 8 pages, ₹7,999 setup).",
     deliverables: [
       "Landing pages & business websites",
       "Real estate, restaurant & coaching websites",
@@ -104,141 +104,130 @@ export const SERVICE_DIVISIONS: ServiceDivisionDetail[] = [
     id: "digital-marketing",
     slug: "digital-marketing",
     number: "02",
-    title: "Digital Marketing & Growth",
-    tagline: "30 monthly posts, 10 reels, organic publishing & Instagram-only paid ads.",
+    title: "Instagram Content, Reels & YouTube Shorts",
+    tagline: "12 Instagram posts + 5 unique Reels (republished as 5 YouTube Shorts) monthly.",
     description:
-      "Consistent creative direction across Instagram, YouTube Shorts, and X (per package), paired with Instagram ad campaign setup, monitoring, and monthly reporting.",
+      "Consistent creative direction, editing, and scheduled publishing across Instagram and YouTube Shorts using five unique edited videos each month.",
     businessProblem:
-      "Businesses struggle with irregular posting, disjointed visuals, and unmeasured campaign activity.",
+      "Small businesses struggle with irregular posting, unedited raw clips, and inconsistent visual identity.",
     proposedSolution:
-      "Monthly content calendars, 30 core posts + 10 edited reels (from client-supplied raw footage), and Instagram-only paid campaign management.",
+      "Monthly content calendars with 12 Instagram feed posts and 5 unique edited Reels (shared across Instagram Reels and YouTube Shorts) from client-supplied footage.",
     limitations:
-      "Paid advertising included in packages is strictly for Instagram only (YouTube and X paid ads are excluded). Ad spend is paid directly to Meta, and we never guarantee rankings or sales.",
+      "Five edited videos are produced per month and republished to both Instagram Reels and YouTube Shorts. Clients provide raw footage; original shoots, actors, and travel are excluded.",
     pricingApproach:
-      "Included in STARKVEN Launch (₹17,999/mo intro; ₹24,999/mo regular), Growth (₹29,999/mo intro; ₹39,999/mo regular), and Gold (₹44,999/mo intro; ₹59,999/mo regular).",
+      "Included in STARKVEN Launch (₹6,999/mo), Growth (₹9,999/mo), and Gold (₹14,999/mo); extra Reels or posts require a custom quote.",
     deliverables: [
-      "30 social media posts & 10 reels / month",
-      "Content calendar, captions & creative design",
-      "Instagram, YouTube Shorts & X organic publishing",
-      "Instagram campaign setup & management (IG only)",
-      "Monthly performance & activity reporting",
+      "12 Instagram feed posts per month",
+      "5 unique Instagram Reels per month",
+      "Same 5 edited Reels republished as YouTube Shorts",
+      "Captions, scheduling & 2 reasonable revision rounds",
     ],
     processSteps: [
       "Brand tone & monthly topic planning",
-      "30 posts + 10 reels calendar creation",
+      "12 IG posts + 5 Reels editing & calendar creation",
       "Client review & up to 2 revision rounds",
-      "Scheduled organic publishing & IG campaign setup",
-      "Monthly performance & activity reporting",
+      "Scheduled Instagram & YouTube Shorts publishing",
+      "Monthly activity review",
     ],
     requiredToStart: [
-      "Instagram, YouTube & X account access",
+      "Instagram & YouTube channel access",
       "Raw video clips & product/team photos supplied by your team",
-      "Meta Ad Account setup (customer pays Meta directly for ad spend)",
+      "Brand logo, colors & core offers",
     ],
     serviceFaqs: [
       {
         question: "Do packages include on-site video shoots?",
         answer:
-          "No. Reels are edited from client-supplied raw footage. Original shoots, actors, locations, and travel are excluded.",
+          "No. Reels are edited from client-supplied raw footage. Original shoots, photography, actors, and travel are excluded.",
       },
       {
-        question: "Which platforms receive paid ad management?",
+        question: "Are YouTube Shorts separate videos from Instagram Reels?",
         answer:
-          "Paid advertising included in STARKVEN packages covers Instagram only. YouTube and X paid ads are excluded.",
+          "No. Five unique edited videos are produced each month and republished across both Instagram Reels and YouTube Shorts.",
       },
     ],
     visualType: "campaign",
   },
   {
-    id: "automation",
-    slug: "automation",
+    id: "x-content",
+    slug: "x-content",
     number: "03",
-    title: "AI & Business Automation",
-    tagline: "Scope-bounded workflows organizing enquiries and eliminating manual copy-pasting.",
+    title: "X (Twitter) Content & Publishing",
+    tagline: "12 dedicated X (Twitter) posts per month aligned with your business voice.",
     description:
-      "Website lead capture connected to Google Sheets, email notifications, appointment workflows, and customer enquiry routing—with AI-powered automation as a separately priced upgrade.",
+      "Consistent text and visual posts written and scheduled for X (Twitter) to keep founders, consultants, and local brands active every month.",
     businessProblem:
-      "Teams lose hours manually copying leads between forms, spreadsheets, and emails, delaying follow-ups.",
+      "Business accounts on X often go silent for months because teams lack time to write concise, regular updates.",
     proposedSolution:
-      "Provider-abstracted automation pipelines (supporting webhooks, Make, or n8n) with tracked execution counts and clear monthly caps.",
+      "12 separate X (Twitter) posts created and published each month alongside your Instagram and website presence.",
     limitations:
-      "Basic automation is capped at 300 executions/month (Growth) or 1,000 executions/month (Gold). AI-powered workflows require explicit limits, customer approval, and separate API billing.",
+      "Covers organic X post creation and publishing only. X paid advertising is not included.",
     pricingApproach:
-      "1 basic workflow in Growth, up to 2 in Gold; custom AI workflows quoted separately.",
+      "Included in STARKVEN Launch (₹6,999/mo), Growth (₹9,999/mo), and Gold (₹14,999/mo); extra X posts require a custom quote.",
     deliverables: [
-      "Website lead capture & Google Sheets automation",
-      "Email notifications & appointment workflows",
-      "Customer enquiry routing & basic FAQ assistants",
-      "Business process automation",
-      "AI-powered automation (separately priced upgrade)",
+      "12 X (Twitter) posts per month",
+      "Brand-aligned copy & publishing schedule",
+      "Separate deliverable from Instagram feed posts",
+      "Up to 2 reasonable revision rounds per batch",
     ],
-    ruleVsAiNote:
-      "Rule-based automation executes deterministic triggers (form -> Google Sheet -> email notification) within included monthly execution caps. AI-powered automation (such as LLM FAQ classification or drafting) requires separate AI model API billing, explicit token caps, and customer approval.",
     processSteps: [
-      "Map current enquiry & spreadsheet bottlenecks",
-      "Separate deterministic rules from optional AI steps",
-      "Configure webhook/automation flow with execution limits",
-      "Test failure handling & duplicate safeguards",
-      "Monitor monthly execution counts",
+      "Identify key offers, FAQs & local topics",
+      "Draft 12 monthly X posts",
+      "Client review & approval",
+      "Scheduled organic publishing",
+      "Monthly consistency check",
     ],
     requiredToStart: [
-      "Target Google Sheet / email inbox / calendar destinations",
-      "Sample enquiry fields & routing rules",
-      "Customer API key & budget approval (only if AI upgrade is chosen)",
+      "X (Twitter) account access",
+      "Key product, service & announcement notes",
     ],
     serviceFaqs: [
       {
-        question: "What counts as a workflow execution?",
+        question: "Are X posts separate from Instagram posts?",
         answer:
-          "Each triggered run (for example, one submitted enquiry routed to Google Sheets and email) counts toward the monthly execution cap (300 in Growth, 1,000 in Gold).",
-      },
-      {
-        question: "Are AI API or WhatsApp API costs included?",
-        answer:
-          "No. Third-party AI model APIs, WhatsApp Business API charges, and external automation tool plans are billed separately.",
+          "Yes. All three packages include 12 Instagram feed posts and 12 separate X (Twitter) posts every month.",
       },
     ],
     visualType: "workflow",
   },
   {
-    id: "data-analytics",
-    slug: "data-analytics",
+    id: "instagram-ads",
+    slug: "instagram-ads",
     number: "04",
-    title: "Data & Business Intelligence",
-    tagline: "Clean spreadsheets and interactive Power BI dashboards for weekly clarity.",
+    title: "Instagram Advertising Management",
+    tagline: "Structured Instagram ad campaign setup and management in Growth & Gold.",
     description:
-      "Excel automation, data cleaning, Power BI dashboards, sales analytics, and monthly performance analysis turning scattered exports into clear reporting.",
+      "Setup, audience configuration, and monthly performance reporting for Instagram advertising campaigns in STARKVEN Growth and Gold.",
     businessProblem:
-      "Founders and managers spend hours every week reconciling inconsistent CSVs and manual Excel sheets.",
+      "Boosting posts randomly wastes budget without structured campaign setup or clear monthly reporting.",
     proposedSolution:
-      "Standardized data cleaning pipelines, automated Excel preparation, and clear Power BI KPI visualizations.",
+      "Dedicated Instagram campaign setup and ongoing management (1 active campaign in Growth; up to 2 in Gold) with transparent monthly reporting.",
     limitations:
-      "Microsoft Power BI Pro / Fabric licenses and paid ERP/CRM connectors remain separately billed if required.",
+      "Not included in Launch. Advertising spend is paid directly by the client to Meta. Advertising results, views, leads, or sales are never guaranteed.",
     pricingApproach:
-      "Scoped per dashboard or reporting requirement; monthly performance analysis included in Growth and Gold.",
+      "Included in STARKVEN Growth (₹9,999/mo, 1 campaign) and Gold (₹14,999/mo, up to 2 campaigns); additional campaigns quoted separately.",
     deliverables: [
-      "Excel automation & data cleaning",
-      "Power BI dashboards & data visualisation",
-      "Business reports & sales analytics",
-      "Monthly performance analysis",
+      "Instagram ad campaign setup & audience targeting",
+      "1 active campaign (Growth) or up to 2 (Gold)",
+      "Monthly performance report",
+      "Priority support (Gold)",
     ],
     processSteps: [
-      "Audit raw Excel, CSV & export formats",
-      "Standardize cleaning & deduplication rules",
-      "Build KPI data model & visual dashboard",
-      "Validate figures against source sheets",
-      "Deliver handover & monthly review cadence",
+      "Verify client-owned Meta Ad Account & billing",
+      "Define campaign objective & local/regional audience",
+      "Launch & monitor active Instagram campaign",
+      "Review metrics in monthly performance report",
     ],
     requiredToStart: [
-      "Sample anonymized CSV / Excel exports",
-      "List of 5–10 core weekly KPIs you want tracked",
-      "Power BI workspace / viewer license details (if cloud sharing is required)",
+      "Client-owned Meta Business & Ad Account",
+      "Direct Meta payment method funded by client",
+      "Approved offer & landing/WhatsApp destination",
     ],
     serviceFaqs: [
       {
-        question: "Do I need a paid Power BI license?",
+        question: "Is my Meta advertising budget included?",
         answer:
-          "Power BI Desktop viewing/local files work without paid seats, while cloud workspace sharing typically requires Microsoft Power BI Pro licenses billed directly by Microsoft.",
+          "No. Your advertising budget is paid directly by you to Meta from your own ad account.",
       },
     ],
     visualType: "analytics",
@@ -338,52 +327,6 @@ export const CONCEPT_PROJECTS: ConceptProject[] = [
     ],
     techApproach: ["PostgreSQL", "Row Level Security", "Server Actions", "TypeScript"],
   },
-  {
-    slug: "business-intelligence-dashboard",
-    index: "05",
-    title: "Business Intelligence Dashboard",
-    category: "Data & Analytics",
-    statusLabel: "Concept Demonstration",
-    layout: "dashboard",
-    description:
-      "Executive KPI and sales reporting workspace replacing manual weekly spreadsheet merges.",
-    targetBusiness: "SMBs, Retail & Multi-Branch Teams",
-    problem:
-      "Managers lose hours each week reconciling inconsistent CSVs without unified trend visibility.",
-    strategy:
-      "Standardize source data cleaning first, then present focused weekly KPIs.",
-    implementation:
-      "Automated Excel/CSV preparation feeding a structured Power BI data model (demonstration sample data).",
-    features: [
-      "Automated data cleaning",
-      "Revenue & category drill-downs",
-      "Weekly KPI variance view",
-    ],
-    techApproach: ["Power BI", "Data Modelling", "Excel Automation", "ETL"],
-  },
-  {
-    slug: "ai-customer-support-assistant",
-    index: "06",
-    title: "AI Customer Support Assistant",
-    category: "AI & Automation",
-    statusLabel: "Concept Demonstration",
-    layout: "assistant",
-    description:
-      "Grounded FAQ assistant answering routine service questions and routing structured enquiries.",
-    targetBusiness: "High-Enquiry Service Businesses",
-    problem:
-      "Small teams cannot answer repetitive timing and scope questions outside office hours.",
-    strategy:
-      "Constrain responses to verified business docs with explicit token/usage caps and human handoff.",
-    implementation:
-      "Structured prompt pipeline with intake capture and webhook escalation (separately quoted upgrade).",
-    features: [
-      "Grounded FAQ responses",
-      "Structured lead capture",
-      "Clean human handoff summary",
-    ],
-    techApproach: ["Structured Output", "Usage Limits", "Webhook Routing", "Validation"],
-  },
 ];
 
 export const INSIGHT_ARTICLES: InsightArticle[] = [
@@ -398,7 +341,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
       "A transparent breakdown of one-page landing sites, 5-page business websites, domain registration, and hosting—and why setup and monthly services should stay separate.",
     readTime: "4 min read",
     keyPoints: [
-      "One-time setup fees cover architecture, UI design, responsive development, and launch configuration (from ₹4,999 for a 1-page site to ₹9,999–₹19,999 for multi-page sites).",
+      "One-time setup fees cover architecture, UI design, responsive development, and launch configuration (from ₹2,999 for a 3-page site, ₹4,999 for 5 pages, and ₹7,999 for 8 pages).",
       "Domain registration and paid hosting upgrades should remain in your own registrar/hosting accounts so you retain full ownership.",
       "Clarify revision rounds, WhatsApp/form integration, and basic technical SEO before starting.",
     ],
@@ -411,12 +354,12 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     publishedAt: "2026-11-30",
     title: "What is included in a monthly social media package?",
     summary:
-      "Understanding core asset counts (30 posts and 10 reels), cross-posting across Instagram, YouTube Shorts, and X, and why ad spend is always separate.",
+      "Understanding core asset counts (12 Instagram posts, 5 shared Reels/YouTube Shorts, and 12 X posts) and why ad spend is always separate.",
     readTime: "4 min read",
     keyPoints: [
-      "30 posts and 10 reels represent core monthly feed creatives and edited short-form videos—cross-posted across supported channels without inflating cost.",
-      "Clients supply raw video clips for reel editing; original studio shoots and actors are scoped separately.",
-      "Paid advertising management in STARKVEN packages covers Instagram campaigns only, with ad spend paid directly to Meta.",
+      "Every package includes 12 Instagram posts, 5 unique edited Reels (republished as 5 YouTube Shorts), and 12 separate X posts per month.",
+      "Clients supply raw video clips for reel editing; original studio shoots, photography, actors, and travel are excluded.",
+      "Paid advertising management in Growth and Gold covers Instagram campaigns only, with ad spend paid directly to Meta.",
     ],
   },
   {

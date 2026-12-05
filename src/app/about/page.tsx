@@ -21,7 +21,7 @@ const AGENCY_PRINCIPLES = [
   {
     title: "Connected Systems Over Isolated Tasks",
     detail:
-      "Instead of building a website disconnected from social content or enquiry tracking, we align web pages, 30 monthly posts + 10 reels, automation, and BI reporting.",
+      "Instead of building a website disconnected from social channels, we align 3–8 page websites with 12 Instagram posts, 5 shared Reels/Shorts, 12 X posts, and Instagram ad management.",
   },
   {
     title: "Transparent Third-Party Boundaries",

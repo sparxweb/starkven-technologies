@@ -11,6 +11,8 @@ export interface PortalProjectRequestInput {
   requirementKeys?: string[];
   requirementItems?: RequirementSelectionInput[];
   adBudgetInr?: number;
+  domainFeeInr?: number;
+  hostingMonthlyInr?: number;
   adBudgetNote?: string;
   businessName?: string;
   phone?: string;
@@ -58,17 +60,9 @@ export function validatePortalProjectRequest(
       const key = raw.key.trim();
       const opt = CONFIGURATOR_REQUIREMENT_OPTIONS.find((o) => o.key === key);
       if (!opt) continue;
-      const qty =
-        typeof raw.quantity === "number" && Number.isFinite(raw.quantity)
-          ? Math.floor(raw.quantity)
-          : 1;
-      if (qty < 1 || qty > 100) {
-        errors.requirementItems = "Item quantities must be between 1 and 100.";
-        break;
-      }
       normalizedItems.push({
         key,
-        quantity: opt.allowQuantity ? Math.min(qty, opt.maxQuantity) : 1,
+        quantity: 1,
       });
     }
   } else if (Array.isArray(payload.requirementKeys)) {
@@ -94,6 +88,15 @@ export function validatePortalProjectRequest(
   if (adBudgetInr < 0 || adBudgetInr > 100000000) {
     errors.adBudgetInr = "Advertising budget must be between ₹0 and ₹10,00,00,000.";
   }
+
+  const domainFeeInr =
+    typeof payload.domainFeeInr === "number" && Number.isFinite(payload.domainFeeInr) && payload.domainFeeInr >= 0
+      ? Math.round(payload.domainFeeInr)
+      : 0;
+  const hostingMonthlyInr =
+    typeof payload.hostingMonthlyInr === "number" && Number.isFinite(payload.hostingMonthlyInr) && payload.hostingMonthlyInr >= 0
+      ? Math.round(payload.hostingMonthlyInr)
+      : 0;
 
   const businessName =
     typeof payload.businessName === "string" ? payload.businessName.trim().slice(0, 140) : "";
@@ -137,6 +140,8 @@ export function validatePortalProjectRequest(
     packageId: resolvedPkg?.id ?? null,
     requirementItems: normalizedItems,
     adBudgetInr,
+    domainFeeInr,
+    hostingMonthlyInr,
   });
 
   return {

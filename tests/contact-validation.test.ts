@@ -12,15 +12,15 @@ test("approved package prices match Launch, Growth, and Gold specifications", ()
   const growth = AGENCY_PACKAGES.find((p) => p.slug === "growth");
   const gold = AGENCY_PACKAGES.find((p) => p.slug === "gold");
 
-  assert.equal(launch?.setupFeeInr, 4999);
-  assert.equal(launch?.monthlyFeeInr, 17999);
-  assert.equal(launch?.regularMonthlyFeeInr, 24999);
-  assert.equal(growth?.setupFeeInr, 9999);
-  assert.equal(growth?.monthlyFeeInr, 29999);
-  assert.equal(growth?.regularMonthlyFeeInr, 39999);
-  assert.equal(gold?.setupFeeInr, 19999);
-  assert.equal(gold?.monthlyFeeInr, 44999);
-  assert.equal(gold?.regularMonthlyFeeInr, 59999);
+  assert.equal(launch?.setupFeeInr, 2999);
+  assert.equal(launch?.monthlyFeeInr, 6999);
+  assert.equal(launch?.regularMonthlyFeeInr, 6999);
+  assert.equal(growth?.setupFeeInr, 4999);
+  assert.equal(growth?.monthlyFeeInr, 9999);
+  assert.equal(growth?.regularMonthlyFeeInr, 9999);
+  assert.equal(gold?.setupFeeInr, 7999);
+  assert.equal(gold?.monthlyFeeInr, 14999);
+  assert.equal(gold?.regularMonthlyFeeInr, 14999);
 });
 
 test("parsePackageQuery resolves launch, growth, gold and rejects invalid values", () => {
@@ -40,7 +40,7 @@ test("validateContactPayload enforces independent Estimated Budget and optional 
     service: "Multiple Services",
     estimatedBudget: "",
     packageInterested: "STARKVEN Growth",
-    message: "Looking for an admission website with 30 monthly posts and 10 reels.",
+    message: "Looking for an admission website with 12 Instagram posts and 5 reels.",
     privacyAccepted: true,
   });
   assert.equal(missingBudget.valid, false);
@@ -56,7 +56,7 @@ test("validateContactPayload enforces independent Estimated Budget and optional 
     packageInterested: "STARKVEN Gold",
     websiteUrl: "https://raoacademy.example",
     preferredContact: "WhatsApp",
-    message: "Looking for an admission website with 30 monthly posts and 10 reels.",
+    message: "Looking for an admission website with 12 Instagram posts and 5 reels.",
     privacyAccepted: true,
   });
   assert.equal(valid.valid, true);

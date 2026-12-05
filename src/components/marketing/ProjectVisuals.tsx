@@ -207,7 +207,7 @@ export function AISupportMockup() {
             <MessageSquare className="h-2.5 w-2.5" aria-hidden="true" /> Visitor Query
           </span>
           <p className="mt-0.5 text-[#111018]">
-            Do your monthly packages include 30 posts, 10 reels, and Instagram ads?
+            Do your monthly packages include 12 Instagram posts, 5 Reels/Shorts, 12 X posts, and Instagram ads?
           </p>
         </div>
 
@@ -216,8 +216,7 @@ export function AISupportMockup() {
             Verified Grounded Reply
           </p>
           <p className="mt-0.5 text-[#4A4958]">
-            Yes — Launch, Growth &amp; Gold all include 30 posts + 10 reels/mo and
-            Instagram-only campaign management.
+            Yes — Launch, Growth &amp; Gold all include 12 IG posts, 5 shared Reels/Shorts, and 12 X posts; Growth &amp; Gold include Instagram ad management.
           </p>
         </div>
       </div>

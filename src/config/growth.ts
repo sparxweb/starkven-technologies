@@ -32,7 +32,7 @@ export const GROWTH_BENEFITS: GrowthBenefit[] = [
   {
     title: "Consistent Online Content",
     summary:
-      "Publish 30 core posts and 10 edited reels every month across Instagram, YouTube Shorts, and X per package.",
+      "Publish 12 Instagram posts, 5 unique Reels (republished as 5 YouTube Shorts), and 12 X posts every month.",
     practicalOutcome: "Structured monthly content calendar and approval workflow.",
   },
   {
@@ -132,13 +132,13 @@ export const AGENCY_FAQS: FaqItem[] = [
     topic: "Pricing",
     question: "How are STARKVEN packages structured and priced?",
     answer:
-      "We offer three clear packages—Launch (₹4,999 setup + ₹17,999/mo introductory, ₹24,999/mo regular), Growth (₹9,999 setup + ₹29,999/mo introductory, ₹39,999/mo regular), and Gold (₹19,999 setup + ₹44,999/mo introductory, ₹59,999/mo regular). One-time setup fees and monthly service fees are always displayed separately, and applicable taxes such as GST apply.",
+      "We offer three clear Version 1 packages—Launch (₹2,999 setup + ₹6,999/mo), Growth (₹4,999 setup + ₹9,999/mo), and Gold (₹7,999 setup + ₹14,999/mo). One-time setup charges and monthly service charges are always displayed separately, and applicable taxes such as GST apply.",
   },
   {
     topic: "Content deliverables",
-    question: "Are 30 posts and 10 reels included in every package?",
+    question: "What monthly social media deliverables are included in every package?",
     answer:
-      "Yes. All three packages include 30 core social media feed creatives and 10 edited reels per month. Cross-posting the same approved content to supported platforms (Instagram, YouTube Shorts, and X per package) does not multiply the asset count. Clients supply raw video footage; original shoots, actors, locations, and travel are not included.",
+      "All three packages include 12 Instagram feed posts, 5 unique edited Instagram Reels (republished as 5 YouTube Shorts using the same 5 edited videos), and 12 separate X (Twitter) posts per month. Clients supply raw video footage; original shoots, photography, actors, and travel are not included.",
   },
   {
     topic: "Advertising costs",

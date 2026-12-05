@@ -45,7 +45,7 @@ test("translate returns localized strings including Japanese and falls back to E
 });
 
 test("formatCurrencyAmount formats JPY with zero decimals and falls back to INR when unavailable", () => {
-  const unavailable = formatCurrencyAmount(17999, "JPY", {
+  const unavailable = formatCurrencyAmount(6999, "JPY", {
     base: "INR",
     available: false,
     rates: null,
@@ -54,9 +54,9 @@ test("formatCurrencyAmount formats JPY with zero decimals and falls back to INR 
   });
   assert.equal(unavailable.converted, false);
   assert.equal(unavailable.effectiveCurrency, "INR");
-  assert.equal(unavailable.display, "₹17,999");
+  assert.equal(unavailable.display, "₹6,999");
 
-  const jpy = formatCurrencyAmount(17999, "JPY", {
+  const jpy = formatCurrencyAmount(6999, "JPY", {
     base: "INR",
     available: true,
     rates: { INR: 1, JPY: 1.8, USD: 0.012, AED: 0.044, EUR: 0.011, GBP: 0.0094, KWD: 0.0037 },

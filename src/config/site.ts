@@ -10,7 +10,7 @@ export const SITE_CONFIG = {
   shortName: "STARKVEN",
   tagline: "Building Ideas. Engineering the Future.",
   description:
-    "Digital Growth & Technology Agency helping businesses build stronger digital foundations across web development, marketing, automation, and data intelligence.",
+    "Digital presence and social media growth agency helping small businesses, startups, and local brands in India build websites and consistent monthly content.",
   location: "Hyderabad, India — Serving India & International Clients",
   email: STARKVEN_CONTACT_EMAIL,
   socialLinks: [
@@ -49,10 +49,10 @@ export const FOOTER_NAVIGATION = {
     { label: "Contact", href: "/contact" },
   ],
   services: [
-    { label: "Web & Digital Presence", href: "/services/web-development" },
-    { label: "Digital Marketing & Growth", href: "/services/digital-marketing" },
-    { label: "AI & Business Automation", href: "/services/automation" },
-    { label: "Data & Business Intelligence", href: "/services/data-analytics" },
+    { label: "Business Websites", href: "/services/web-development" },
+    { label: "Social Media & Reels", href: "/services/digital-marketing" },
+    { label: "Instagram Advertising", href: "/packages" },
+    { label: "Custom Quote", href: "/contact" },
   ],
   legalAndPortal: [
     { label: "Client Login", href: "/login" },

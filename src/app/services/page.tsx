@@ -6,7 +6,7 @@ import { PackagesSection } from "@/components/marketing/PackagesSection";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Explore STARKVEN's four divisions: Web & Digital Presence, Digital Marketing & Growth, AI & Business Automation, and Data & Business Intelligence.",
+    "Explore STARKVEN Version 1 services: Business Website Development, Instagram Content & Reels/YouTube Shorts, X (Twitter) Content, and Instagram Advertising Management.",
 };
 
 export default function ServicesPage() {

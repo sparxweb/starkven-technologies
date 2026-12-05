@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   AGENCY_PACKAGES,
   CONTENT_POLICY_NOTES,
+  CUSTOM_ADDONS,
   INTRO_OFFER_CONFIG,
   PRICING_DISCLOSURES,
 } from "@/config/packages";
@@ -46,9 +47,8 @@ export function PackagesSection() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#3A3A44] sm:text-base">
-            Regular rates, introductory launch pricing, and one-time setup fees are
-            displayed transparently. Advertising budgets, domains, hosting, and paid
-            APIs remain separate.
+            One-time setup charges and recurring monthly service charges are separated
+            clearly. Advertising budgets, domains, and paid hosting remain separate.
           </p>
         </div>
 
@@ -56,10 +56,10 @@ export function PackagesSection() {
         <div className="mt-8 rounded-2xl border border-[#E0E0E5] bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E0E0E5] pb-3">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-              Included Monthly Content Standard (All 3 Packages)
+              Included Monthly Social Media Deliverables (All 3 Packages)
             </span>
             <span className="rounded-full bg-[#6D28D9] px-3 py-1 font-mono text-[11px] font-semibold text-white">
-              30 Posts + 10 Reels / Month
+              12 IG Posts · 5 Reels/Shorts · 12 X Posts
             </span>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-[#3A3A44] sm:text-sm">
@@ -116,28 +116,21 @@ export function PackagesSection() {
                   )}
                 >
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#4A4958]">
-                        {pkg.offerLabel}
-                      </span>
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800 border border-emerald-200">
-                        Save {formatPrice(pkg.monthlySavingsInr).display}/month
-                      </span>
-                    </div>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#4A4958]">
+                      Recurring Monthly Service Fee
+                    </span>
 
-                    <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
+                    <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
                       <span className="font-display text-2xl font-bold text-[#6D28D9] sm:text-3xl">
                         {formatPrice(pkg.monthlyFeeInr).display}
                         <span className="text-xs font-medium text-[#4A4958]">/month</span>
                       </span>
-                      <span className="text-xs text-[#717082] line-through">
-                        {formatPrice(pkg.regularMonthlyFeeInr).display}/month
-                      </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#4A4958]">
-                      Regular price {formatPrice(pkg.regularMonthlyFeeInr).display}/month · Introductory offer
-                      {currency !== "INR" && exchangeRates?.available ? ` (Base ${pkg.monthlyFeeLabel} INR)` : ""}
-                    </p>
+                    {currency !== "INR" && exchangeRates?.available ? (
+                      <p className="mt-0.5 text-[11px] text-[#4A4958]">
+                        Base {pkg.monthlyFeeLabel}/month INR
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="flex items-center justify-between border-t border-[#E6E4F0] pt-2.5 text-xs">
@@ -261,6 +254,51 @@ export function PackagesSection() {
                 <span>Client Login</span>
               </Button>
             ) : null}
+          </div>
+        </div>
+
+        {/* Need More? Add Custom Services */}
+        <div className="mt-10 rounded-2xl border border-[#E0E0E5] bg-white p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E0E0E5] pb-4">
+            <div>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+                Custom Add-Ons
+              </p>
+              <h3 className="mt-1 font-display text-xl font-bold text-[#111018]">
+                Need More? Add Custom Services
+              </h3>
+              <p className="mt-1 text-xs text-[#4A4958]">
+                Need more than 5 Reels per month, extra social posts, additional website
+                pages, or another Instagram ad campaign? Every custom add-on is quoted before work begins.
+              </p>
+            </div>
+            <Button href={getCustomQuoteHref()} size="sm">
+              <span>Request a Custom Quote</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {CUSTOM_ADDONS.map((addon) => (
+              <div
+                key={addon.key}
+                className="flex flex-col justify-between rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4"
+              >
+                <div>
+                  <h4 className="text-sm font-semibold text-[#111018]">{addon.label}</h4>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4A4958]">
+                    {addon.description}
+                  </p>
+                </div>
+                <Link
+                  href={`/contact?subject=${encodeURIComponent(addon.label)}`}
+                  className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#6D28D9] hover:underline"
+                >
+                  <span>{addon.pricingLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            ))}
           </div>
         </div>
 
