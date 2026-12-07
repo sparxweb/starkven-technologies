@@ -1,0 +1,273 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { FileDown } from "lucide-react";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  formatInr,
+  getPaymentStatusDisplay,
+  getStatusBadgeClasses,
+} from "@/lib/billing/status";
+
+export const metadata: Metadata = {
+  title: "Admin Projects",
+  robots: { index: false, follow: false },
+};
+
+const PAGE_SIZE = 15;
+
+export default async function AdminProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const qSearch = typeof params.q === "string" ? params.q.trim().toLowerCase() : "";
+  const paymentFilter =
+    typeof params.payment === "string" ? params.payment.trim().toLowerCase() : "all";
+  const statusFilter =
+    typeof params.status === "string" ? params.status.trim().toLowerCase() : "all";
+  const pkgFilter =
+    typeof params.package === "string" ? params.package.trim().toLowerCase() : "all";
+  const sortOrder = typeof params.sort === "string" ? params.sort.trim() : "newest";
+  const pageNum = Math.max(1, Number(typeof params.page === "string" ? params.page : "1") || 1);
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return null;
+
+  const [{ data: quotations }, { data: invoices }] = await Promise.all([
+    supabase
+      .from("quotation_requests")
+      .select("*")
+      .order("created_at", { ascending: sortOrder === "oldest" })
+      .limit(500),
+    supabase.from("invoices").select("id, quotation_id, billing_id"),
+  ]);
+
+  const invoiceByQuote = new Map((invoices ?? []).map((i) => [i.quotation_id, i]));
+
+  const filtered = (quotations ?? []).filter((q) => {
+    const contact = (q.contact_json ?? {}) as { full_name?: string; email?: string };
+    const business = (q.business_json ?? {}) as { business_name?: string };
+    const project = (q.project_json ?? {}) as { package_name?: string };
+    const inv = invoiceByQuote.get(q.id);
+    const payInfo = getPaymentStatusDisplay(q.status, q.payment_status);
+
+    if (paymentFilter !== "all") {
+      if (paymentFilter === "unpaid" && payInfo.tone !== "unpaid" && payInfo.tone !== "instructions") return false;
+      if (paymentFilter === "paid" && payInfo.tone !== "paid") return false;
+      if (paymentFilter === "cancelled" && payInfo.tone !== "cancelled") return false;
+    }
+
+    if (statusFilter !== "all" && String(q.status).toLowerCase() !== statusFilter) {
+      return false;
+    }
+
+    if (pkgFilter !== "all") {
+      const pkgName = (project.package_name || "").toLowerCase();
+      if (!pkgName.includes(pkgFilter)) return false;
+    }
+
+    if (qSearch) {
+      const hay = [
+        q.quote_ref,
+        contact.full_name,
+        contact.email,
+        business.business_name,
+        inv?.billing_id,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(qSearch)) return false;
+    }
+
+    return true;
+  });
+
+  const totalItems = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const safePage = Math.min(pageNum, totalPages);
+  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
+            Client Project Management
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-bold text-[#111018]">
+            All Client Projects ({totalItems})
+          </h1>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <form className="grid gap-3 rounded-2xl border border-[#E6E4F0] bg-white p-5 sm:grid-cols-2 lg:grid-cols-6">
+        <input
+          type="search"
+          name="q"
+          defaultValue={typeof params.q === "string" ? params.q : ""}
+          placeholder="Name, email, or ref..."
+          className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs lg:col-span-2"
+        />
+        <select
+          name="payment"
+          defaultValue={paymentFilter}
+          className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
+        >
+          <option value="all">All Payment Statuses</option>
+          <option value="unpaid">UNPAID</option>
+          <option value="paid">PAID</option>
+          <option value="cancelled">CANCELLED</option>
+        </select>
+        <select
+          name="package"
+          defaultValue={pkgFilter}
+          className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
+        >
+          <option value="all">All Packages</option>
+          <option value="launch">STARKVEN Launch</option>
+          <option value="growth">STARKVEN Growth</option>
+          <option value="gold">STARKVEN Gold</option>
+          <option value="custom">Custom Scope</option>
+        </select>
+        <select
+          name="sort"
+          defaultValue={sortOrder}
+          className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+        </select>
+        <button
+          type="submit"
+          className="rounded-xl bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+        >
+          Filter
+        </button>
+      </form>
+
+      {/* Projects Table */}
+      <div className="rounded-2xl border border-[#E6E4F0] bg-white p-5 overflow-x-auto">
+        {pageItems.length === 0 ? (
+          <p className="py-10 text-center text-sm text-[#4A4958]">
+            No client projects match the selected filters.
+          </p>
+        ) : (
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-[#E6E4F0] text-[#4A4958]">
+                <th className="py-2.5 pr-3">Quotation Ref</th>
+                <th className="py-2.5 px-3">Customer / Business</th>
+                <th className="py-2.5 px-3">Package</th>
+                <th className="py-2.5 px-3">Submitted</th>
+                <th className="py-2.5 px-3">First Month</th>
+                <th className="py-2.5 px-3">Recurring</th>
+                <th className="py-2.5 px-3">Payment Status</th>
+                <th className="py-2.5 px-3">Project Status</th>
+                <th className="py-2.5 pl-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pageItems.map((q) => {
+                const contact = (q.contact_json ?? {}) as { full_name?: string; email?: string };
+                const business = (q.business_json ?? {}) as { business_name?: string };
+                const project = (q.project_json ?? {}) as { package_name?: string };
+                const inv = invoiceByQuote.get(q.id);
+                const payInfo = getPaymentStatusDisplay(q.status, q.payment_status);
+
+                return (
+                  <tr key={q.id} className="border-b border-[#E6E4F0]/60">
+                    <td className="py-3 pr-3 font-mono font-bold text-[#6D28D9]">
+                      {q.quote_ref}
+                      {inv ? (
+                        <div className="text-[10px] text-emerald-700">
+                          ID: {inv.billing_id}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td className="py-3 px-3">
+                      <p className="font-semibold text-[#111018]">
+                        {contact.full_name || "Customer"}
+                      </p>
+                      <p className="text-[11px] text-[#4A4958]">{contact.email}</p>
+                      {business.business_name ? (
+                        <p className="text-[11px] text-[#717082]">
+                          {business.business_name}
+                        </p>
+                      ) : null}
+                    </td>
+                    <td className="py-3 px-3">{project.package_name || "Custom"}</td>
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      {new Date(q.created_at).toLocaleDateString("en-IN")}
+                    </td>
+                    <td className="py-3 px-3 font-semibold">
+                      {formatInr(q.first_month_total_inr)}
+                    </td>
+                    <td className="py-3 px-3 font-semibold text-[#6D28D9]">
+                      {formatInr(q.ongoing_monthly_total_inr)}/mo
+                    </td>
+                    <td className="py-3 px-3">
+                      <span
+                        className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${getStatusBadgeClasses(
+                          payInfo.tone
+                        )}`}
+                      >
+                        {payInfo.label}
+                      </span>
+                    </td>
+                    <td className="py-3 px-3 font-mono text-[11px] text-[#4A4958]">
+                      {q.status}
+                    </td>
+                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
+                      <Link
+                        href={`/admin/projects/${q.id}`}
+                        className="rounded-full bg-[#6D28D9] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#5B21B6]"
+                      >
+                        Open
+                      </Link>
+                      <a
+                        href={`/api/portal/quotations/${q.id}/pdf`}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#D1CCE6] px-2.5 py-1 text-[11px] font-semibold text-[#111018]"
+                      >
+                        <FileDown className="h-3 w-3" aria-hidden="true" />
+                        <span>PDF</span>
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+
+        {totalPages > 1 ? (
+          <div className="mt-4 flex items-center justify-between border-t border-[#E6E4F0] pt-4 text-xs">
+            <span className="text-[#4A4958]">
+              Page {safePage} of {totalPages}
+            </span>
+            <div className="flex gap-2">
+              {safePage > 1 ? (
+                <Link
+                  href={`/admin/projects?page=${safePage - 1}`}
+                  className="rounded-full border border-[#D1CCE6] px-3 py-1 font-semibold"
+                >
+                  Previous
+                </Link>
+              ) : null}
+              {safePage < totalPages ? (
+                <Link
+                  href={`/admin/projects?page=${safePage + 1}`}
+                  className="rounded-full border border-[#D1CCE6] px-3 py-1 font-semibold"
+                >
+                  Next
+                </Link>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

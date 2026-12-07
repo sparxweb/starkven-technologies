@@ -30,6 +30,13 @@ export async function POST(
     return NextResponse.json({ ok: false, message: "Email log not found." }, { status: 404 });
   }
 
+  if (logRow.status === "sent") {
+    return NextResponse.json(
+      { ok: false, message: "This email was already delivered and does not need a retry." },
+      { status: 409 }
+    );
+  }
+
   if (Number(logRow.retry_count || 0) >= 5) {
     return NextResponse.json(
       { ok: false, message: "Maximum retry limit (5) reached for this email log." },

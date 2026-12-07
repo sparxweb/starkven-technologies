@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import { buildInvoiceReceiptPdfBuffer } from "@/lib/pdf/documents";
+import { evaluateInvoicePdfAccess } from "@/lib/billing/invoice-access";
 
 export const runtime = "nodejs";
 
@@ -19,10 +20,30 @@ export async function GET(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.json({ ok: false, message: "Authentication required." }, { status: 401 });
+    const denied = evaluateInvoicePdfAccess({
+      hasUser: false,
+      emailVerified: false,
+      invoiceFound: false,
+      invoiceCustomerId: null,
+      userId: null,
+      isAdmin: false,
+      invoiceStatus: null,
+    });
+    return NextResponse.json({ ok: false, message: denied.allowed ? "" : denied.message }, { status: denied.status });
   }
-  if (!isEmailVerifiedUser(user)) {
-    return NextResponse.json({ ok: false, message: "Email verification required." }, { status: 403 });
+
+  const emailVerified = isEmailVerifiedUser(user);
+  if (!emailVerified) {
+    const denied = evaluateInvoicePdfAccess({
+      hasUser: true,
+      emailVerified: false,
+      invoiceFound: false,
+      invoiceCustomerId: null,
+      userId: user.id,
+      isAdmin: false,
+      invoiceStatus: null,
+    });
+    return NextResponse.json({ ok: false, message: denied.allowed ? "" : denied.message }, { status: denied.status });
   }
 
   const [{ data: invoice, error: invErr }, { data: profile }] = await Promise.all([
@@ -34,19 +55,20 @@ export async function GET(
     supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
   ]);
 
-  if (invErr || !invoice) {
-    return NextResponse.json({ ok: false, message: "Paid receipt not found." }, { status: 404 });
-  }
+  const access = evaluateInvoicePdfAccess({
+    hasUser: true,
+    emailVerified: true,
+    invoiceFound: Boolean(!invErr && invoice),
+    invoiceCustomerId: invoice?.customer_id,
+    userId: user.id,
+    isAdmin: profile?.role === "admin",
+    invoiceStatus: invoice?.status,
+  });
 
-  const isAdmin = profile?.role === "admin";
-  if (invoice.customer_id !== user.id && !isAdmin) {
-    return NextResponse.json({ ok: false, message: "Forbidden." }, { status: 403 });
-  }
-
-  if (invoice.status !== "paid") {
+  if (!access.allowed || !invoice) {
     return NextResponse.json(
-      { ok: false, message: "Paid receipt is unavailable until payment is confirmed." },
-      { status: 409 }
+      { ok: false, message: access.allowed ? "Paid receipt not found." : access.message },
+      { status: access.allowed ? 404 : access.status }
     );
   }
 

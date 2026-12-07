@@ -15,10 +15,10 @@ export default function ForgotPasswordPage() {
     <AuthShell
       badge="OTP Password Recovery"
       title="Reset Password via Email OTP"
-      description="Request an 8-digit recovery OTP, verify your code, and set a new strong password for your STARKVEN Client Portal account."
+      description="Enter your registered email address to receive a 6-digit verification code and securely reset your password."
       bullets={[
-        "Uses official Supabase recovery OTP verification (never signup OTP)",
-        "New password only unlocked after verified recovery OTP session",
+        "Uses official Supabase recovery OTP verification (type: 'recovery')",
+        "Navigates to /reset-password only after OTP session verification",
         "60-second resend cooldown & generic confirmation to protect privacy",
       ]}
       configured={configured}

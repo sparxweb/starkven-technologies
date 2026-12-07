@@ -3,13 +3,27 @@ import Link from "next/link";
 import { FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatInr } from "@/lib/billing/status";
+import { matchesSearchTerms, paginateItems } from "@/lib/admin/filters";
 
 export const metadata: Metadata = {
   title: "Admin Paid Invoices",
   robots: { index: false, follow: false },
 };
 
-export default async function AdminInvoicesPage() {
+const PAGE_SIZE = 20;
+
+export default async function AdminInvoicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const qSearch = typeof params.q === "string" ? params.q.trim() : "";
+  const methodFilter =
+    typeof params.method === "string" ? params.method.trim().toLowerCase() : "all";
+  const dateFilter = typeof params.date === "string" ? params.date.trim() : "";
+  const pageNum = Math.max(1, Number(typeof params.page === "string" ? params.page : "1") || 1);
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
@@ -17,22 +31,98 @@ export default async function AdminInvoicesPage() {
     .from("invoices")
     .select("*")
     .order("issued_at", { ascending: false })
-    .limit(100);
+    .limit(500);
+
+  const filtered = (invoices ?? []).filter((inv) => {
+    const snap = (inv.client_snapshot_json ?? {}) as {
+      contact?: { full_name?: string; email?: string };
+    };
+
+    if (
+      methodFilter !== "all" &&
+      String(inv.payment_method || "").toLowerCase() !== methodFilter
+    ) {
+      return false;
+    }
+
+    if (dateFilter && !String(inv.payment_date || "").startsWith(dateFilter)) {
+      return false;
+    }
+
+    return matchesSearchTerms(
+      [
+        inv.billing_id,
+        inv.quote_ref,
+        inv.payment_reference,
+        snap.contact?.full_name,
+        snap.contact?.email,
+      ],
+      qSearch
+    );
+  });
+
+  const { items: pageItems, totalItems, totalPages, safePage } = paginateItems(
+    filtered,
+    pageNum,
+    PAGE_SIZE
+  );
+
+  const buildPageHref = (targetPage: number) => {
+    const sp = new URLSearchParams();
+    if (qSearch) sp.set("q", qSearch);
+    if (methodFilter !== "all") sp.set("method", methodFilter);
+    if (dateFilter) sp.set("date", dateFilter);
+    sp.set("page", String(targetPage));
+    return `/admin/invoices?${sp.toString()}`;
+  };
 
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6">
         <h1 className="font-display text-2xl font-bold text-[#111018]">
-          Issued Paid Receipts &amp; Invoices
+          Issued Paid Receipts &amp; Invoices ({totalItems})
         </h1>
         <p className="text-xs text-[#4A4958]">
           Every paid receipt carries a unique 6-character Billing ID.
         </p>
       </div>
 
-      {invoices && invoices.length > 0 ? (
+      <form className="grid gap-3 rounded-2xl border border-[#E6E4F0] bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
+        <input
+          type="search"
+          name="q"
+          defaultValue={qSearch}
+          placeholder="Billing ID, quote ref, or customer..."
+          className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs lg:col-span-2"
+        />
+        <select
+          name="method"
+          defaultValue={methodFilter}
+          className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
+        >
+          <option value="all">All Methods</option>
+          <option value="bank_transfer">Bank Transfer</option>
+          <option value="upi">UPI</option>
+          <option value="card">Card</option>
+          <option value="other">Other</option>
+        </select>
+        <input
+          type="date"
+          name="date"
+          defaultValue={dateFilter}
+          className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
+        />
+        <button
+          type="submit"
+          className="rounded-xl bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
+        >
+          Filter
+        </button>
+      </form>
+
+      {pageItems.length > 0 ? (
         <div className="space-y-3">
-          {invoices.map((inv) => {
+          {pageItems.map((inv) => {
             const snap = (inv.client_snapshot_json ?? {}) as {
               contact?: { full_name?: string; email?: string };
             };
@@ -51,6 +141,7 @@ export default async function AdminInvoicesPage() {
                   <p className="text-xs text-[#4A4958]">
                     Received: <strong>{formatInr(inv.amount_received_inr)}</strong> · Date:{" "}
                     {inv.payment_date} · Method: {inv.payment_method}
+                    {inv.payment_reference ? ` · Ref: ${inv.payment_reference}` : ""}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -71,10 +162,36 @@ export default async function AdminInvoicesPage() {
               </article>
             );
           })}
+
+          {totalPages > 1 ? (
+            <div className="flex items-center justify-between rounded-2xl border border-[#E6E4F0] bg-white px-5 py-3 text-xs">
+              <span className="text-[#4A4958]">
+                Page {safePage} of {totalPages}
+              </span>
+              <div className="flex gap-2">
+                {safePage > 1 ? (
+                  <Link
+                    href={buildPageHref(safePage - 1)}
+                    className="rounded-lg border border-[#D1CCE6] px-3 py-1.5 font-semibold text-[#111018]"
+                  >
+                    Previous
+                  </Link>
+                ) : null}
+                {safePage < totalPages ? (
+                  <Link
+                    href={buildPageHref(safePage + 1)}
+                    className="rounded-lg border border-[#D1CCE6] px-3 py-1.5 font-semibold text-[#111018]"
+                  >
+                    Next
+                  </Link>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : (
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-8 text-center text-sm text-[#4A4958]">
-          No paid invoices issued yet.
+          No paid invoices match the selected filters.
         </div>
       )}
     </div>

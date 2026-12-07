@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  CreditCard,
   FileText,
+  FolderKanban,
   LayoutDashboard,
   LogOut,
   PlusCircle,
@@ -20,7 +22,9 @@ import { cn } from "@/lib/cn";
 const PORTAL_NAV = [
   { key: "portal.overview" as const, label: undefined, href: "/portal", icon: LayoutDashboard },
   { key: "portal.requestProject" as const, label: undefined, href: "/portal/request-project", icon: PlusCircle },
+  { key: undefined, label: "Projects", href: "/portal/projects", icon: FolderKanban },
   { key: "portal.myRequests" as const, label: undefined, href: "/portal/requests", icon: FileText },
+  { key: undefined, label: "Payments", href: "/portal/payments", icon: CreditCard },
   { key: undefined, label: "Invoices & Receipts", href: "/portal/invoices", icon: Receipt },
   { key: "portal.profile" as const, label: undefined, href: "/portal/profile", icon: UserCircle },
   { key: "portal.settings" as const, label: undefined, href: "/portal/settings", icon: Settings },

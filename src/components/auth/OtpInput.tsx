@@ -55,7 +55,12 @@ export function OtpInput({
       <legend className="text-xs font-semibold uppercase tracking-wider text-[#4A4958]">
         {label}
       </legend>
-      <div className="grid max-w-md grid-cols-8 gap-1.5 sm:gap-2">
+      <div
+        className={cn(
+          "grid gap-1.5 sm:gap-2",
+          length === 6 ? "max-w-sm grid-cols-6" : "max-w-md grid-cols-8"
+        )}
+      >
         {digits.map((digit, index) => (
           <input
             key={index}

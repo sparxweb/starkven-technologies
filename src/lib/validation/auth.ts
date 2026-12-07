@@ -128,7 +128,7 @@ export function mapSupabaseAuthError(
   ) {
     return {
       code: "OTP_INVALID",
-      message: "Invalid verification code. Please check the 8-digit code and try again.",
+      message: "Invalid verification code. Please check the code and try again.",
     };
   }
 
@@ -157,7 +157,7 @@ export function mapSupabaseAuthError(
   if (context === "recovery") {
     return {
       code: "RECOVERY_FAILED",
-      message: "Unable to verify recovery code. Please check the code or request a new one.",
+      message: "Unable to process recovery request. Please check your email or request a new link.",
     };
   }
 
@@ -172,4 +172,23 @@ export function mapSupabaseAuthError(
     code: "AUTH_ERROR",
     message: "Authentication request could not be completed. Please try again.",
   };
+}
+
+export function buildRecoveryRedirectUrl(origin: string): string {
+  const cleanOrigin = origin.replace(/\/+$/, "");
+  return `${cleanOrigin}/auth/callback?next=/reset-password`;
+}
+
+export function validatePasswordResetInput(input: {
+  password: string;
+  confirmPassword: string;
+}): { valid: boolean; error: string | null } {
+  const pw = validateStrongPassword(input.password);
+  if (!pw.valid) {
+    return { valid: false, error: pw.message ?? "Please choose a stronger password." };
+  }
+  if (input.password !== input.confirmPassword) {
+    return { valid: false, error: "Passwords do not match." };
+  }
+  return { valid: true, error: null };
 }
