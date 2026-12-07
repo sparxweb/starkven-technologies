@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ArrowUpRight, LayoutDashboard, LogOut, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  FULLY_TRANSLATED_LANGUAGES,
   SUPPORTED_CURRENCIES,
+  SUPPORTED_LANGUAGES,
   type SupportedCurrency,
   type SupportedLanguage,
 } from "@/config/locale";
@@ -124,9 +124,10 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
                 onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
                 className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-3 py-2 font-mono text-xs font-semibold uppercase text-[#111018]"
               >
-                {FULLY_TRANSLATED_LANGUAGES.map((l) => (
+                {SUPPORTED_LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
                     {l.code.toUpperCase()} · {l.nativeLabel}
+                    {l.dir === "rtl" ? " [RTL]" : ""}
                   </option>
                 ))}
               </select>

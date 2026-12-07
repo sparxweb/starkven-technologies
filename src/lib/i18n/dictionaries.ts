@@ -636,7 +636,71 @@ export type TranslationKey =
   | "configurator.errNetworkSubmit"
   | "configurator.emailSentNotice"
   | "configurator.emailSkippedNotice"
-  | "configurator.emailFailedNotice";
+  | "configurator.emailFailedNotice"
+  | "contactForm.eyebrow"
+  | "contactForm.title"
+  | "contactForm.subtitle"
+  | "contactForm.fullNameLabel"
+  | "contactForm.businessNameLabel"
+  | "contactForm.emailLabel"
+  | "contactForm.phoneLabel"
+  | "contactForm.serviceLabel"
+  | "contactForm.packageLabel"
+  | "contactForm.budgetLabel"
+  | "contactForm.websiteLabel"
+  | "contactForm.preferredContactLabel"
+  | "contactForm.messageLabel"
+  | "contactForm.submitBtn"
+  | "contactForm.submittingBtn"
+  | "contactForm.successTitle"
+  | "contactForm.successBody"
+  | "contactForm.sendAnotherBtn"
+  | "admin.navLeads"
+  | "admin.navNotifications"
+  | "admin.exportCsvBtn"
+  | "admin.resendReceiptBtn"
+  | "admin.resendingReceiptBtn"
+  | "admin.resendReceiptSuccess"
+  | "admin.resendReceiptSkipped"
+  | "admin.leadsEyebrow"
+  | "admin.leadsHeading"
+  | "admin.leadsEmpty"
+  | "admin.domainVerificationTitle"
+  | "admin.runDomainCheckBtn"
+  | "admin.checkingDomainBtn"
+  | "admin.translationsTitle"
+  | "admin.translationsSubtitle"
+  | "portal.milestones"
+  | "portal.notifications"
+  | "portal.support"
+  | "milestones.title"
+  | "milestones.subtitle"
+  | "milestones.empty"
+  | "milestones.progressLabel"
+  | "milestones.overdueBadge"
+  | "milestones.addMilestoneBtn"
+  | "milestones.addChecklistPlaceholder"
+  | "milestones.internalNotesHeading"
+  | "milestones.internalNotesHint"
+  | "milestones.createProjectBtn"
+  | "milestones.activityHeading"
+  | "quoteDecision.title"
+  | "quoteDecision.approveBtn"
+  | "quoteDecision.rejectBtn"
+  | "quoteDecision.notePlaceholder"
+  | "quoteDecision.expiredNotice"
+  | "gateway.statusHeading"
+  | "gateway.unconfiguredNotice"
+  | "gateway.payOnlineBtn"
+  | "notifications.heading"
+  | "notifications.markAllRead"
+  | "notifications.empty"
+  | "portal.supportHeading"
+  | "portal.supportSubtitle"
+  | "i18n.partialNotice"
+  | "i18n.unavailableNotice"
+  | "i18n.viewInEnglish"
+  | "i18n.viewInFrench";
 
 type Dictionary = Record<TranslationKey, string>;
 
@@ -1322,6 +1386,84 @@ export const EN: Dictionary = {
   "configurator.emailSentNotice": "Quotation saved. Acknowledgement email accepted by Resend for",
   "configurator.emailSkippedNotice": "Quotation saved successfully. Email delivery is pending configuration.",
   "configurator.emailFailedNotice": "Quotation saved successfully, but email delivery failed",
+
+  // Contact / Lead Capture & Support
+  "contactForm.eyebrow": "Direct Enquiry Form",
+  "contactForm.title": "Send a Project or Support Enquiry",
+  "contactForm.subtitle": "Messages are stored securely in STARKVEN's database and routed directly to starkventech@gmail.com.",
+  "contactForm.fullNameLabel": "Full Name",
+  "contactForm.businessNameLabel": "Business / Brand Name",
+  "contactForm.emailLabel": "Email Address",
+  "contactForm.phoneLabel": "WhatsApp / Phone",
+  "contactForm.serviceLabel": "Service Needed",
+  "contactForm.packageLabel": "Package Interest",
+  "contactForm.budgetLabel": "Estimated Budget",
+  "contactForm.websiteLabel": "Website URL (Optional)",
+  "contactForm.preferredContactLabel": "Preferred Contact Method",
+  "contactForm.messageLabel": "Project Scope or Question",
+  "contactForm.submitBtn": "Submit Enquiry",
+  "contactForm.submittingBtn": "Sending Enquiry...",
+  "contactForm.successTitle": "Enquiry Logged Successfully",
+  "contactForm.successBody": "Your enquiry is saved cleanly in STARKVEN's lead system. Thank you for reaching out.",
+  "contactForm.sendAnotherBtn": "Send Another Message",
+
+  // Admin & Portal Navigation Additions
+  "admin.navLeads": "Leads",
+  "admin.navNotifications": "Notifications",
+  "admin.exportCsvBtn": "Export CSV",
+  "admin.resendReceiptBtn": "Resend Receipt Email",
+  "admin.resendingReceiptBtn": "Sending...",
+  "admin.resendReceiptSuccess": "Receipt copy sent via Resend to customer email.",
+  "admin.resendReceiptSkipped": "RESEND_API_KEY missing; receipt resend skipped.",
+  "admin.leadsEyebrow": "Lead Pipeline & Support Enquiries",
+  "admin.leadsHeading": "Contact Enquiries & Support Leads",
+  "admin.leadsEmpty": "No enquiries logged yet (or awaiting Migration 010).",
+  "admin.domainVerificationTitle": "Domain Verification & Email Readiness",
+  "admin.runDomainCheckBtn": "Run Live Verification Check",
+  "admin.checkingDomainBtn": "Checking...",
+  "admin.translationsTitle": "Dynamic Content Localization Overrides",
+  "admin.translationsSubtitle": "Manage reviewed non-destructive database translations per locale alongside source copy.",
+
+  // Project Delivery Milestones & Checklist
+  "portal.milestones": "Milestones",
+  "portal.notifications": "Notifications",
+  "portal.support": "Support",
+  "milestones.title": "Delivery Projects & Milestones",
+  "milestones.subtitle": "Real-time delivery phases, checklist items, completion progress, and milestone history.",
+  "milestones.empty": "No dedicated delivery projects created yet. Verified paid quotations automatically open a delivery project after Migration 010 is applied.",
+  "milestones.progressLabel": "Completion",
+  "milestones.overdueBadge": "Overdue",
+  "milestones.addMilestoneBtn": "Add Milestone",
+  "milestones.addChecklistPlaceholder": "Add deliverable checklist item...",
+  "milestones.internalNotesHeading": "Internal Admin Delivery Notes (Private)",
+  "milestones.internalNotesHint": "Strictly hidden from customer accounts at PostgreSQL RLS and API levels.",
+  "milestones.createProjectBtn": "Create Delivery Project",
+  "milestones.activityHeading": "Project Delivery Activity",
+
+  // Customer Quotation Approval, Expiry & Gateways
+  "quoteDecision.title": "Quotation Approval & Action",
+  "quoteDecision.approveBtn": "Approve Quotation",
+  "quoteDecision.rejectBtn": "Decline Quotation",
+  "quoteDecision.notePlaceholder": "Optional note or reason for manager...",
+  "quoteDecision.expiredNotice": "This quotation has passed its validity deadline.",
+  "gateway.statusHeading": "Online Payment Gateway Status",
+  "gateway.unconfiguredNotice": "Online card/UPI checkout gateway keys are not configured yet; follow verified manual payment instructions above.",
+  "gateway.payOnlineBtn": "Proceed to Online Checkout",
+
+  // Notifications
+  "notifications.heading": "Notifications Center",
+  "notifications.markAllRead": "Mark All Read",
+  "notifications.empty": "You are completely caught up — no notifications yet.",
+
+  // Support Page
+  "portal.supportHeading": "Support & Account Assistance",
+  "portal.supportSubtitle": "Send a priority message tied to your verified customer account.",
+
+  // Translation Coverage Banner
+  "i18n.partialNotice": "This interface uses reviewed partial localization; sections without verified translations display in English.",
+  "i18n.unavailableNotice": "Full verified translations for {lang} are not yet published; English fallback copy is displayed accurately.",
+  "i18n.viewInEnglish": "Switch to English",
+  "i18n.viewInFrench": "Voir en Français",
 };
 
 export const FR: Dictionary = {
@@ -2012,6 +2154,84 @@ export const FR: Dictionary = {
   "configurator.emailSentNotice": "Devis enregistré. Accusé de réception accepté par Resend pour",
   "configurator.emailSkippedNotice": "Devis enregistré avec succès. L'envoi d'e-mail est en attente de configuration.",
   "configurator.emailFailedNotice": "Devis enregistré avec succès, mais l'envoi de l'e-mail a échoué",
+
+  // Contact / Lead Capture & Support
+  "contactForm.eyebrow": "Formulaire de contact direct",
+  "contactForm.title": "Envoyer une demande de projet ou d'assistance",
+  "contactForm.subtitle": "Vos demandes sont enregistrées en toute sécurité dans la base STARKVEN et transmises à starkventech@gmail.com.",
+  "contactForm.fullNameLabel": "Nom complet",
+  "contactForm.businessNameLabel": "Entreprise / Marque",
+  "contactForm.emailLabel": "Adresse e-mail",
+  "contactForm.phoneLabel": "WhatsApp / Téléphone",
+  "contactForm.serviceLabel": "Service souhaité",
+  "contactForm.packageLabel": "Forfait envisagé",
+  "contactForm.budgetLabel": "Budget estimé",
+  "contactForm.websiteLabel": "Site web actuel (optionnel)",
+  "contactForm.preferredContactLabel": "Moyen de contact préféré",
+  "contactForm.messageLabel": "Périmètre du projet ou question",
+  "contactForm.submitBtn": "Envoyer la demande",
+  "contactForm.submittingBtn": "Envoi en cours...",
+  "contactForm.successTitle": "Demande enregistrée avec succès",
+  "contactForm.successBody": "Votre message a bien été enregistré dans le suivi commercial STARKVEN. Merci de nous avoir contactés.",
+  "contactForm.sendAnotherBtn": "Envoyer un autre message",
+
+  // Admin & Portal Navigation Additions
+  "admin.navLeads": "Prospects & Demandes",
+  "admin.navNotifications": "Notifications",
+  "admin.exportCsvBtn": "Exporter CSV",
+  "admin.resendReceiptBtn": "Renvoyer le reçu par e-mail",
+  "admin.resendingReceiptBtn": "Envoi...",
+  "admin.resendReceiptSuccess": "Copie du reçu envoyée au client via Resend.",
+  "admin.resendReceiptSkipped": "RESEND_API_KEY manquante ; renvoi du reçu ignoré.",
+  "admin.leadsEyebrow": "Prospects et demandes d'assistance",
+  "admin.leadsHeading": "Demandes de contact et leads",
+  "admin.leadsEmpty": "Aucune demande enregistrée pour le moment (ou Migration 010 requise).",
+  "admin.domainVerificationTitle": "Vérification de domaine et délivrabilité e-mail",
+  "admin.runDomainCheckBtn": "Lancer la vérification en direct",
+  "admin.checkingDomainBtn": "Vérification...",
+  "admin.translationsTitle": "Surcharges de traductions dynamiques",
+  "admin.translationsSubtitle": "Gérez les traductions de contenu en base par langue sans jamais écraser le texte source.",
+
+  // Project Delivery Milestones & Checklist
+  "portal.milestones": "Jalons",
+  "portal.notifications": "Notifications",
+  "portal.support": "Assistance",
+  "milestones.title": "Projets de livraison et jalons",
+  "milestones.subtitle": "Phases de livraison en direct, listes de tâches, progression et journal d'activité.",
+  "milestones.empty": "Aucun projet de livraison créé pour l'instant. Les devis payés vérifiés ouvrent automatiquement un projet après application de la Migration 010.",
+  "milestones.progressLabel": "Progression",
+  "milestones.overdueBadge": "En retard",
+  "milestones.addMilestoneBtn": "Ajouter un jalon",
+  "milestones.addChecklistPlaceholder": "Ajouter une tâche livrable...",
+  "milestones.internalNotesHeading": "Notes internes d'administration (privées)",
+  "milestones.internalNotesHint": "Strictement masqué aux comptes clients au niveau PostgreSQL RLS et API.",
+  "milestones.createProjectBtn": "Créer le projet de livraison",
+  "milestones.activityHeading": "Activité de livraison du projet",
+
+  // Customer Quotation Approval, Expiry & Gateways
+  "quoteDecision.title": "Approbation et action sur le devis",
+  "quoteDecision.approveBtn": "Approuver le devis",
+  "quoteDecision.rejectBtn": "Refuser le devis",
+  "quoteDecision.notePlaceholder": "Note ou motif optionnel pour le responsable...",
+  "quoteDecision.expiredNotice": "Ce devis a dépassé sa date de validité.",
+  "gateway.statusHeading": "Statut de la passerelle de paiement en ligne",
+  "gateway.unconfiguredNotice": "Les clés de paiement en ligne ne sont pas encore configurées ; suivez les instructions vérifiées ci-dessus.",
+  "gateway.payOnlineBtn": "Payer en ligne",
+
+  // Notifications
+  "notifications.heading": "Centre de notifications",
+  "notifications.markAllRead": "Tout marquer comme lu",
+  "notifications.empty": "Vous êtes à jour — aucune notification pour le moment.",
+
+  // Support Page
+  "portal.supportHeading": "Assistance et support client",
+  "portal.supportSubtitle": "Envoyez un message prioritaire associé à votre compte client vérifié.",
+
+  // Translation Coverage Banner
+  "i18n.partialNotice": "Cette langue dispose d'une traduction partielle vérifiée ; les sections non traduites s'affichent en anglais.",
+  "i18n.unavailableNotice": "Les traductions complètes pour {lang} ne sont pas encore publiées ; l'affichage de repli reste en anglais.",
+  "i18n.viewInEnglish": "Passer en anglais",
+  "i18n.viewInFrench": "Rester en français",
 };
 
 const HI: Partial<Dictionary> = {
@@ -2094,6 +2314,21 @@ const AR: Partial<Dictionary> = {
   "profile.timezoneLabel": "المنطقة الزمنية",
   "profile.saveRegional": "حفظ التفضيلات الإقليمية",
   "profile.regionalSaved": "تم حفظ التفضيلات الإقليمية وتفضيلات العرض.",
+  "portal.projects": "المشاريع",
+  "portal.milestones": "مراحل التنفيذ",
+  "portal.payments": "المدفوعات",
+  "portal.invoices": "الفواتير",
+  "portal.notifications": "الإشعارات",
+  "portal.support": "الدعم",
+  "contactForm.title": "إرسال استفسار مشروع أو دعم فني",
+  "contactForm.submitBtn": "إرسال الاستفسار",
+  "milestones.title": "مشاريع التنفيذ والمراحل",
+  "notifications.heading": "مركز الإشعارات",
+  "notifications.markAllRead": "تحديد الكل كمقروء",
+  "i18n.partialNotice": "تستخدم هذه الواجهة ترجمة عربية جزئية؛ وتظهر الأقسام غير المترجمة بالإنجليزية.",
+  "i18n.unavailableNotice": "الترجمة الكاملة للغة {lang} غير منشورة بعد؛ يتم عرض النص الإنجليزي الاحتياطي.",
+  "i18n.viewInEnglish": "التبديل إلى الإنجليزية",
+  "i18n.viewInFrench": "الفرنسية",
 };
 
 const ES: Partial<Dictionary> = {

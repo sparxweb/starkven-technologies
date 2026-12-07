@@ -35,13 +35,13 @@ export async function AuthShell({
             href="/"
             className="inline-flex items-center gap-2 text-sm font-medium text-[#4A4958] transition-colors hover:text-[#111018]"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             <span>{t("auth.backToWebsite")}</span>
           </Link>
         </div>
 
         <div className="grid gap-8 rounded-2xl border border-[#E6E4F0] bg-white p-6 shadow-[0_12px_36px_rgba(17,16,24,0.04)] sm:p-10 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-5 lg:border-r lg:border-[#E6E4F0] lg:pr-8">
+          <div className="space-y-5 lg:col-span-5 lg:border-e lg:border-[#E6E4F0] lg:pe-8">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F0FF] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#6D28D9]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{badge}</span>

@@ -3,12 +3,17 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { WorkSection } from "@/components/marketing/WorkSection";
 import { ContactSection } from "@/components/marketing/ContactSection";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Work & Concept Demonstrations",
-  description:
-    "Explore STARKVEN's internal projects and concept demonstrations across real estate, education, hospitality, lead management, BI, and AI support.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang, t } = await getServerTranslator();
+  return buildPageMetadata({
+    title: t("work.eyebrow"),
+    description: t("work.desc"),
+    path: "/work",
+    lang,
+  });
+}
 
 export default async function WorkPage() {
   const { t } = await getServerTranslator();

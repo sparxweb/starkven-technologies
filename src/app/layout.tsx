@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
@@ -33,6 +33,7 @@ import {
 import { IntroPreloader } from "@/components/layout/IntroPreloader";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { TranslationCoverageBanner } from "@/components/i18n/TranslationCoverageBanner";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import "./globals.css";
@@ -70,14 +71,21 @@ const THEME_INIT_SCRIPT = `
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const orgJsonLd = buildOrganizationJsonLd();
   const websiteJsonLd = buildWebsiteJsonLd();
+  const headerStore = await headers();
+  const headerLang = headerStore.get("x-starkven-lang");
   const cookieStore = await cookies();
 
   const cookieLang = cookieStore.get("starkven_lang")?.value;
   const cookieCurrency = cookieStore.get("starkven_currency")?.value;
+  const resolvedInitialLang: SupportedLanguage = isSupportedLanguage(headerLang)
+    ? headerLang
+    : isSupportedLanguage(cookieLang)
+      ? cookieLang
+      : "en";
 
   let initialPreferences: CustomerPreferencesState = {
     countryCode: "IN",
-    language: isSupportedLanguage(cookieLang) ? cookieLang : "en",
+    language: resolvedInitialLang,
     currency: isSupportedCurrency(cookieCurrency) ? cookieCurrency : "INR",
     timezone: "Asia/Kolkata",
   };
@@ -111,11 +119,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             countryCode: isSupportedCountry(profilePrefs.country_code)
               ? profilePrefs.country_code.toUpperCase()
               : initialPreferences.countryCode,
-            language: isSupportedLanguage(cookieLang)
-              ? cookieLang
-              : isSupportedLanguage(profilePrefs.preferred_language)
-                ? (profilePrefs.preferred_language as SupportedLanguage)
-                : initialPreferences.language,
+            language: isSupportedLanguage(headerLang)
+              ? headerLang
+              : isSupportedLanguage(cookieLang)
+                ? cookieLang
+                : isSupportedLanguage(profilePrefs.preferred_language)
+                  ? (profilePrefs.preferred_language as SupportedLanguage)
+                  : initialPreferences.language,
             currency: isSupportedCurrency(cookieCurrency)
               ? cookieCurrency
               : isSupportedCurrency(profilePrefs.preferred_currency)
@@ -170,6 +180,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             >
               <IntroPreloader />
               <Navbar />
+              <TranslationCoverageBanner />
               <main id="main-content" className="flex-1">
                 {children}
               </main>

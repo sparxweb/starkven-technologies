@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { CONCEPT_PROJECTS } from "@/config/homepage";
 import { getLocalizedProjects } from "@/lib/i18n/catalog";
-import { getServerTranslator } from "@/lib/i18n/server";
+import { getServerLanguage, getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -41,12 +42,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = CONCEPT_PROJECTS.find((p) => p.slug === slug);
+  const lang = await getServerLanguage();
+  const project = getLocalizedProjects(lang).find((p) => p.slug === slug);
   if (!project) return { title: "Project Not Found" };
-  return {
+  return buildPageMetadata({
     title: `${project.title} (${project.statusLabel})`,
     description: project.description,
-  };
+    path: `/work/${slug}`,
+    lang,
+  });
 }
 
 export default async function WorkDetailPage({

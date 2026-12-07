@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { formatInr } from "@/lib/billing/status";
 import { matchesSearchTerms, paginateItems } from "@/lib/admin/filters";
+import { AdminResendReceiptButton } from "@/components/admin/AdminResendReceiptButton";
 
 export const metadata: Metadata = {
   title: "Admin Paid Invoices",
@@ -150,7 +151,12 @@ export default async function AdminInvoicesPage({
                     {inv.payment_reference ? ` · ${t("admin.thReference")}: ${inv.payment_reference}` : ""}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-start gap-2">
+                  <AdminResendReceiptButton
+                    invoiceId={inv.id}
+                    billingId={inv.billing_id}
+                    customerEmail={snap.contact?.email}
+                  />
                   <Link
                     href={`/admin/quotations/${inv.quotation_id}`}
                     className="rounded-full border border-[#D1CCE6] px-4 py-2 text-xs font-semibold text-[#111018]"

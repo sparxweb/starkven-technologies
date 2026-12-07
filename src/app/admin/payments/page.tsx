@@ -108,6 +108,13 @@ export default async function AdminPaymentsPage({
     return `/admin/payments?${sp.toString()}`;
   };
 
+  const exportParams = new URLSearchParams();
+  if (qSearch) exportParams.set("q", qSearch);
+  if (statusFilter !== "all") exportParams.set("status", statusFilter);
+  if (methodFilter !== "all") exportParams.set("method", methodFilter);
+  if (dateFilter) exportParams.set("date", dateFilter);
+  const exportHref = `/api/admin/payments/export${exportParams.toString() ? `?${exportParams.toString()}` : ""}`;
+
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6 flex flex-wrap items-center justify-between gap-4">
@@ -117,11 +124,20 @@ export default async function AdminPaymentsPage({
           </h1>
           <p className="text-xs text-[#4A4958]">{t("admin.paymentsSubtitle")}</p>
         </div>
-        <div className="text-right">
-          <p className="text-xs text-[#4A4958]">{t("admin.filteredRevenue")}</p>
-          <p className="font-display text-2xl font-bold text-emerald-700">
-            {formatInr(totalConfirmed, locale)}
-          </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <a
+            href={exportHref}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#6D28D9] bg-[#F4F0FF] px-4 py-2 text-xs font-semibold text-[#6D28D9] hover:bg-[#6D28D9] hover:text-white transition-colors"
+          >
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("admin.exportCsvBtn")}</span>
+          </a>
+          <div className="text-end">
+            <p className="text-xs text-[#4A4958]">{t("admin.filteredRevenue")}</p>
+            <p className="font-display text-2xl font-bold text-emerald-700">
+              {formatInr(totalConfirmed, locale)}
+            </p>
+          </div>
         </div>
       </div>
 

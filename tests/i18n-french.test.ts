@@ -57,6 +57,8 @@ test("French dictionary covers every TranslationKey with non-empty localized cop
     "admin.openLink",
     "admin.thQuotation",
     "admin.quotationLink",
+    "admin.navNotifications",
+    "portal.notifications",
     "auth.emailLabel",
   ]);
   const unexpectedSame = enKeys.filter(

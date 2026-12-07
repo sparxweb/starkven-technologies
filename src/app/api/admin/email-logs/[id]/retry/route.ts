@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminContext } from "@/lib/auth/admin";
 import {
+  lookupCustomerPreferredLanguage,
   sendCancellationEmail,
   sendPaidReceiptEmail,
   sendPaymentInstructionsEmail,
@@ -64,9 +65,10 @@ export async function POST(
   const contact = (quote.contact_json ?? {}) as { full_name?: string; email?: string };
   const customerName = contact.full_name || "Customer";
   const customerEmail = contact.email || logRow.recipient_email;
+  const lang = await lookupCustomerPreferredLanguage(auth.supabase, quote.customer_id);
 
   let outcome;
-  if (logRow.email_type === "paid_receipt") {
+  if (logRow.email_type === "paid_receipt" || logRow.email_type === "paid_receipt_resend") {
     const { data: inv } = await auth.supabase
       .from("invoices")
       .select("*")
@@ -89,6 +91,8 @@ export async function POST(
       paymentDate: inv.payment_date,
       paymentMethod: inv.payment_method,
       paymentReference: inv.payment_reference,
+      isResendCopy: logRow.email_type === "paid_receipt_resend",
+      lang,
     });
   } else if (logRow.email_type === "quotation_cancelled") {
     outcome = await sendCancellationEmail({
@@ -98,6 +102,7 @@ export async function POST(
       customerName,
       customerEmail,
       reason: quote.cancelled_reason || "Cancelled by STARKVEN manager",
+      lang,
     });
   } else {
     const instr = (quote.payment_instructions_json ?? {}) as {
@@ -116,6 +121,7 @@ export async function POST(
       method: instr.method || "Bank Transfer / UPI",
       instructions: instr.instructions || "Contact STARKVEN Technologies for payment instructions.",
       deadline: instr.deadline ?? null,
+      lang,
     });
   }
 

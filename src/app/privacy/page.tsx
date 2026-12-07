@@ -3,10 +3,17 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { SITE_CONFIG } from "@/config/site";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang, t } = await getServerTranslator();
+  return buildPageMetadata({
+    title: t("legal.privacyTitle"),
+    description: t("legal.privacyDesc"),
+    path: "/privacy",
+    lang,
+  });
+}
 
 export default async function PrivacyPage() {
   const { t } = await getServerTranslator();

@@ -1,0 +1,46 @@
+# STARKVEN Technologies — Environment Configuration Guide
+
+Configure environment variables strictly inside your local `.env.local` (never committed) or hosting secret manager. See `.env.example` for the authoritative template.
+
+---
+
+## 1. Required Variables (Core Site, Auth & Email)
+
+| Variable | Visibility | Purpose |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SITE_URL` | Public | Production HTTPS origin (e.g. `https://starkventechnologies.com`); drives canonical URLs, `hreflang`, sitemap, receipt links, and production HSTS |
+| `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase project URL (`https://<project>.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public | Supabase publishable/anon key (or legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Server-Only** | Privileged key (or `SUPABASE_SECRET_KEY`) used only server-side for enquiry deduplication/persistence and signed webhook fulfillment; **never** expose with `NEXT_PUBLIC_` |
+| `RESEND_API_KEY` | **Server-Only** | Resend REST API key for quotations, instructions, receipts, receipt resends, contact notifications, milestone emails, and DNS verification checks |
+| `EMAIL_FROM` | **Server-Only** | Verified sender address in Resend (e.g. `STARKVEN Technologies <billing@yourdomain.com>`) |
+| `MANAGER_NOTIFICATION_EMAIL` | **Server-Only** | Internal recipient for new quotations & enquiries (`starkventech@gmail.com`) |
+
+---
+
+## 2. Optional Variables (Online Payment Gateways & Translation API)
+
+All gateway & translation secrets are optional until activated in production:
+
+| Variable | Visibility | Purpose |
+| :--- | :--- | :--- |
+| `RAZORPAY_KEY_ID` | Public Key ID (Server reads & returns during order init) | Razorpay public key identifier |
+| `RAZORPAY_KEY_SECRET` | **Server-Only** | Used server-side to create orders via `https://api.razorpay.com/v1/orders` |
+| `RAZORPAY_WEBHOOK_SECRET` | **Server-Only** | Verifies `x-razorpay-signature` HMAC-SHA256 in `POST /api/webhooks/payments` |
+| `STRIPE_SECRET_KEY` | **Server-Only** | Creates Stripe Checkout Sessions via `https://api.stripe.com/v1/checkout/sessions` |
+| `STRIPE_WEBHOOK_SECRET` | **Server-Only** | Verifies `stripe-signature` (`t=...,v1=...`) HMAC-SHA256 with `300s` replay window |
+| `TRANSLATION_PROVIDER_API_KEY` | **Server-Only** | Enables future external translation API requests; omitted by default so `/api/admin/translations` accurately operates in manual-review mode |
+
+---
+
+## 3. Deprecated / Locked Provisioning Variable
+
+- `ADMIN_BOOTSTRAP_SECRET`: Intentionally **removed** from `.env.local`. Keep unset in production so `/api/admin/bootstrap` remains permanently locked after initial admin creation.
+
+---
+
+## 4. Supabase Auth & Email Settings (Dashboard Action Required Before Launch)
+
+1. Configure Custom SMTP in **Supabase Dashboard -> Authentication -> SMTP Settings** using `smtp.resend.com` (Port `465` SSL, Username `resend`, Password `<RESEND_API_KEY>`, verified domain `EMAIL_FROM`).
+2. Update **Site URL** and **Additional Redirect URLs** in Supabase Auth URL Configuration to include your production HTTPS origin and `/auth/callback`.
+3. Ensure **Reset Password** email template displays `{{ .Token }}` (8-digit OTP recovery workflow at `/forgot-password`).

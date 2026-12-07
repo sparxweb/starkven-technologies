@@ -2,10 +2,17 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang, t } = await getServerTranslator();
+  return buildPageMetadata({
+    title: t("legal.termsTitle"),
+    description: t("legal.termsDesc"),
+    path: "/terms",
+    lang,
+  });
+}
 
 export default async function TermsPage() {
   const { t } = await getServerTranslator();

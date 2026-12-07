@@ -1,19 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  COMPLETE_REVIEWED_LANGUAGES,
   FULLY_TRANSLATED_LANGUAGES,
   getCountryByCode,
   getLanguageDir,
   isSupportedCountry,
   isSupportedCurrency,
   isSupportedLanguage,
+  SUPPORTED_LANGUAGES,
   WORLD_COUNTRIES,
 } from "../src/config/locale";
 import { formatCurrencyAmount } from "../src/lib/currency/exchange-rates";
 import { translate } from "../src/lib/i18n/dictionaries";
 
-test("supported countries (249), languages (ja), currencies (JPY), and RTL direction validate properly", () => {
+test("supported countries (249), languages (30), currencies (23), and RTL direction validate properly", () => {
   assert.equal(WORLD_COUNTRIES.length, 249);
+  assert.ok(SUPPORTED_LANGUAGES.length >= 29);
   assert.equal(isSupportedCountry("IN"), true);
   assert.equal(isSupportedCountry("JP"), true);
   assert.equal(isSupportedCountry("ae"), true);
@@ -23,8 +26,15 @@ test("supported countries (249), languages (ja), currencies (JPY), and RTL direc
 
   assert.equal(isSupportedLanguage("ja"), true);
   assert.equal(isSupportedLanguage("ar"), true);
+  assert.equal(isSupportedLanguage("ur"), true);
+  assert.equal(isSupportedLanguage("fa"), true);
+  assert.equal(isSupportedLanguage("sw"), true);
   assert.equal(getLanguageDir("ar"), "rtl");
+  assert.equal(getLanguageDir("ur"), "rtl");
+  assert.equal(getLanguageDir("fa"), "rtl");
   assert.equal(getLanguageDir("ja"), "ltr");
+  assert.ok(COMPLETE_REVIEWED_LANGUAGES.some((l) => l.code === "fr"));
+  assert.ok(!COMPLETE_REVIEWED_LANGUAGES.some((l) => l.code === "ja"));
   assert.ok(FULLY_TRANSLATED_LANGUAGES.some((l) => l.code === "ja"));
 
   assert.equal(isSupportedCurrency("JPY"), true);

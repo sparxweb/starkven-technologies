@@ -3,7 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
 import { AdminQuotationActions } from "@/components/admin/AdminQuotationActions";
+import {
+  AdminMilestonesManager,
+  type ActivityLogRecordView,
+  type InternalNoteRecordView,
+  type ProjectRecordView,
+} from "@/components/admin/AdminMilestonesManager";
+import type { MilestoneItemRecord, MilestoneRecord } from "@/lib/projects/milestones";
 import {
   formatInr,
   getPaymentStatusDisplay,
@@ -52,6 +60,61 @@ export default async function AdminQuotationDetailPage({
 
   if (!quote) {
     notFound();
+  }
+
+  // Load Delivery Project, Milestones, Internal Notes, and Activity Logs cleanly (pre-010 tolerant)
+  const { data: projectRow, error: projErr } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("quotation_id", quote.id)
+    .maybeSingle();
+
+  const migrationRequired = isMissingSchemaError(projErr);
+  let initialProject: ProjectRecordView | null = null;
+  let initialMilestones: Array<MilestoneRecord & { items: MilestoneItemRecord[] }> = [];
+  let initialInternalNotes: InternalNoteRecordView[] = [];
+  let initialActivityLogs: ActivityLogRecordView[] = [];
+
+  if (!migrationRequired && projectRow) {
+    initialProject = projectRow as ProjectRecordView;
+    const [{ data: msRows }, { data: itemRows }, { data: noteRows }, { data: logRows }] =
+      await Promise.all([
+        supabase
+          .from("project_milestones")
+          .select("*")
+          .eq("project_id", projectRow.id)
+          .order("sort_order", { ascending: true }),
+        supabase
+          .from("project_milestone_items")
+          .select("*")
+          .eq("project_id", projectRow.id)
+          .order("sort_order", { ascending: true }),
+        supabase
+          .from("project_internal_notes")
+          .select("id, note, created_at")
+          .eq("project_id", projectRow.id)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("project_activity_logs")
+          .select("id, actor_role, event_type, summary, is_internal, created_at")
+          .eq("project_id", projectRow.id)
+          .order("created_at", { ascending: false })
+          .limit(50),
+      ]);
+
+    const itemsByMs = new Map<string, MilestoneItemRecord[]>();
+    for (const item of (itemRows ?? []) as MilestoneItemRecord[]) {
+      const list = itemsByMs.get(item.milestone_id) ?? [];
+      list.push(item);
+      itemsByMs.set(item.milestone_id, list);
+    }
+
+    initialMilestones = ((msRows ?? []) as MilestoneRecord[]).map((m) => ({
+      ...m,
+      items: itemsByMs.get(m.id) ?? [],
+    }));
+    initialInternalNotes = (noteRows ?? []) as InternalNoteRecordView[];
+    initialActivityLogs = (logRows ?? []) as ActivityLogRecordView[];
   }
 
   const contact = (quote.contact_json ?? {}) as Record<string, string>;
@@ -188,6 +251,18 @@ export default async function AdminQuotationDetailPage({
         currentPaymentStatus={quote.payment_status}
         existingInstructions={quote.payment_instructions_json}
         emailLogs={emailLogs ?? []}
+      />
+
+      <AdminMilestonesManager
+        quotationId={quote.id}
+        quoteRef={quote.quote_ref}
+        currentQuotationStatus={quote.status}
+        currentPaymentStatus={quote.payment_status}
+        migrationRequired={migrationRequired}
+        initialProject={initialProject}
+        initialMilestones={initialMilestones}
+        initialInternalNotes={initialInternalNotes}
+        initialActivityLogs={initialActivityLogs}
       />
 
       {history && history.length > 0 ? (

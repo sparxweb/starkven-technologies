@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { STARKVEN_CONTACT_EMAIL } from "@/config/site";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { AdminDomainVerificationCard } from "@/components/admin/AdminDomainVerificationCard";
+import { AdminTranslationsPanel } from "@/components/admin/AdminTranslationsPanel";
 
 export const metadata: Metadata = {
   title: "Admin Settings",
@@ -103,6 +105,10 @@ export default async function AdminSettingsPage() {
           </ul>
         </div>
       </div>
+
+      <AdminDomainVerificationCard />
+
+      <AdminTranslationsPanel />
     </div>
   );
 }

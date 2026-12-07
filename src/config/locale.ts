@@ -1,23 +1,34 @@
 export type SupportedLanguage =
   | "en"
-  | "hi"
-  | "ar"
+  | "en-US"
+  | "en-GB"
   | "fr"
+  | "ar"
   | "es"
   | "de"
   | "ja"
-  | "en-US"
-  | "en-GB"
+  | "pt"
   | "pt-BR"
-  | "zh-CN"
-  | "ko"
   | "it"
   | "nl"
+  | "hi"
+  | "ur"
+  | "bn"
+  | "ta"
+  | "te"
+  | "zh-CN"
+  | "zh-TW"
+  | "ko"
   | "ru"
   | "tr"
   | "id"
+  | "ms"
+  | "th"
   | "vi"
-  | "th";
+  | "pl"
+  | "uk"
+  | "fa"
+  | "sw";
 
 export type SupportedCurrency =
   | "INR"
@@ -44,38 +55,58 @@ export type SupportedCurrency =
   | "PKR"
   | "NPR";
 
+export type TranslationCoverageStatus =
+  | "complete_reviewed"
+  | "partial"
+  | "unavailable";
+
 export interface LanguageOption {
   code: SupportedLanguage;
   label: string;
   nativeLabel: string;
   dir: "ltr" | "rtl";
-  translationStatus: "complete" | "fallback_en";
+  translationStatus: TranslationCoverageStatus;
 }
 
 export const SUPPORTED_LANGUAGES: readonly LanguageOption[] = [
-  { code: "en", label: "English", nativeLabel: "English", dir: "ltr", translationStatus: "complete" },
-  { code: "hi", label: "Hindi", nativeLabel: "हिन्दी", dir: "ltr", translationStatus: "complete" },
-  { code: "ar", label: "Arabic", nativeLabel: "العربية", dir: "rtl", translationStatus: "complete" },
-  { code: "fr", label: "French", nativeLabel: "Français", dir: "ltr", translationStatus: "complete" },
-  { code: "es", label: "Spanish", nativeLabel: "Español", dir: "ltr", translationStatus: "complete" },
-  { code: "de", label: "German", nativeLabel: "Deutsch", dir: "ltr", translationStatus: "complete" },
-  { code: "ja", label: "Japanese", nativeLabel: "日本語", dir: "ltr", translationStatus: "complete" },
-  { code: "en-US", label: "English (US)", nativeLabel: "English (US)", dir: "ltr", translationStatus: "complete" },
-  { code: "en-GB", label: "English (UK)", nativeLabel: "English (UK)", dir: "ltr", translationStatus: "complete" },
-  { code: "pt-BR", label: "Portuguese (Brazil)", nativeLabel: "Português (Brasil)", dir: "ltr", translationStatus: "fallback_en" },
-  { code: "zh-CN", label: "Chinese (Simplified)", nativeLabel: "简体中文", dir: "ltr", translationStatus: "fallback_en" },
-  { code: "ko", label: "Korean", nativeLabel: "한국어", dir: "ltr", translationStatus: "fallback_en" },
-  { code: "it", label: "Italian", nativeLabel: "Italiano", dir: "ltr", translationStatus: "fallback_en" },
-  { code: "nl", label: "Dutch", nativeLabel: "Nederlands", dir: "ltr", translationStatus: "fallback_en" },
-  { code: "ru", label: "Russian", nativeLabel: "Русский", dir: "ltr", translationStatus: "fallback_en" },
-  { code: "tr", label: "Turkish", nativeLabel: "Türkçe", dir: "ltr", translationStatus: "fallback_en" },
-  { code: "id", label: "Indonesian", nativeLabel: "Bahasa Indonesia", dir: "ltr", translationStatus: "fallback_en" },
-  { code: "vi", label: "Vietnamese", nativeLabel: "Tiếng Việt", dir: "ltr", translationStatus: "fallback_en" },
-  { code: "th", label: "Thai", nativeLabel: "ไทย", dir: "ltr", translationStatus: "fallback_en" },
+  { code: "en", label: "English", nativeLabel: "English", dir: "ltr", translationStatus: "complete_reviewed" },
+  { code: "en-US", label: "English (US)", nativeLabel: "English (US)", dir: "ltr", translationStatus: "complete_reviewed" },
+  { code: "en-GB", label: "English (UK)", nativeLabel: "English (UK)", dir: "ltr", translationStatus: "complete_reviewed" },
+  { code: "fr", label: "French", nativeLabel: "Français", dir: "ltr", translationStatus: "complete_reviewed" },
+  { code: "ar", label: "Arabic", nativeLabel: "العربية", dir: "rtl", translationStatus: "partial" },
+  { code: "hi", label: "Hindi", nativeLabel: "हिन्दी", dir: "ltr", translationStatus: "partial" },
+  { code: "es", label: "Spanish", nativeLabel: "Español", dir: "ltr", translationStatus: "partial" },
+  { code: "de", label: "German", nativeLabel: "Deutsch", dir: "ltr", translationStatus: "partial" },
+  { code: "ja", label: "Japanese", nativeLabel: "日本語", dir: "ltr", translationStatus: "partial" },
+  { code: "pt", label: "Portuguese", nativeLabel: "Português", dir: "ltr", translationStatus: "unavailable" },
+  { code: "pt-BR", label: "Portuguese (Brazil)", nativeLabel: "Português (Brasil)", dir: "ltr", translationStatus: "unavailable" },
+  { code: "it", label: "Italian", nativeLabel: "Italiano", dir: "ltr", translationStatus: "unavailable" },
+  { code: "nl", label: "Dutch", nativeLabel: "Nederlands", dir: "ltr", translationStatus: "unavailable" },
+  { code: "ur", label: "Urdu", nativeLabel: "اردو", dir: "rtl", translationStatus: "unavailable" },
+  { code: "bn", label: "Bengali", nativeLabel: "বাংলা", dir: "ltr", translationStatus: "unavailable" },
+  { code: "ta", label: "Tamil", nativeLabel: "தமிழ்", dir: "ltr", translationStatus: "unavailable" },
+  { code: "te", label: "Telugu", nativeLabel: "తెలుగు", dir: "ltr", translationStatus: "unavailable" },
+  { code: "zh-CN", label: "Chinese (Simplified)", nativeLabel: "简体中文", dir: "ltr", translationStatus: "unavailable" },
+  { code: "zh-TW", label: "Chinese (Traditional)", nativeLabel: "繁體中文", dir: "ltr", translationStatus: "unavailable" },
+  { code: "ko", label: "Korean", nativeLabel: "한국어", dir: "ltr", translationStatus: "unavailable" },
+  { code: "ru", label: "Russian", nativeLabel: "Русский", dir: "ltr", translationStatus: "unavailable" },
+  { code: "tr", label: "Turkish", nativeLabel: "Türkçe", dir: "ltr", translationStatus: "unavailable" },
+  { code: "id", label: "Indonesian", nativeLabel: "Bahasa Indonesia", dir: "ltr", translationStatus: "unavailable" },
+  { code: "ms", label: "Malay", nativeLabel: "Bahasa Melayu", dir: "ltr", translationStatus: "unavailable" },
+  { code: "th", label: "Thai", nativeLabel: "ไทย", dir: "ltr", translationStatus: "unavailable" },
+  { code: "vi", label: "Vietnamese", nativeLabel: "Tiếng Việt", dir: "ltr", translationStatus: "unavailable" },
+  { code: "pl", label: "Polish", nativeLabel: "Polski", dir: "ltr", translationStatus: "unavailable" },
+  { code: "uk", label: "Ukrainian", nativeLabel: "Українська", dir: "ltr", translationStatus: "unavailable" },
+  { code: "fa", label: "Persian", nativeLabel: "فارسی", dir: "rtl", translationStatus: "unavailable" },
+  { code: "sw", label: "Swahili", nativeLabel: "Kiswahili", dir: "ltr", translationStatus: "unavailable" },
 ];
 
+export const COMPLETE_REVIEWED_LANGUAGES = SUPPORTED_LANGUAGES.filter(
+  (l) => l.translationStatus === "complete_reviewed"
+);
+
 export const FULLY_TRANSLATED_LANGUAGES = SUPPORTED_LANGUAGES.filter(
-  (l) => l.translationStatus === "complete"
+  (l) => l.translationStatus === "complete_reviewed" || l.translationStatus === "partial"
 );
 
 export const SUPPORTED_CURRENCIES: ReadonlyArray<{
@@ -153,12 +184,19 @@ const PRIORITY_COUNTRIES: Record<
   IT: { lang: "en", curr: "EUR", tz: "Europe/Rome" },
   NL: { lang: "en", curr: "EUR", tz: "Europe/Amsterdam" },
   IE: { lang: "en", curr: "EUR", tz: "Europe/Dublin" },
-  PT: { lang: "en", curr: "EUR", tz: "Europe/Lisbon" },
+  PT: { lang: "pt", curr: "EUR", tz: "Europe/Lisbon" },
+  BR: { lang: "pt-BR", curr: "USD", tz: "America/Sao_Paulo" },
   NZ: { lang: "en", curr: "NZD", tz: "Pacific/Auckland" },
   ZA: { lang: "en", curr: "ZAR", tz: "Africa/Johannesburg" },
-  BD: { lang: "en", curr: "BDT", tz: "Asia/Dhaka" },
-  PK: { lang: "en", curr: "PKR", tz: "Asia/Karachi" },
+  BD: { lang: "bn", curr: "BDT", tz: "Asia/Dhaka" },
+  PK: { lang: "ur", curr: "PKR", tz: "Asia/Karachi" },
   NP: { lang: "en", curr: "NPR", tz: "Asia/Kathmandu" },
+  IR: { lang: "fa", curr: "USD", tz: "Asia/Tehran" },
+  PL: { lang: "pl", curr: "EUR", tz: "Europe/Warsaw" },
+  UA: { lang: "uk", curr: "USD", tz: "Europe/Kyiv" },
+  TW: { lang: "zh-TW", curr: "USD", tz: "Asia/Taipei" },
+  KE: { lang: "sw", curr: "USD", tz: "Africa/Nairobi" },
+  TZ: { lang: "sw", curr: "USD", tz: "Africa/Dar_es_Salaam" },
 };
 
 // Complete ISO 3166-1 countries & territories (249 entries)
@@ -302,7 +340,14 @@ export function isSupportedCountry(val: unknown): val is string {
 }
 
 export function getLanguageDir(lang: SupportedLanguage): "ltr" | "rtl" {
-  return lang === "ar" ? "rtl" : "ltr";
+  return lang === "ar" || lang === "ur" || lang === "fa" ? "rtl" : "ltr";
+}
+
+export function getLanguageOption(lang: SupportedLanguage): LanguageOption {
+  return (
+    SUPPORTED_LANGUAGES.find((l) => l.code === lang) ??
+    SUPPORTED_LANGUAGES[0]
+  );
 }
 
 export function getCountryByCode(code: string): CountryOption {

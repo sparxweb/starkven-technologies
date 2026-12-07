@@ -3,12 +3,17 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ServicesSection } from "@/components/marketing/ServicesSection";
 import { PackagesSection } from "@/components/marketing/PackagesSection";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Explore STARKVEN Version 1 services: Business Website Development, Instagram Content & Reels/YouTube Shorts, X (Twitter) Content, and Instagram Advertising Management.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang, t } = await getServerTranslator();
+  return buildPageMetadata({
+    title: t("services.eyebrow"),
+    description: t("services.desc"),
+    path: "/services",
+    lang,
+  });
+}
 
 export default async function ServicesPage() {
   const { t } = await getServerTranslator();

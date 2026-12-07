@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
 import { SITE_CONFIG } from "@/config/site";
+import { isSupportedLanguage, type SupportedLanguage } from "@/config/locale";
+import { getLanguageLocale } from "@/lib/i18n/locale-helpers";
+
+export const INDEXABLE_LOCALES: readonly SupportedLanguage[] = [
+  "en",
+  "fr",
+  "ar",
+  "es",
+  "de",
+  "hi",
+  "ja",
+];
 
 export function getSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -9,32 +21,49 @@ export function getSiteUrl(): string {
   return "https://starkventechnologies.com";
 }
 
+export function buildLocalizedAlternates(path: string, lang: SupportedLanguage = "en") {
+  const baseUrl = getSiteUrl();
+  const cleanPath = path === "/" ? "" : path.startsWith("/") ? path : `/${path}`;
+  const canonical =
+    lang === "en" ? `${baseUrl}${cleanPath}` : `${baseUrl}/${lang}${cleanPath}`;
+
+  const languages: Record<string, string> = {
+    "x-default": `${baseUrl}${cleanPath || "/"}`,
+  };
+  for (const loc of INDEXABLE_LOCALES) {
+    languages[loc] = loc === "en" ? `${baseUrl}${cleanPath || "/"}` : `${baseUrl}/${loc}${cleanPath}`;
+  }
+
+  return { canonical, languages };
+}
+
 export function buildPageMetadata({
   title,
   description,
   path = "/",
+  lang = "en",
   noIndex = false,
 }: {
   title: string;
   description: string;
   path?: string;
+  lang?: SupportedLanguage;
   noIndex?: boolean;
 }): Metadata {
-  const baseUrl = getSiteUrl();
-  const canonical = `${baseUrl}${path === "/" ? "" : path}`;
+  const resolvedLang: SupportedLanguage = isSupportedLanguage(lang) ? lang : "en";
+  const alternates = buildLocalizedAlternates(path, resolvedLang);
+  const ogLocale = getLanguageLocale(resolvedLang).replace("-", "_");
 
   return {
     title,
     description,
-    alternates: {
-      canonical,
-    },
+    alternates: noIndex ? { canonical: alternates.canonical } : alternates,
     openGraph: {
       title: `${title} | ${SITE_CONFIG.name}`,
       description,
-      url: canonical,
+      url: alternates.canonical,
       siteName: SITE_CONFIG.name,
-      locale: "en_IN",
+      locale: ogLocale,
       type: "website",
     },
     twitter: {

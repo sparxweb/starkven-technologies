@@ -28,7 +28,7 @@ export async function PageHeader({
           href={backHref}
           className="inline-flex items-center gap-2 text-xs font-medium text-text-muted hover:text-accent transition-colors"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           <span>{resolvedBackLabel}</span>
         </Link>
         <p className="mt-6 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">

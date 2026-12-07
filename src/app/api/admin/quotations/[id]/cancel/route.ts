@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireAdminContext } from "@/lib/auth/admin";
-import { sendCancellationEmail } from "@/lib/email/quotations";
+import {
+  lookupCustomerPreferredLanguage,
+  sendCancellationEmail,
+} from "@/lib/email/quotations";
+import { createCustomerNotification } from "@/lib/notifications/service";
 
 export async function POST(
   request: Request,
@@ -43,12 +47,14 @@ export async function POST(
   const quotation = (rpcData as { quotation?: Record<string, unknown> }).quotation as
     | {
         id: string;
+        customer_id?: string | null;
         quote_ref: string;
         contact_json?: { full_name?: string; email?: string };
       }
     | undefined;
 
   let emailOutcome = null;
+  const lang = await lookupCustomerPreferredLanguage(auth.supabase, quotation?.customer_id);
   if (quotation?.contact_json?.email) {
     emailOutcome = await sendCancellationEmail({
       supabase: auth.supabase,
@@ -57,7 +63,21 @@ export async function POST(
       customerName: quotation.contact_json.full_name || "Customer",
       customerEmail: quotation.contact_json.email,
       reason,
+      lang,
     });
+  }
+
+  if (quotation?.customer_id) {
+    await createCustomerNotification(
+      {
+        customerId: quotation.customer_id,
+        eventType: "quotation_cancelled",
+        title: `Quotation cancelled (${quotation.quote_ref})`,
+        body: reason,
+        href: `/portal/requests/${quotation.id}`,
+      },
+      auth.supabase
+    );
   }
 
   return NextResponse.json({

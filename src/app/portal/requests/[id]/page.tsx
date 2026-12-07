@@ -9,6 +9,7 @@ import {
   getStatusBadgeClasses,
 } from "@/lib/billing/status";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { QuotationDecisionPanel } from "@/components/portal/QuotationDecisionPanel";
 
 export const metadata: Metadata = {
   title: "Quotation Details",
@@ -264,6 +265,15 @@ export default async function PortalQuotationDetailPage({
           </div>
         ) : null}
       </div>
+
+      <QuotationDecisionPanel
+        quotationId={quote.id}
+        currentStatus={quote.status}
+        paymentStatus={quote.payment_status}
+        quoteValidUntil={(quote as { quote_valid_until?: string | null }).quote_valid_until}
+        customerDecision={(quote as { customer_decision?: string | null }).customer_decision}
+        customerDecisionNote={(quote as { customer_decision_note?: string | null }).customer_decision_note}
+      />
     </div>
   );
 }

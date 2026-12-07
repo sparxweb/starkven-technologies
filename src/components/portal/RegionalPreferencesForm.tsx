@@ -168,7 +168,7 @@ export function RegionalPreferencesForm({
 
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#717082]"
+            className="pointer-events-none absolute top-2.5 start-3 h-4 w-4 text-[#717082]"
             aria-hidden="true"
           />
           <input
@@ -177,7 +177,7 @@ export function RegionalPreferencesForm({
             onChange={(e) => setCountrySearch(e.target.value)}
             placeholder={t("profile.searchCountryPlaceholder")}
             aria-label={t("profile.searchCountryAria")}
-            className="w-full rounded-lg border border-[#D1CCE6] bg-white py-2 pr-3 pl-9 text-xs text-[#111018] placeholder:text-[#717082] focus:border-[#6D28D9] focus:outline-none"
+            className="w-full rounded-lg border border-[#D1CCE6] bg-white py-2 pe-3 ps-9 text-xs text-[#111018] placeholder:text-[#717082] focus:border-[#6D28D9] focus:outline-none"
           />
         </div>
 
@@ -249,9 +249,11 @@ export function RegionalPreferencesForm({
                 <option key={lang.code} value={lang.code}>
                   {lang.label} — {lang.nativeLabel} ({lang.code})
                   {lang.dir === "rtl" ? " [RTL]" : ""}
-                  {lang.translationStatus === "fallback_en"
+                  {lang.translationStatus === "unavailable"
                     ? ` — ${t("profile.englishFallbackPending")}`
-                    : ""}
+                    : lang.translationStatus === "partial"
+                      ? " (Partial)"
+                      : ""}
                 </option>
               )
             )}

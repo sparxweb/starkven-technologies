@@ -4,7 +4,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowUpRight, Check } from "lucide-react";
 import { SERVICE_DIVISIONS } from "@/config/homepage";
 import { getLocalizedServices } from "@/lib/i18n/catalog";
-import { getServerTranslator } from "@/lib/i18n/server";
+import { fetchReviewedContentTranslations } from "@/lib/i18n/dynamic-content";
+import { getServerLanguage, getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -24,12 +26,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = SERVICE_DIVISIONS.find((s) => s.slug === slug);
+  const lang = await getServerLanguage();
+  const service = getLocalizedServices(lang).find((s) => s.slug === slug);
   if (!service) return { title: "Service Not Found" };
-  return {
+  return buildPageMetadata({
     title: service.title,
     description: service.description,
-  };
+    path: `/services/${slug}`,
+    lang,
+  });
 }
 
 export default async function ServiceDetailPage({
@@ -44,8 +49,18 @@ export default async function ServiceDetailPage({
 
   const { lang, t } = await getServerTranslator();
   const divisions = getLocalizedServices(lang);
-  const service = divisions.find((s) => s.slug === slug);
-  if (!service) notFound();
+  const rawService = divisions.find((s) => s.slug === slug);
+  if (!rawService) notFound();
+
+  const overrides = await fetchReviewedContentTranslations("service", lang);
+  const override = overrides.get(rawService.slug);
+  const service = override
+    ? {
+      ...rawService,
+      title: override.title ?? rawService.title,
+      description: override.body ?? rawService.description,
+    }
+    : rawService;
 
   const relatedServices = divisions.filter((s) => s.slug !== service.slug);
 

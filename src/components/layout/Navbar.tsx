@@ -14,8 +14,9 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 import { AUTH_NAV_ITEMS, PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
 import {
-  FULLY_TRANSLATED_LANGUAGES,
+  COMPLETE_REVIEWED_LANGUAGES,
   SUPPORTED_CURRENCIES,
+  SUPPORTED_LANGUAGES,
   type SupportedCurrency,
   type SupportedLanguage,
 } from "@/config/locale";
@@ -160,7 +161,7 @@ export function Navbar() {
                         ) : (
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-2 bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-[#6D28D9]/55 transition-transform duration-200 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 xl:inset-x-2.5"
+                            className="pointer-events-none absolute inset-x-2 bottom-0.5 h-0.5 ltr:origin-left rtl:origin-right scale-x-0 rounded-full bg-[#6D28D9]/55 transition-transform duration-200 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 xl:inset-x-2.5"
                           />
                         )}
                         <span>{NAV_KEY_MAP[item.href] ? t(NAV_KEY_MAP[item.href]) : item.label}</span>
@@ -179,9 +180,17 @@ export function Navbar() {
                   onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
                   className="rounded-full border border-[#E6E4F0] bg-[#FAF9FE] px-2 py-1 font-mono text-[10px] font-semibold uppercase text-[#4A4958] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
                 >
-                  {FULLY_TRANSLATED_LANGUAGES.map((l) => (
+                  {COMPLETE_REVIEWED_LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
-                      {l.code.toUpperCase()}
+                      {l.code.toUpperCase()} — {l.nativeLabel}
+                    </option>
+                  ))}
+                  {SUPPORTED_LANGUAGES.filter(
+                    (l) => l.translationStatus !== "complete_reviewed"
+                  ).map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.code.toUpperCase()} — {l.nativeLabel}
+                      {l.dir === "rtl" ? " [RTL]" : ""}
                     </option>
                   ))}
                 </select>
@@ -221,7 +230,7 @@ export function Navbar() {
                       aria-expanded={profileMenuOpen}
                       aria-haspopup="menu"
                       aria-label="Account menu"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-[#FAF9FE] py-1 pr-2.5 pl-1 text-xs font-semibold text-[#111018] transition-colors hover:border-[#6D28D9] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-[#FAF9FE] py-1 pe-2.5 ps-1 text-xs font-semibold text-[#111018] transition-colors hover:border-[#6D28D9] cursor-pointer"
                     >
                       <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#6D28D9] font-mono text-[10px] font-bold text-white">
                         {getInitials(user.fullName, user.email)}
@@ -238,7 +247,7 @@ export function Navbar() {
                     {profileMenuOpen ? (
                       <div
                         role="menu"
-                        className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#E6E4F0] bg-white p-2 shadow-[0_14px_34px_rgba(17,16,24,0.1)]"
+                        className="absolute end-0 mt-2 w-56 rounded-2xl border border-[#E6E4F0] bg-white p-2 shadow-[0_14px_34px_rgba(17,16,24,0.1)]"
                       >
                         <div className="border-b border-[#E6E4F0] px-3 py-2">
                           <p className="truncate text-xs font-semibold text-[#111018]">
@@ -287,7 +296,7 @@ export function Navbar() {
                               setProfileMenuOpen(false);
                               await signOut();
                             }}
-                            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 cursor-pointer"
+                            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 cursor-pointer"
                           >
                             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>{t("nav.signOut")}</span>

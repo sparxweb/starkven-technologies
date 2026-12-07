@@ -5,16 +5,21 @@ import {
   getLocalizedIndustries,
 } from "@/lib/i18n/catalog";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GrowthSection } from "@/components/marketing/GrowthSection";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 
-export const metadata: Metadata = {
-  title: "Business Growth & Industries",
-  description:
-    "How STARKVEN helps real estate, education, restaurants, consultants, startups, e-commerce, and local businesses build stronger digital systems.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang, t } = await getServerTranslator();
+  return buildPageMetadata({
+    title: t("growth.eyebrow"),
+    description: t("growth.desc"),
+    path: "/growth",
+    lang,
+  });
+}
 
 export default async function GrowthPage() {
   const { lang, t } = await getServerTranslator();

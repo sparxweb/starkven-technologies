@@ -3,7 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
 import { CustomerProjectRealtimeSync } from "@/components/portal/CustomerProjectRealtimeSync";
+import {
+  CustomerMilestonesView,
+  type CustomerProjectCardData,
+} from "@/components/portal/CustomerMilestonesView";
+import {
+  sanitizeCustomerProjectView,
+  type MilestoneItemRecord,
+  type MilestoneRecord,
+} from "@/lib/projects/milestones";
 import {
   formatInr,
   getPaymentStatusDisplay,
@@ -48,6 +58,66 @@ export default async function PortalProjectDetailPage({
 
   if (!quote) {
     notFound();
+  }
+
+  const { data: deliveryRow, error: delErr } = await supabase
+    .from("projects")
+    .select("id, project_ref, quotation_id, customer_id, title, package_name, status, start_date, target_end_date, customer_summary, created_at")
+    .eq("quotation_id", quote.id)
+    .eq("customer_id", user.id)
+    .maybeSingle();
+
+  let projectCards: CustomerProjectCardData[] = [];
+  if (!isMissingSchemaError(delErr) && deliveryRow) {
+    const [{ data: msRows }, { data: itemRows }, { data: logRows }] = await Promise.all([
+      supabase
+        .from("project_milestones")
+        .select("*")
+        .eq("project_id", deliveryRow.id)
+        .eq("customer_id", user.id)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("project_milestone_items")
+        .select("*")
+        .eq("project_id", deliveryRow.id)
+        .eq("customer_id", user.id)
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("project_activity_logs")
+        .select("id, summary, created_at")
+        .eq("project_id", deliveryRow.id)
+        .eq("customer_id", user.id)
+        .eq("is_internal", false)
+        .order("created_at", { ascending: false })
+        .limit(40),
+    ]);
+
+    const itemsByMs = new Map<string, MilestoneItemRecord[]>();
+    for (const item of (itemRows ?? []) as MilestoneItemRecord[]) {
+      const list = itemsByMs.get(item.milestone_id) ?? [];
+      list.push(item);
+      itemsByMs.set(item.milestone_id, list);
+    }
+
+    const safe = sanitizeCustomerProjectView(deliveryRow);
+    projectCards = [
+      {
+        id: String(safe.id),
+        project_ref: String(safe.project_ref),
+        quotation_id: String(safe.quotation_id),
+        title: String(safe.title),
+        package_name: String(safe.package_name || ""),
+        status: String(safe.status),
+        start_date: safe.start_date ? String(safe.start_date) : null,
+        target_end_date: safe.target_end_date ? String(safe.target_end_date) : null,
+        customer_summary: String(safe.customer_summary || ""),
+        milestones: ((msRows ?? []) as MilestoneRecord[]).map((m) => ({
+          ...m,
+          items: itemsByMs.get(m.id) ?? [],
+        })),
+        activityLogs: logRows ?? [],
+      },
+    ];
   }
 
   const project = (quote.project_json ?? {}) as { package_name?: string; notes?: string };
@@ -207,6 +277,10 @@ export default async function PortalProjectDetailPage({
           )}
         </div>
       </div>
+
+      {projectCards.length > 0 ? (
+        <CustomerMilestonesView projects={projectCards} />
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { resolveLocalePrefix } from "@/lib/i18n/locale-routing";
 import {
   getSupabasePublicConfig,
   isEmailVerifiedUser,
@@ -7,9 +8,34 @@ import {
 } from "./config";
 
 export async function updateSession(request: NextRequest) {
-  const response = NextResponse.next({ request });
   const pathname = request.nextUrl.pathname;
-  const isPortalRoute = pathname.startsWith("/portal");
+  const localeMatch = resolveLocalePrefix(pathname);
+  const effectivePath = localeMatch ? localeMatch.strippedPath : pathname;
+
+  const requestHeaders = new Headers(request.headers);
+  if (localeMatch) {
+    requestHeaders.set("x-starkven-lang", localeMatch.lang);
+  }
+
+  const createBaseResponse = () => {
+    if (localeMatch) {
+      const rewriteUrl = request.nextUrl.clone();
+      rewriteUrl.pathname = localeMatch.strippedPath;
+      const res = NextResponse.rewrite(rewriteUrl, {
+        request: { headers: requestHeaders },
+      });
+      res.cookies.set("starkven_lang", localeMatch.lang, {
+        path: "/",
+        maxAge: 31536000,
+        sameSite: "lax",
+      });
+      return res;
+    }
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  };
+
+  let supabaseResponse = createBaseResponse();
+  const isPortalRoute = effectivePath.startsWith("/portal");
 
   const { url, anonKey, configured } = getSupabasePublicConfig();
 
@@ -20,14 +46,12 @@ export async function updateSession(request: NextRequest) {
       loginUrl.search = "";
       loginUrl.searchParams.set(
         "next",
-        sanitizeNextPath(`${pathname}${request.nextUrl.search}`, "/portal")
+        sanitizeNextPath(`${effectivePath}${request.nextUrl.search}`, "/portal")
       );
       return NextResponse.redirect(loginUrl);
     }
-    return response;
+    return supabaseResponse;
   }
-
-  let supabaseResponse = response;
 
   const supabase = createServerClient(url, anonKey, {
     cookies: {
@@ -38,7 +62,7 @@ export async function updateSession(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
         });
-        supabaseResponse = NextResponse.next({ request });
+        supabaseResponse = createBaseResponse();
         cookiesToSet.forEach(({ name, value, options }) => {
           supabaseResponse.cookies.set(name, value, options);
         });
@@ -50,7 +74,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAuthEntryRoute = pathname === "/login" || pathname === "/signup";
+  const isAuthEntryRoute = effectivePath === "/login" || effectivePath === "/signup";
 
   if (isAuthEntryRoute && user && isEmailVerifiedUser(user)) {
     const rawNext = request.nextUrl.searchParams.get("next");
@@ -65,7 +89,7 @@ export async function updateSession(request: NextRequest) {
     loginUrl.search = "";
     loginUrl.searchParams.set(
       "next",
-      sanitizeNextPath(`${pathname}${request.nextUrl.search}`, "/portal")
+      sanitizeNextPath(`${effectivePath}${request.nextUrl.search}`, "/portal")
     );
     return NextResponse.redirect(loginUrl);
   }
@@ -79,7 +103,7 @@ export async function updateSession(request: NextRequest) {
     }
     verifyUrl.searchParams.set(
       "next",
-      sanitizeNextPath(`${pathname}${request.nextUrl.search}`, "/portal")
+      sanitizeNextPath(`${effectivePath}${request.nextUrl.search}`, "/portal")
     );
     return NextResponse.redirect(verifyUrl);
   }

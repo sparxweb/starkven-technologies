@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { INSIGHT_ARTICLES } from "@/config/homepage";
 import { getLocalizedInsights } from "@/lib/i18n/catalog";
-import { getServerTranslator } from "@/lib/i18n/server";
+import { getServerLanguage, getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -18,12 +19,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = INSIGHT_ARTICLES.find((a) => a.slug === slug);
+  const lang = await getServerLanguage();
+  const article = getLocalizedInsights(lang).find((a) => a.slug === slug);
   if (!article) return { title: "Article Not Found" };
-  return {
+  return buildPageMetadata({
     title: article.title,
     description: article.summary,
-  };
+    path: `/insights/${slug}`,
+    lang,
+  });
 }
 
 export default async function InsightDetailPage({

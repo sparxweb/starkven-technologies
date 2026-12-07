@@ -19,6 +19,7 @@ import {
 } from "@/config/locale";
 import { translate, type TranslationKey } from "@/lib/i18n/dictionaries";
 import { getLanguageLocale } from "@/lib/i18n/locale-helpers";
+import { resolveLocalePrefix } from "@/lib/i18n/locale-routing";
 import {
   formatCurrencyAmount,
   type ExchangeRateSnapshot,
@@ -175,6 +176,16 @@ export function PreferencesProvider({
         document.documentElement.dir = getLanguageDir(language);
       }
       setPrefs((prev) => ({ ...prev, language }));
+      if (typeof window !== "undefined") {
+        const prefixMatch = resolveLocalePrefix(window.location.pathname);
+        if (prefixMatch) {
+          const suffix = prefixMatch.strippedPath === "/" ? "" : prefixMatch.strippedPath;
+          const nextUrl =
+            language === "en" ? prefixMatch.strippedPath : `/${language}${suffix}`;
+          router.push(`${nextUrl}${window.location.search}`);
+          return;
+        }
+      }
       router.refresh();
     },
     [router]

@@ -1282,7 +1282,7 @@ export function ProjectConfigurator({
               disabled={step === 1}
               onClick={() => setStep((s) => Math.max(1, s - 1))}
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               <span>{t("configurator.backBtn")}</span>
             </Button>
 
@@ -1293,7 +1293,7 @@ export function ProjectConfigurator({
                 onClick={() => setStep((s) => Math.min(5, s + 1))}
               >
                 <span>{t("configurator.continueBtn")}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </Button>
             ) : (
               <span className="font-mono text-[11px] text-[#4A4958]">

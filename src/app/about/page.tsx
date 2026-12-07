@@ -6,12 +6,17 @@ import { ContactSection } from "@/components/marketing/ContactSection";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About STARKVEN Technologies",
-  description:
-    "Learn about STARKVEN Technologies, a founder-operated digital growth and technology agency in Hyderabad combining web engineering, marketing, automation, and BI.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang, t } = await getServerTranslator();
+  return buildPageMetadata({
+    title: t("about.eyebrow"),
+    description: t("about.desc"),
+    path: "/about",
+    lang,
+  });
+}
 
 export default async function AboutPage() {
   const { t } = await getServerTranslator();

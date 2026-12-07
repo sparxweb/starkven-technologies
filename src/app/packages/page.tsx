@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PackagesSection } from "@/components/marketing/PackagesSection";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Packages & Pricing",
-  description:
-    "Compare STARKVEN Launch, STARKVEN Growth, and STARKVEN Gold packages with transparent setup fees, monthly retainers, and scope disclosures.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang, t } = await getServerTranslator();
+  return buildPageMetadata({
+    title: t("packages.eyebrow"),
+    description: t("packages.subheading"),
+    path: "/packages",
+    lang,
+  });
+}
 
 export default async function PackagesPage() {
   const { t } = await getServerTranslator();

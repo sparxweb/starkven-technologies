@@ -2,7 +2,14 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
-import { sendQuotationSubmissionEmails } from "@/lib/email/quotations";
+import {
+  lookupCustomerPreferredLanguage,
+  sendQuotationSubmissionEmails,
+} from "@/lib/email/quotations";
+import {
+  createAdminNotification,
+  createCustomerNotification,
+} from "@/lib/notifications/service";
 import { validatePortalProjectRequest } from "@/lib/validation/portal-request";
 
 function formatRequestDbError(error: {
@@ -323,10 +330,13 @@ export async function POST(request: Request) {
       adBudgetInr: Number(savedBudget.ad_budget_inr ?? adBudgetInr),
     };
 
+    const customerId = savedQuote.customer_id || user.id;
+    const customerLang = await lookupCustomerPreferredLanguage(supabase, customerId);
+
     const outcomes = await sendQuotationSubmissionEmails(
       {
         quotationId: savedQuote.id,
-        customerId: savedQuote.customer_id || user.id,
+        customerId,
         quoteRef: savedQuote.quote_ref || quoteRef,
         submittedAtIso: savedQuote.created_at || new Date().toISOString(),
         fullName: savedContact.full_name || fullName,
@@ -337,6 +347,7 @@ export async function POST(request: Request) {
         notes: savedProject.notes ?? notes,
         estimate: savedEstimate,
         savedItems: Array.isArray(resultObj.items) ? resultObj.items : undefined,
+        lang: customerLang,
       },
       supabase
     );
@@ -352,6 +363,30 @@ export async function POST(request: Request) {
         error: outcomes.client.error,
       },
     };
+
+    await Promise.all([
+      createAdminNotification(
+        {
+          eventType: "new_quotation",
+          title: `New Quotation (${savedQuote.quote_ref || quoteRef})`,
+          body: `${savedContact.full_name || fullName} requested ${savedEstimate.packageName} (First payment ₹${savedEstimate.firstPaymentTotalInr.toLocaleString("en-IN")}).`,
+          entityType: "quotation",
+          entityId: savedQuote.id,
+          href: `/admin/quotations/${savedQuote.id}`,
+        },
+        supabase
+      ),
+      createCustomerNotification(
+        {
+          customerId: user.id,
+          eventType: "quotation_submitted",
+          title: `Quotation ${savedQuote.quote_ref || quoteRef} received`,
+          body: `Your request for ${savedEstimate.packageName} has been logged. Review PDF and track status here.`,
+          href: `/portal/requests/${savedQuote.id}`,
+        },
+        supabase
+      ),
+    ]);
   }
 
   return NextResponse.json(

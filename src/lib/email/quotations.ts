@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { STARKVEN_CONTACT_EMAIL } from "@/config/site";
 import type { ProjectEstimateResult } from "@/config/configurator";
+import type { SupportedLanguage } from "@/config/locale";
 
 export interface EmailSendOutcome {
   recipient: string;
@@ -33,6 +34,24 @@ export interface QuotationEmailPayload {
   notes: string;
   estimate: ProjectEstimateResult;
   savedItems?: SavedQuotationItemEmailRow[];
+  lang?: SupportedLanguage;
+}
+
+export async function lookupCustomerPreferredLanguage(
+  supabase: SupabaseClient | null | undefined,
+  customerId: string | null | undefined
+): Promise<SupportedLanguage> {
+  if (!supabase || !customerId) return "en";
+  try {
+    const { data } = await supabase
+      .from("profiles")
+      .select("preferred_language")
+      .eq("id", customerId)
+      .maybeSingle();
+    return data?.preferred_language === "fr" ? "fr" : "en";
+  } catch {
+    return "en";
+  }
 }
 
 function escapeHtml(raw: string): string {
@@ -326,8 +345,54 @@ export async function sendQuotationSubmissionEmails(
   `;
   const managerText = `New UNPAID Quotation Request: ${payload.quoteRef}\nSubmitted: ${submittedDate}\nCustomer ID (Internal): ${payload.customerId || "N/A"}\nCustomer: ${payload.fullName} (${payload.email})\nBusiness: ${payload.businessName || "N/A"}\nWhatsApp/Phone: ${payload.phone || "N/A"}\nWebsite: ${payload.websiteUrl || "N/A"}\nPackage: ${payload.estimate.packageName} (Setup ${formatInr(payload.estimate.packageSetupFeeInr)}, Monthly ${formatInr(payload.estimate.packageMonthlyFeeInr)}/mo)\nAdd-Ons:\n${itemsText}\nOne-Time Add-Ons: ${formatInr(payload.estimate.addonsOneTimeInr)}\nMonthly Add-Ons: ${formatInr(payload.estimate.addonsMonthlyInr)}/mo\nFirst-Month Total: ${formatInr(payload.estimate.firstPaymentTotalInr)}\nRecurring Monthly Total: ${formatInr(payload.estimate.recurringMonthlyTotalInr)}/mo\nAdvertising Budget (Separate): ${formatInr(payload.estimate.adBudgetInr)}/mo\nNotes: ${payload.notes || "None"}\nAdmin Link: ${adminUrl}`;
 
-  const clientSubject = `STARKVEN Technologies — Quotation Received [${payload.quoteRef}]`;
-  const clientHtml = `
+  const isFr = payload.lang === "fr";
+  const clientSubject = isFr
+    ? `STARKVEN Technologies — Demande de devis reçue [${payload.quoteRef}]`
+    : `STARKVEN Technologies — Quotation Received [${payload.quoteRef}]`;
+  const clientHtml = isFr
+    ? `
+    <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#111018;line-height:1.5;">
+      <div style="background:#111018;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
+        <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#c4b5fd;">STARKVEN Technologies</p>
+        <h1 style="margin:6px 0 0;font-size:20px;">Demande de devis reçue — ${escapeHtml(payload.quoteRef)}</h1>
+      </div>
+      <div style="border:1px solid #e6e4f0;border-top:none;padding:24px;border-radius:0 0 12px 12px;background:#ffffff;">
+        <p style="margin:0 0 14px;font-size:14px;">Bonjour ${escapeHtml(payload.fullName)},</p>
+        <p style="margin:0 0 16px;font-size:14px;">
+          Nous avons bien reçu votre demande de devis. Le statut actuel est <strong>IMPAYÉ</strong>.
+          Cet e-mail est un accusé de réception et non un reçu de paiement.
+        </p>
+        <div style="background:#faf9fe;border:1px solid #e6e4f0;border-radius:10px;padding:14px;font-size:13px;margin-bottom:16px;">
+          <p style="margin:0 0 6px;"><strong>Référence du devis :</strong> ${escapeHtml(payload.quoteRef)}</p>
+          <p style="margin:0 0 6px;"><strong>Forfait :</strong> ${escapeHtml(payload.estimate.packageName)}</p>
+          <p style="margin:0 0 6px;"><strong>Premier paiement total :</strong> ${formatInr(payload.estimate.firstPaymentTotalInr)}</p>
+          <p style="margin:0 0 6px;"><strong>Mensualité récurrente :</strong> ${formatInr(payload.estimate.recurringMonthlyTotalInr)}/mois</p>
+          <p style="margin:0;"><strong>Budget publicitaire Meta (séparé) :</strong> ${formatInr(payload.estimate.adBudgetInr)}/mois</p>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px;">
+          <thead>
+            <tr style="background:#faf9fe;">
+              <th style="padding:10px;text-align:left;border-bottom:1px solid #e6e4f0;">Option</th>
+              <th style="padding:10px;text-align:center;border-bottom:1px solid #e6e4f0;">Qté</th>
+              <th style="padding:10px;text-align:right;border-bottom:1px solid #e6e4f0;">Prix unitaire</th>
+              <th style="padding:10px;text-align:right;border-bottom:1px solid #e6e4f0;">Sous-total</th>
+            </tr>
+          </thead>
+          <tbody>${itemsHtml}</tbody>
+        </table>
+        <p style="margin:0 0 16px;font-size:13px;color:#4a4958;">
+          Prochaine étape : notre équipe va étudier votre périmètre et envoyer les instructions de paiement officielles à ${escapeHtml(payload.email)}.
+        </p>
+        <a href="${escapeHtml(pdfUrl)}" style="display:inline-block;background:#6d28d9;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;margin-right:8px;">
+          Télécharger le devis PDF
+        </a>
+        <a href="${escapeHtml(portalUrl)}" style="display:inline-block;border:1px solid #d1cce6;color:#111018;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;">
+          Ouvrir dans l'Espace Client
+        </a>
+      </div>
+    </div>
+  `
+    : `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#111018;line-height:1.5;">
       <div style="background:#111018;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
         <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#c4b5fd;">STARKVEN Technologies</p>
@@ -369,7 +434,9 @@ export async function sendQuotationSubmissionEmails(
       </div>
     </div>
   `;
-  const clientText = `Hi ${payload.fullName},\n\nWe received your quotation request (${payload.quoteRef}). Status: UNPAID.\nThis is an acknowledgement, not a payment receipt.\nPackage: ${payload.estimate.packageName}\nFirst Payment: ${formatInr(payload.estimate.firstPaymentTotalInr)}\nRecurring Monthly: ${formatInr(payload.estimate.recurringMonthlyTotalInr)}/mo\nDownload PDF: ${pdfUrl}\nView in Portal: ${portalUrl}`;
+  const clientText = isFr
+    ? `Bonjour ${payload.fullName},\n\nNous avons bien reçu votre demande de devis (${payload.quoteRef}). Statut : IMPAYÉ.\nCeci est un accusé de réception, pas un reçu de paiement.\nForfait : ${payload.estimate.packageName}\nPremier paiement : ${formatInr(payload.estimate.firstPaymentTotalInr)}\nMensualité : ${formatInr(payload.estimate.recurringMonthlyTotalInr)}/mois\nTélécharger le PDF : ${pdfUrl}\nEspace Client : ${portalUrl}`
+    : `Hi ${payload.fullName},\n\nWe received your quotation request (${payload.quoteRef}). Status: UNPAID.\nThis is an acknowledgement, not a payment receipt.\nPackage: ${payload.estimate.packageName}\nFirst Payment: ${formatInr(payload.estimate.firstPaymentTotalInr)}\nRecurring Monthly: ${formatInr(payload.estimate.recurringMonthlyTotalInr)}/mo\nDownload PDF: ${pdfUrl}\nView in Portal: ${portalUrl}`;
 
   const [manager, client] = await Promise.all([
     sendViaResend({
@@ -407,13 +474,42 @@ export async function sendPaymentInstructionsEmail(params: {
   method: string;
   instructions: string;
   deadline?: string | null;
+  lang?: SupportedLanguage;
 }): Promise<EmailSendOutcome> {
   const siteUrl = getSiteUrl();
   const portalUrl = `${siteUrl}/portal/requests/${params.quotationId}`;
   const managerEmail = getManagerEmail();
-  const subject = `STARKVEN Payment Instructions — ${params.quoteRef}`;
+  const isFr = params.lang === "fr";
+  const subject = isFr
+    ? `Instructions de paiement STARKVEN — ${params.quoteRef}`
+    : `STARKVEN Payment Instructions — ${params.quoteRef}`;
 
-  const html = `
+  const html = isFr
+    ? `
+    <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#111018;line-height:1.5;">
+      <div style="background:#111018;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
+        <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#c4b5fd;">STARKVEN Technologies</p>
+        <h1 style="margin:6px 0 0;font-size:20px;">Instructions de paiement — ${escapeHtml(params.quoteRef)}</h1>
+      </div>
+      <div style="border:1px solid #e6e4f0;border-top:none;padding:24px;border-radius:0 0 12px 12px;background:#ffffff;">
+        <p style="margin:0 0 12px;">Bonjour ${escapeHtml(params.customerName)},</p>
+        <p style="margin:0 0 16px;">Veuillez trouver ci-dessous les instructions de paiement vérifiées pour votre devis <strong>${escapeHtml(params.quoteRef)}</strong> :</p>
+        <div style="background:#faf9fe;border:1px solid #e6e4f0;border-radius:10px;padding:16px;font-size:13px;margin-bottom:16px;">
+          <p style="margin:0 0 6px;"><strong>Montant dû :</strong> ${formatInr(params.amountPayableInr)}</p>
+          <p style="margin:0 0 6px;"><strong>Moyen de paiement :</strong> ${escapeHtml(params.method)}</p>
+          ${params.deadline ? `<p style="margin:0 0 6px;"><strong>Échéance :</strong> ${escapeHtml(params.deadline)}</p>` : ""}
+          <p style="margin:8px 0 0;white-space:pre-line;"><strong>Instructions :</strong><br/>${escapeHtml(params.instructions)}</p>
+        </div>
+        <p style="margin:0 0 16px;padding:10px 14px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;font-size:12px;color:#92400e;">
+          <strong>Important :</strong> Le paiement n'est pas encore confirmé. Après règlement, répondez à ${escapeHtml(managerEmail)} avec votre référence de transaction pour validation et émission du reçu acquitté.
+        </p>
+        <a href="${escapeHtml(portalUrl)}" style="display:inline-block;background:#6d28d9;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;">
+          Voir le devis dans l'Espace Client
+        </a>
+      </div>
+    </div>
+  `
+    : `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#111018;line-height:1.5;">
       <div style="background:#111018;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
         <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#c4b5fd;">STARKVEN Technologies</p>
@@ -438,7 +534,9 @@ export async function sendPaymentInstructionsEmail(params: {
     </div>
   `;
 
-  const text = `Hi ${params.customerName},\n\nPayment instructions for ${params.quoteRef}:\nAmount Payable: ${formatInr(params.amountPayableInr)}\nMethod: ${params.method}\n${params.deadline ? `Deadline: ${params.deadline}\n` : ""}Instructions:\n${params.instructions}\n\nNote: Payment is not yet confirmed until verified by STARKVEN.\nPortal: ${portalUrl}`;
+  const text = isFr
+    ? `Bonjour ${params.customerName},\n\nInstructions de paiement pour ${params.quoteRef} :\nMontant dû : ${formatInr(params.amountPayableInr)}\nMéthode : ${params.method}\n${params.deadline ? `Échéance : ${params.deadline}\n` : ""}Instructions :\n${params.instructions}\n\nNote : Le paiement n'est confirmé qu'après vérification par STARKVEN.\nEspace Client : ${portalUrl}`
+    : `Hi ${params.customerName},\n\nPayment instructions for ${params.quoteRef}:\nAmount Payable: ${formatInr(params.amountPayableInr)}\nMethod: ${params.method}\n${params.deadline ? `Deadline: ${params.deadline}\n` : ""}Instructions:\n${params.instructions}\n\nNote: Payment is not yet confirmed until verified by STARKVEN.\nPortal: ${portalUrl}`;
 
   return sendViaResend({
     to: params.customerEmail,
@@ -465,22 +563,69 @@ export async function sendPaidReceiptEmail(params: {
   paymentDate: string;
   paymentMethod: string;
   paymentReference?: string;
+  isResendCopy?: boolean;
+  lang?: SupportedLanguage;
 }): Promise<EmailSendOutcome> {
   const siteUrl = getSiteUrl();
   const receiptPdfUrl = `${siteUrl}/api/portal/invoices/${params.invoiceId}/pdf`;
   const portalUrl = `${siteUrl}/portal/invoices/${params.invoiceId}`;
   const managerEmail = getManagerEmail();
-  const subject = `STARKVEN Payment Confirmed — Billing ID ${params.billingId} (${params.quoteRef})`;
+  const isFr = params.lang === "fr";
+  const isCopy = Boolean(params.isResendCopy);
 
-  const html = `
+  const subject = isFr
+    ? isCopy
+      ? `STARKVEN Copie du reçu acquitté — ID ${params.billingId} (${params.quoteRef})`
+      : `STARKVEN Paiement confirmé — ID ${params.billingId} (${params.quoteRef})`
+    : isCopy
+      ? `STARKVEN Copy of Verified Paid Receipt — Billing ID ${params.billingId} (${params.quoteRef})`
+      : `STARKVEN Payment Confirmed — Billing ID ${params.billingId} (${params.quoteRef})`;
+
+  const html = isFr
+    ? `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#111018;line-height:1.5;">
       <div style="background:#111018;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
-        <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#c4b5fd;">STARKVEN Technologies — Official Receipt</p>
-        <h1 style="margin:6px 0 0;font-size:20px;">Payment Confirmed — Billing ID ${escapeHtml(params.billingId)}</h1>
+        <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#c4b5fd;">STARKVEN Technologies — ${isCopy ? "Copie du reçu officiel" : "Reçu officiel"}</p>
+        <h1 style="margin:6px 0 0;font-size:20px;">${isCopy ? "Copie du reçu de paiement vérifié" : "Paiement confirmé"} — ID ${escapeHtml(params.billingId)}</h1>
+      </div>
+      <div style="border:1px solid #e6e4f0;border-top:none;padding:24px;border-radius:0 0 12px 12px;background:#ffffff;">
+        <p style="margin:0 0 12px;">Bonjour ${escapeHtml(params.customerName)},</p>
+        <p style="margin:0 0 16px;">${
+          isCopy
+            ? `Voici une copie de votre reçu officiel pour le paiement déjà vérifié le ${escapeHtml(params.paymentDate)}. Aucun nouveau paiement n'a été débité.`
+            : "Votre paiement a été vérifié et confirmé par STARKVEN Technologies."
+        }</p>
+        <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:16px;font-size:13px;margin-bottom:16px;">
+          <p style="margin:0 0 6px;"><strong>ID de facturation unique :</strong> <span style="font-family:monospace;font-size:15px;">${escapeHtml(params.billingId)}</span></p>
+          <p style="margin:0 0 6px;"><strong>Référence devis :</strong> ${escapeHtml(params.quoteRef)}</p>
+          <p style="margin:0 0 6px;"><strong>Montant reçu :</strong> ${formatInr(params.amountReceivedInr)}</p>
+          <p style="margin:0 0 6px;"><strong>Date de paiement :</strong> ${escapeHtml(params.paymentDate)}</p>
+          <p style="margin:0 0 6px;"><strong>Moyen de paiement :</strong> ${escapeHtml(params.paymentMethod)}</p>
+          ${params.paymentReference ? `<p style="margin:0 0 6px;"><strong>Référence :</strong> ${escapeHtml(params.paymentReference)}</p>` : ""}
+          <p style="margin:0;"><strong>Mensualité récurrente suivante :</strong> ${formatInr(params.recurringMonthlyInr)}/mois</p>
+        </div>
+        <a href="${escapeHtml(receiptPdfUrl)}" style="display:inline-block;background:#6d28d9;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;margin-right:8px;">
+          Télécharger le reçu PDF
+        </a>
+        <a href="${escapeHtml(portalUrl)}" style="display:inline-block;border:1px solid #d1cce6;color:#111018;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;">
+          Ouvrir dans l'Espace Client
+        </a>
+      </div>
+    </div>
+  `
+    : `
+    <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#111018;line-height:1.5;">
+      <div style="background:#111018;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
+        <p style="margin:0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#c4b5fd;">STARKVEN Technologies — ${isCopy ? "Copy of Official Receipt" : "Official Receipt"}</p>
+        <h1 style="margin:6px 0 0;font-size:20px;">${isCopy ? "Verified Paid Receipt Copy" : "Payment Confirmed"} — Billing ID ${escapeHtml(params.billingId)}</h1>
       </div>
       <div style="border:1px solid #e6e4f0;border-top:none;padding:24px;border-radius:0 0 12px 12px;background:#ffffff;">
         <p style="margin:0 0 12px;">Hi ${escapeHtml(params.customerName)},</p>
-        <p style="margin:0 0 16px;">Your payment has been manually verified and confirmed by STARKVEN Technologies.</p>
+        <p style="margin:0 0 16px;">${
+          isCopy
+            ? `This is a requested copy of your previously confirmed payment receipt recorded on ${escapeHtml(params.paymentDate)}. No new payment was processed.`
+            : "Your payment has been manually verified and confirmed by STARKVEN Technologies."
+        }</p>
         <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:16px;font-size:13px;margin-bottom:16px;">
           <p style="margin:0 0 6px;"><strong>Unique Billing ID:</strong> <span style="font-family:monospace;font-size:15px;">${escapeHtml(params.billingId)}</span></p>
           <p style="margin:0 0 6px;"><strong>Quotation Reference:</strong> ${escapeHtml(params.quoteRef)}</p>
@@ -500,11 +645,13 @@ export async function sendPaidReceiptEmail(params: {
     </div>
   `;
 
-  const text = `Hi ${params.customerName},\n\nPayment confirmed!\nBilling ID: ${params.billingId}\nQuotation Ref: ${params.quoteRef}\nAmount Received: ${formatInr(params.amountReceivedInr)}\nDate: ${params.paymentDate}\nMethod: ${params.paymentMethod}\nDownload Paid Receipt: ${receiptPdfUrl}\nPortal: ${portalUrl}`;
+  const text = isFr
+    ? `Bonjour ${params.customerName},\n\n${isCopy ? "Copie du reçu acquitté (paiement déjà confirmé)" : "Paiement confirmé !"}\nID Facturation : ${params.billingId}\nRéf devis : ${params.quoteRef}\nMontant : ${formatInr(params.amountReceivedInr)}\nDate : ${params.paymentDate}\nMéthode : ${params.paymentMethod}\nReçu PDF : ${receiptPdfUrl}\nEspace Client : ${portalUrl}`
+    : `Hi ${params.customerName},\n\n${isCopy ? "Copy of your previously confirmed payment receipt (no new charge)" : "Payment confirmed!"}\nBilling ID: ${params.billingId}\nQuotation Ref: ${params.quoteRef}\nAmount Received: ${formatInr(params.amountReceivedInr)}\nDate: ${params.paymentDate}\nMethod: ${params.paymentMethod}\nDownload Paid Receipt: ${receiptPdfUrl}\nPortal: ${portalUrl}`;
 
   return sendViaResend({
     to: params.customerEmail,
-    emailType: "paid_receipt",
+    emailType: isCopy ? "paid_receipt_resend" : "paid_receipt",
     subject,
     html,
     text,
@@ -521,10 +668,28 @@ export async function sendCancellationEmail(params: {
   customerName: string;
   customerEmail: string;
   reason: string;
+  lang?: SupportedLanguage;
 }): Promise<EmailSendOutcome> {
   const managerEmail = getManagerEmail();
-  const subject = `STARKVEN Quotation Update (${params.quoteRef}) — Cancelled`;
-  const html = `
+  const isFr = params.lang === "fr";
+  const subject = isFr
+    ? `Mise à jour du devis STARKVEN (${params.quoteRef}) — Annulé`
+    : `STARKVEN Quotation Update (${params.quoteRef}) — Cancelled`;
+  const html = isFr
+    ? `
+    <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#111018;line-height:1.5;">
+      <div style="background:#111018;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
+        <h1 style="margin:0;font-size:18px;">Devis annulé — ${escapeHtml(params.quoteRef)}</h1>
+      </div>
+      <div style="border:1px solid #e6e4f0;border-top:none;padding:24px;border-radius:0 0 12px 12px;background:#ffffff;">
+        <p style="margin:0 0 12px;">Bonjour ${escapeHtml(params.customerName)},</p>
+        <p style="margin:0 0 12px;">Votre devis <strong>${escapeHtml(params.quoteRef)}</strong> a été annulé.</p>
+        <p style="margin:0 0 16px;"><strong>Motif :</strong> ${escapeHtml(params.reason)}</p>
+        <p style="margin:0;font-size:12px;color:#4a4958;">Questions ? Contactez ${escapeHtml(managerEmail)}.</p>
+      </div>
+    </div>
+  `
+    : `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#111018;line-height:1.5;">
       <div style="background:#111018;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
         <h1 style="margin:0;font-size:18px;">Quotation Cancelled — ${escapeHtml(params.quoteRef)}</h1>
@@ -537,7 +702,9 @@ export async function sendCancellationEmail(params: {
       </div>
     </div>
   `;
-  const text = `Hi ${params.customerName},\n\nYour quotation ${params.quoteRef} has been cancelled.\nReason: ${params.reason}\nContact: ${managerEmail}`;
+  const text = isFr
+    ? `Bonjour ${params.customerName},\n\nVotre devis ${params.quoteRef} a été annulé.\nMotif : ${params.reason}\nContact : ${managerEmail}`
+    : `Hi ${params.customerName},\n\nYour quotation ${params.quoteRef} has been cancelled.\nReason: ${params.reason}\nContact: ${managerEmail}`;
 
   return sendViaResend({
     to: params.customerEmail,
@@ -548,5 +715,113 @@ export async function sendCancellationEmail(params: {
     replyTo: managerEmail,
     supabase: params.supabase,
     quotationId: params.quotationId,
+  });
+}
+
+export async function sendContactEnquiryEmails(params: {
+  enquiryId: string;
+  fullName: string;
+  businessName: string;
+  email: string;
+  phone: string;
+  service: string;
+  estimatedBudget: string;
+  packageInterested?: string;
+  message: string;
+  lang?: SupportedLanguage;
+  supabase?: SupabaseClient | null;
+}): Promise<{ manager: EmailSendOutcome; customer: EmailSendOutcome }> {
+  const managerEmail = getManagerEmail();
+  const siteUrl = getSiteUrl();
+  const isFr = params.lang === "fr";
+
+  const managerSubject = `[New Enquiry] ${params.fullName} — ${params.service}`;
+  const managerHtml = `
+    <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#111018;line-height:1.5;">
+      <div style="background:#111018;color:#ffffff;padding:18px 24px;border-radius:12px 12px 0 0;">
+        <p style="margin:0;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#c4b5fd;">STARKVEN Lead Alert</p>
+        <h1 style="margin:6px 0 0;font-size:18px;">New Contact Enquiry: ${escapeHtml(params.fullName)}</h1>
+      </div>
+      <div style="border:1px solid #e6e4f0;border-top:none;padding:24px;border-radius:0 0 12px 12px;background:#ffffff;font-size:13px;">
+        <p><strong>Business:</strong> ${escapeHtml(params.businessName || "N/A")}</p>
+        <p><strong>Email:</strong> ${escapeHtml(params.email)}</p>
+        <p><strong>Phone:</strong> ${escapeHtml(params.phone)}</p>
+        <p><strong>Service:</strong> ${escapeHtml(params.service)}</p>
+        <p><strong>Estimated Budget:</strong> ${escapeHtml(params.estimatedBudget || "N/A")}</p>
+        <p><strong>Package Interest:</strong> ${escapeHtml(params.packageInterested || "Not decided")}</p>
+        <p style="white-space:pre-line;"><strong>Message:</strong><br/>${escapeHtml(params.message)}</p>
+        <p style="margin-top:16px;"><a href="${escapeHtml(`${siteUrl}/admin/leads`)}">Open Leads in Admin Dashboard</a></p>
+      </div>
+    </div>
+  `;
+  const managerText = `New Enquiry from ${params.fullName} (${params.email})\nBusiness: ${params.businessName}\nPhone: ${params.phone}\nService: ${params.service}\nBudget: ${params.estimatedBudget}\nPackage: ${params.packageInterested || "Not decided"}\nMessage: ${params.message}\nAdmin: ${siteUrl}/admin/leads`;
+
+  const custSubject = isFr
+    ? "STARKVEN Technologies — Demande reçue"
+    : "STARKVEN Technologies — Enquiry Received";
+  const custHtml = isFr
+    ? `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#111018;line-height:1.5;"><p>Bonjour ${escapeHtml(params.fullName)},</p><p>Merci d'avoir contacté STARKVEN Technologies au sujet de <strong>${escapeHtml(params.service)}</strong>. Notre équipe vous répondra sous un jour ouvré.</p></div>`
+    : `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#111018;line-height:1.5;"><p>Hi ${escapeHtml(params.fullName)},</p><p>Thank you for contacting STARKVEN Technologies regarding <strong>${escapeHtml(params.service)}</strong>. Our team will review your enquiry and reply shortly.</p></div>`;
+  const custText = isFr
+    ? `Bonjour ${params.fullName}, merci d'avoir contacté STARKVEN Technologies concernant ${params.service}. Notre équipe vous répondra prochainement.`
+    : `Hi ${params.fullName}, thank you for contacting STARKVEN Technologies regarding ${params.service}. Our team will follow up shortly.`;
+
+  const [manager, customer] = await Promise.all([
+    sendViaResend({
+      to: managerEmail,
+      emailType: "manager_new_enquiry",
+      subject: managerSubject,
+      html: managerHtml,
+      text: managerText,
+      replyTo: params.email,
+      supabase: params.supabase,
+    }),
+    sendViaResend({
+      to: params.email,
+      emailType: "client_enquiry_acknowledgement",
+      subject: custSubject,
+      html: custHtml,
+      text: custText,
+      replyTo: managerEmail,
+      supabase: params.supabase,
+    }),
+  ]);
+  return { manager, customer };
+}
+
+export async function sendProjectMilestoneNotificationEmail(params: {
+  supabase?: SupabaseClient | null;
+  quotationId?: string | null;
+  projectId: string;
+  projectRef: string;
+  milestoneTitle: string;
+  statusLabel: string;
+  updateSummary: string;
+  customerName: string;
+  customerEmail: string;
+  lang?: SupportedLanguage;
+}): Promise<EmailSendOutcome> {
+  const siteUrl = getSiteUrl();
+  const isFr = params.lang === "fr";
+  const projectUrl = `${siteUrl}/portal/milestones`;
+  const subject = isFr
+    ? `Mise à jour de jalon (${params.projectRef}) — ${params.milestoneTitle}`
+    : `Project Milestone Update (${params.projectRef}) — ${params.milestoneTitle}`;
+  const html = isFr
+    ? `<div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#111018;"><p>Bonjour ${escapeHtml(params.customerName)},</p><p>Le jalon <strong>${escapeHtml(params.milestoneTitle)}</strong> de votre projet <strong>${escapeHtml(params.projectRef)}</strong> est passé au statut <strong>${escapeHtml(params.statusLabel)}</strong>.</p>${params.updateSummary ? `<p>${escapeHtml(params.updateSummary)}</p>` : ""}<p><a href="${escapeHtml(projectUrl)}">Voir les jalons dans l'Espace Client</a></p></div>`
+    : `<div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;color:#111018;"><p>Hi ${escapeHtml(params.customerName)},</p><p>Milestone <strong>${escapeHtml(params.milestoneTitle)}</strong> for project <strong>${escapeHtml(params.projectRef)}</strong> is now marked as <strong>${escapeHtml(params.statusLabel)}</strong>.</p>${params.updateSummary ? `<p>${escapeHtml(params.updateSummary)}</p>` : ""}<p><a href="${escapeHtml(projectUrl)}">View Milestones in Client Portal</a></p></div>`;
+  const text = isFr
+    ? `Bonjour ${params.customerName}, le jalon "${params.milestoneTitle}" (${params.projectRef}) est maintenant : ${params.statusLabel}. ${params.updateSummary}\n${projectUrl}`
+    : `Hi ${params.customerName}, milestone "${params.milestoneTitle}" (${params.projectRef}) status: ${params.statusLabel}. ${params.updateSummary}\n${projectUrl}`;
+
+  return sendViaResend({
+    to: params.customerEmail,
+    emailType: "project_milestone_update",
+    subject,
+    html,
+    text,
+    replyTo: getManagerEmail(),
+    supabase: params.supabase,
+    quotationId: params.quotationId ?? null,
   });
 }

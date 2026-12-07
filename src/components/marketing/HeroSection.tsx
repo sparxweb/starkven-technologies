@@ -129,7 +129,7 @@ export function HeroSection() {
             initial={prefersReducedMotion ? false : { opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.12 }}
-            className="order-2 space-y-3 text-center lg:order-1 lg:col-span-3 lg:text-left"
+            className="order-2 space-y-3 text-center lg:order-1 lg:col-span-3 lg:text-start"
           >
             <p className="font-mono text-[11px] font-semibold uppercase leading-relaxed tracking-[0.14em] text-[#4A4958]">
               {t("home.heroBio")}

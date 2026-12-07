@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireAdminContext } from "@/lib/auth/admin";
-import { sendPaymentInstructionsEmail } from "@/lib/email/quotations";
+import {
+  lookupCustomerPreferredLanguage,
+  sendPaymentInstructionsEmail,
+} from "@/lib/email/quotations";
+import { createCustomerNotification } from "@/lib/notifications/service";
 
 export async function POST(
   request: Request,
@@ -71,6 +75,7 @@ export async function POST(
   const quotation = (rpcData as { quotation?: Record<string, unknown> }).quotation as
     | {
         id: string;
+        customer_id?: string | null;
         quote_ref: string;
         first_month_total_inr: number;
         contact_json?: { full_name?: string; email?: string };
@@ -79,6 +84,7 @@ export async function POST(
 
   let emailOutcome = null;
   const customerEmail = quotation?.contact_json?.email;
+  const lang = await lookupCustomerPreferredLanguage(auth.supabase, quotation?.customer_id);
   if (quotation && customerEmail) {
     emailOutcome = await sendPaymentInstructionsEmail({
       supabase: auth.supabase,
@@ -90,7 +96,21 @@ export async function POST(
       method,
       instructions,
       deadline: deadline || null,
+      lang,
     });
+  }
+
+  if (quotation?.customer_id) {
+    await createCustomerNotification(
+      {
+        customerId: quotation.customer_id,
+        eventType: "payment_instructions_sent",
+        title: `Payment instructions ready (${quotation.quote_ref})`,
+        body: `Verified ${method} instructions were issued for ₹${(amountPayableInr || quotation.first_month_total_inr).toLocaleString("en-IN")}.`,
+        href: `/portal/requests/${quotation.id}`,
+      },
+      auth.supabase
+    );
   }
 
   return NextResponse.json({

@@ -8,6 +8,7 @@ import {
   CreditCard,
   FileText,
   FolderKanban,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -33,8 +34,10 @@ const ADMIN_NAV: ReadonlyArray<{
   { key: "admin.navProjects", href: "/admin/projects", icon: FolderKanban, exact: false },
   { key: "admin.navQuotations", href: "/admin/quotations", icon: FileText, exact: false },
   { key: "admin.navClients", href: "/admin/clients", icon: Users, exact: false },
+  { key: "admin.navLeads", href: "/admin/leads", icon: Inbox, exact: false },
   { key: "admin.navPayments", href: "/admin/payments", icon: CreditCard, exact: false },
   { key: "admin.navInvoices", href: "/admin/invoices", icon: Receipt, exact: false },
+  { key: "admin.navNotifications", href: "/admin/notifications", icon: Bell, exact: false },
   { key: "admin.navEmailLogs", href: "/admin/email-logs", icon: Mail, exact: false },
   { key: "admin.navSettings", href: "/admin/settings", icon: Settings, exact: false },
 ];
@@ -43,6 +46,7 @@ interface AdminShellProps {
   adminName: string;
   adminEmail: string;
   unpaidCount: number;
+  unreadNotificationsCount?: number;
   children: ReactNode;
 }
 
@@ -50,6 +54,7 @@ export function AdminShell({
   adminName,
   adminEmail,
   unpaidCount,
+  unreadNotificationsCount = 0,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
@@ -110,6 +115,11 @@ export function AdminShell({
                     {unpaidCount}
                   </span>
                 ) : null}
+                {item.href === "/admin/notifications" && unreadNotificationsCount > 0 ? (
+                  <span className="rounded-full bg-[#6D28D9] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                    {unreadNotificationsCount}
+                  </span>
+                ) : null}
               </Link>
             );
           })}
@@ -139,7 +149,7 @@ export function AdminShell({
     <div className="min-h-screen bg-[#F6F5FA] text-[#111018]">
       <div className="mx-auto flex max-w-[1440px]">
         {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-[#E6E4F0] bg-white lg:block min-h-screen">
+        <aside className="hidden w-64 shrink-0 border-e border-[#E6E4F0] bg-white lg:block min-h-screen">
           {sidebarContent}
         </aside>
 
@@ -181,7 +191,7 @@ export function AdminShell({
               </button>
               <form onSubmit={handleSearch} className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#717082]"
+                  className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#717082]"
                   aria-hidden="true"
                 />
                 <input
@@ -189,7 +199,7 @@ export function AdminShell({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t("admin.searchPlaceholder")}
-                  className="w-48 rounded-full border border-[#D1CCE6] bg-[#FAF9FE] py-1.5 pl-8 pr-3 text-xs text-[#111018] focus:border-[#6D28D9] focus:outline-none sm:w-72"
+                  className="w-48 rounded-full border border-[#D1CCE6] bg-[#FAF9FE] py-1.5 ps-8 pe-3 text-xs text-[#111018] focus:border-[#6D28D9] focus:outline-none sm:w-72"
                 />
               </form>
             </div>
@@ -210,7 +220,7 @@ export function AdminShell({
                 </span>
               </Link>
 
-              <div className="hidden text-right sm:block">
+              <div className="hidden text-end sm:block">
                 <p className="text-xs font-semibold text-[#111018]">{adminName}</p>
                 <p className="text-[11px] text-[#4A4958]">{adminEmail}</p>
               </div>
