@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { STARKVEN_CONTACT_EMAIL } from "@/config/site";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactSection } from "@/components/marketing/ContactSection";
+import { getServerTranslator } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Contact STARKVEN",
@@ -9,13 +9,15 @@ export const metadata: Metadata = {
     "Get in touch with STARKVEN Technologies in Hyderabad, India, or sign in to configure your project in the STARKVEN Client Portal.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { t } = await getServerTranslator();
+
   return (
     <>
       <PageHeader
-        eyebrow="Contact"
-        title="Let's get in touch."
-        description={`Reach STARKVEN directly at ${STARKVEN_CONTACT_EMAIL} or create an account to configure and submit your project requirements.`}
+        eyebrow={t("contact.eyebrow")}
+        title={t("contact.title")}
+        description={t("contact.desc")}
       />
       <ContactSection />
     </>

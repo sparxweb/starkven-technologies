@@ -12,81 +12,99 @@ import {
 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import {
   AISupportMockup,
   BusinessIntelligenceMockup,
   PowerBIMockup,
 } from "./ProjectVisuals";
 
-const CAPABILITY_STRIP = [
-  { label: "Business Websites", icon: Globe },
-  { label: "12 IG Posts + 5 Reels/Shorts", icon: Clapperboard },
-  { label: "12 X Posts / Month", icon: Bot },
-  { label: "Instagram Ads", icon: Megaphone },
-] as const;
-
-const GALLERY_ROW_ONE = [
-  {
-    kind: "image" as const,
-    src: "/images/projects/web-digital-presence.jpg",
-    alt: "Responsive business website displayed on desktop and mobile screens",
-    label: "Web & Digital Presence",
-  },
-  {
-    kind: "image" as const,
-    src: "/images/projects/content-reels-studio.jpg",
-    alt: "Social media content creation and short-form video editing desk",
-    label: "Content & Reels Studio",
-  },
-  {
-    kind: "image" as const,
-    src: "/images/projects/ai-lead-automation.jpg",
-    alt: "Connected automation workflow nodes and automated lead routing paths",
-    label: "AI & Lead Automation",
-  },
-  {
-    kind: "bi" as const,
-    label: "Business Intelligence",
-  },
-  {
-    kind: "image" as const,
-    src: "/images/projects/instagram-growth.jpg",
-    alt: "Instagram growth campaign content calendar and analytics grid",
-    label: "Instagram Growth",
-  },
-];
-
-const GALLERY_ROW_TWO = [
-  {
-    kind: "powerbi" as const,
-    label: "Monthly Campaign Reporting",
-  },
-  {
-    kind: "image" as const,
-    src: "/images/projects/workflow-orchestration.jpg",
-    alt: "Node-based workflow orchestration canvas with triggers and conditional actions",
-    label: "Workflow Orchestration",
-  },
-  {
-    kind: "image" as const,
-    src: "/images/projects/real-estate-architecture.jpg",
-    alt: "Modern residential property architecture for real estate web showcase",
-    label: "Real Estate Showcase",
-  },
-  {
-    kind: "image" as const,
-    src: "/images/projects/education-campus-learning.jpg",
-    alt: "Bright contemporary educational campus and student learning space",
-    label: "Education Portals",
-  },
-  {
-    kind: "aisupport" as const,
-    label: "AI Customer Support",
-  },
-];
-
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
+  const { language, t } = usePreferences();
+  const isFr = language === "fr";
+
+  const CAPABILITY_STRIP = [
+    { label: t("home.capWebsites"), icon: Globe },
+    { label: t("home.capContent"), icon: Clapperboard },
+    { label: t("home.capXPosts"), icon: Bot },
+    { label: t("home.capAds"), icon: Megaphone },
+  ] as const;
+
+  const GALLERY_ROW_ONE = [
+    {
+      kind: "image" as const,
+      src: "/images/projects/web-digital-presence.jpg",
+      alt: isFr
+        ? "Site professionnel réactif affiché sur ordinateur et mobile"
+        : "Responsive business website displayed on desktop and mobile screens",
+      label: isFr ? "Web & Présence Digitale" : "Web & Digital Presence",
+    },
+    {
+      kind: "image" as const,
+      src: "/images/projects/content-reels-studio.jpg",
+      alt: isFr
+        ? "Studio de création de contenu social et montage vidéo court"
+        : "Social media content creation and short-form video editing desk",
+      label: isFr ? "Studio Contenu & Reels" : "Content & Reels Studio",
+    },
+    {
+      kind: "image" as const,
+      src: "/images/projects/ai-lead-automation.jpg",
+      alt: isFr
+        ? "Flux d'automatisation connectés et routage automatique des prospects"
+        : "Connected automation workflow nodes and automated lead routing paths",
+      label: isFr ? "Automatisation & Prospects" : "AI & Lead Automation",
+    },
+    {
+      kind: "bi" as const,
+      label: isFr ? "Intelligence Décisionnelle" : "Business Intelligence",
+    },
+    {
+      kind: "image" as const,
+      src: "/images/projects/instagram-growth.jpg",
+      alt: isFr
+        ? "Calendrier éditorial de croissance Instagram et grille analytique"
+        : "Instagram growth campaign content calendar and analytics grid",
+      label: isFr ? "Croissance Instagram" : "Instagram Growth",
+    },
+  ];
+
+  const GALLERY_ROW_TWO = [
+    {
+      kind: "powerbi" as const,
+      label: isFr ? "Reporting Mensuel" : "Monthly Campaign Reporting",
+    },
+    {
+      kind: "image" as const,
+      src: "/images/projects/workflow-orchestration.jpg",
+      alt: isFr
+        ? "Canevas d'orchestration de workflows par nœuds et conditions"
+        : "Node-based workflow orchestration canvas with triggers and conditional actions",
+      label: isFr ? "Orchestration de Flux" : "Workflow Orchestration",
+    },
+    {
+      kind: "image" as const,
+      src: "/images/projects/real-estate-architecture.jpg",
+      alt: isFr
+        ? "Architecture résidentielle moderne pour vitrine immobilière"
+        : "Modern residential property architecture for real estate web showcase",
+      label: isFr ? "Vitrine Immobilière" : "Real Estate Showcase",
+    },
+    {
+      kind: "image" as const,
+      src: "/images/projects/education-campus-learning.jpg",
+      alt: isFr
+        ? "Campus universitaire contemporain lumineux et espace d'apprentissage"
+        : "Bright contemporary educational campus and student learning space",
+      label: isFr ? "Portails Éducation" : "Education Portals",
+    },
+    {
+      kind: "aisupport" as const,
+      label: isFr ? "Support Client IA" : "AI Customer Support",
+    },
+  ];
+
   const { scrollY } = useScroll();
   const rowOneX = useTransform(scrollY, [0, 900], [0, -140]);
   const rowTwoX = useTransform(scrollY, [0, 900], [-120, 40]);
@@ -114,11 +132,10 @@ export function HeroSection() {
             className="order-2 space-y-3 text-center lg:order-1 lg:col-span-3 lg:text-left"
           >
             <p className="font-mono text-[11px] font-semibold uppercase leading-relaxed tracking-[0.14em] text-[#4A4958]">
-              BUILDING IDEAS. ENGINEERING THE FUTURE. WEBSITES, CONTENT,
-              AUTOMATION &amp; BI SYSTEMS.
+              {t("home.heroBio")}
             </p>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6D28D9]">
-              HYDERABAD · INDIA &amp; GLOBAL
+              {t("home.heroLocation")}
             </p>
           </motion.div>
 
@@ -152,13 +169,13 @@ export function HeroSection() {
             className="order-3 flex flex-col items-center gap-3 lg:col-span-3 lg:items-end"
           >
             <Button href="/contact" size="lg">
-              <span>Start a Project</span>
+              <span>{t("home.startProject")}</span>
             </Button>
             <Link
               href="/packages"
               className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4A4958] transition-colors hover:text-[#6D28D9]"
             >
-              <span>View Packages</span>
+              <span>{t("home.viewPackages")}</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </motion.div>

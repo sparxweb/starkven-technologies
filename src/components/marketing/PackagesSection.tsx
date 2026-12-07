@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { ArrowUpRight, Check, Info } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import { INTRO_OFFER_CONFIG } from "@/config/packages";
 import {
-  AGENCY_PACKAGES,
-  CONTENT_POLICY_NOTES,
-  CUSTOM_ADDONS,
-  INTRO_OFFER_CONFIG,
-  PRICING_DISCLOSURES,
-} from "@/config/packages";
+  getLocalizedAddons,
+  getLocalizedContentPolicy,
+  getLocalizedDisclosures,
+  getLocalizedPackages,
+} from "@/lib/i18n/catalog";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Container } from "@/components/ui/Container";
@@ -19,7 +19,11 @@ import { cn } from "@/lib/cn";
 export function PackagesSection() {
   const prefersReducedMotion = useReducedMotion();
   const { isAuthenticated } = useAuth();
-  const { currency, exchangeRates, formatPrice, t } = usePreferences();
+  const { language, currency, exchangeRates, formatPrice, t } = usePreferences();
+  const packages = getLocalizedPackages(language);
+  const addons = getLocalizedAddons(language);
+  const contentPolicy = getLocalizedContentPolicy(language);
+  const disclosures = getLocalizedDisclosures(language);
 
   function getPackageHref(slug: string) {
     const target = `/portal/request-project?package=${slug}`;
@@ -47,8 +51,7 @@ export function PackagesSection() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#3A3A44] sm:text-base">
-            One-time setup charges and recurring monthly service charges are separated
-            clearly. Advertising budgets, domains, and paid hosting remain separate.
+            {t("packages.subheading")}
           </p>
         </div>
 
@@ -56,20 +59,20 @@ export function PackagesSection() {
         <div className="mt-8 rounded-2xl border border-[#E0E0E5] bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E0E0E5] pb-3">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-              Included Monthly Social Media Deliverables (All 3 Packages)
+              {t("packages.bannerTitle")}
             </span>
             <span className="rounded-full bg-[#6D28D9] px-3 py-1 font-mono text-[11px] font-semibold text-white">
-              12 IG Posts · 5 Reels/Shorts · 12 X Posts
+              {t("packages.bannerBadge")}
             </span>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-[#3A3A44] sm:text-sm">
-            {CONTENT_POLICY_NOTES.summary} {CONTENT_POLICY_NOTES.revisions}
+            {contentPolicy.summary} {contentPolicy.revisions}
           </p>
         </div>
 
         {/* Three Official Packages */}
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {AGENCY_PACKAGES.map((pkg, idx) => (
+          {packages.map((pkg, idx) => (
             <motion.article
               key={pkg.id}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
@@ -90,7 +93,7 @@ export function PackagesSection() {
                   </span>
                   {pkg.recommended ? (
                     <span className="rounded-full bg-[#6D28D9] px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
-                      Recommended
+                      {t("packages.recommended")}
                     </span>
                   ) : (
                     <span className="rounded-full border border-[#D1CCE6] bg-[#FAF9FE] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
@@ -117,18 +120,18 @@ export function PackagesSection() {
                 >
                   <div>
                     <span className="font-mono text-[10px] uppercase tracking-wider text-[#4A4958]">
-                      Recurring Monthly Service Fee
+                      {t("packages.monthlyFeeLabel")}
                     </span>
 
                     <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
                       <span className="font-display text-2xl font-bold text-[#6D28D9] sm:text-3xl">
                         {formatPrice(pkg.monthlyFeeInr).display}
-                        <span className="text-xs font-medium text-[#4A4958]">/month</span>
+                        <span className="text-xs font-medium text-[#4A4958]">{t("common.perMonth")}</span>
                       </span>
                     </div>
                     {currency !== "INR" && exchangeRates?.available ? (
                       <p className="mt-0.5 text-[11px] text-[#4A4958]">
-                        Base {pkg.monthlyFeeLabel}/month INR
+                        {t("common.baseInrNote").replace("{amount}", pkg.monthlyFeeLabel)}
                       </p>
                     ) : null}
                   </div>
@@ -145,14 +148,14 @@ export function PackagesSection() {
                     <p className="text-[10px] leading-relaxed text-[#4A4958]">
                       {exchangeRates?.available
                         ? t("packages.indicativeNote")
-                        : "Live currency conversion is temporarily unavailable; displaying canonical INR."}
+                        : t("common.unavailableInr")}
                     </p>
                   ) : null}
                 </div>
 
                 {/* Suitable Business Type */}
                 <div className="mt-4 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-3.5 py-2.5 text-xs text-[#4A4958]">
-                  <span className="font-semibold text-[#111018]">Suitable for: </span>
+                  <span className="font-semibold text-[#111018]">{t("packages.suitableFor")} </span>
                   {pkg.suitableFor}
                 </div>
 
@@ -181,7 +184,7 @@ export function PackagesSection() {
 
                   <div className="border-t border-current/15 pt-4">
                     <p className="font-mono text-[10px] uppercase tracking-wider opacity-70">
-                      Not Included (Separate)
+                      {t("packages.notIncluded")}
                     </p>
                     <ul className="mt-2 space-y-1 text-[11px] opacity-80">
                       {pkg.notIncluded.map((excl) => (
@@ -198,7 +201,7 @@ export function PackagesSection() {
                   variant={pkg.recommended ? "primary" : "outline"}
                   className="w-full justify-center"
                 >
-                  <span>Select Package</span>
+                  <span>{t("packages.selectPackage")}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
                 <Button
@@ -207,7 +210,7 @@ export function PackagesSection() {
                   size="sm"
                   className="w-full justify-center text-xs"
                 >
-                  <span>Request Custom Quote</span>
+                  <span>{t("packages.requestCustomQuote")}</span>
                 </Button>
               </div>
             </motion.article>
@@ -218,15 +221,15 @@ export function PackagesSection() {
         <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl border-2 border-[#6D28D9]/25 bg-[#F4F0FF] p-6 sm:flex-row sm:items-center sm:p-8">
           <div className="max-w-2xl space-y-1.5">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-              Customer Workspace
+              {t("packages.workspaceEyebrow")}
             </p>
             <h3 className="font-display text-xl font-bold text-[#111018] sm:text-2xl">
-              Need a custom project scope or negotiable quotation?
+              {t("packages.workspaceHeading")}
             </h3>
             <p className="text-sm text-[#4A4958]">
               {isAuthenticated
-                ? "Your STARKVEN Customer Workspace is active. Configure your Business Website, Social Media Content, Reels/Shorts, or Instagram Advertising add-ons and preview your quotation."
-                : "Sign in or create a free STARKVEN client account to configure your Business Website, Social Media Content, Reels/Shorts, or Instagram Advertising add-ons and preview your quotation."}
+                ? t("packages.workspaceAuthBody")
+                : t("packages.workspaceGuestBody")}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -240,8 +243,8 @@ export function PackagesSection() {
             >
               <span>
                 {isAuthenticated
-                  ? "Open Custom Project Configurator"
-                  : "Create an Account to Customise Your Project"}
+                  ? t("packages.openConfigurator")
+                  : t("packages.createAccountCustomise")}
               </span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -251,7 +254,7 @@ export function PackagesSection() {
                 variant="outline"
                 size="md"
               >
-                <span>Client Login</span>
+                <span>{t("packages.clientLogin")}</span>
               </Button>
             ) : null}
           </div>
@@ -262,13 +265,13 @@ export function PackagesSection() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E0E0E5] pb-4">
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
-                Custom Add-Ons
+                {language === "fr" ? "Options sur mesure" : "Custom Add-Ons"}
               </p>
               <h3 className="mt-1 font-display text-xl font-bold text-[#111018]">
-                Need More? Add Custom Services
+                {t("packages.addonsTitle")}
               </h3>
               <p className="mt-1 text-xs text-[#4A4958]">
-                Add extra Instagram posts, Reel or YouTube Shorts edits, X posts, additional website pages, or extra Instagram ad campaigns with transparent Version 1 pricing.
+                {t("packages.addonsDesc")}
               </p>
             </div>
             <Button
@@ -279,13 +282,13 @@ export function PackagesSection() {
               }
               size="sm"
             >
-              <span>Open Add-On Cart</span>
+              <span>{t("packages.openConfigurator")}</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {CUSTOM_ADDONS.map((addon) => (
+            {addons.map((addon) => (
               <div
                 key={addon.key}
                 className="flex flex-col justify-between rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4"
@@ -303,22 +306,24 @@ export function PackagesSection() {
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E6E4F0] pt-2.5">
                   <span className="font-mono text-xs font-bold text-[#111018]">
-                    {addon.pricingLabel}
+                    {addon.unitPriceInr > 0
+                      ? `${formatPrice(addon.unitPriceInr).display} / ${addon.unitLabel}`
+                      : addon.pricingLabel}
                   </span>
                   <Link
                     href={
                       addon.pricingStatus === "requires_quotation"
                         ? `/contact?subject=${encodeURIComponent(addon.label)}`
                         : isAuthenticated
-                        ? `/portal/request-project?addon=${encodeURIComponent(addon.key)}`
-                        : `/signup?next=${encodeURIComponent(`/portal/request-project?addon=${addon.key}`)}`
+                          ? `/portal/request-project?addon=${encodeURIComponent(addon.key)}`
+                          : `/signup?next=${encodeURIComponent(`/portal/request-project?addon=${addon.key}`)}`
                     }
                     className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#6D28D9] hover:underline"
                   >
                     <span>
                       {addon.pricingStatus === "requires_quotation"
-                        ? "Request Quote"
-                        : "Add in Configurator"}
+                        ? t("packages.requestCustomQuote")
+                        : t("packages.selectPackage")}
                     </span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
@@ -332,13 +337,15 @@ export function PackagesSection() {
         <div className="mt-8 rounded-2xl border border-[#E0E0E5] bg-white p-6 sm:p-8">
           <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent">
             <Info className="h-4 w-4" aria-hidden="true" />
-            <span>Pricing Transparency &amp; Scope Disclosures</span>
+            <span>{t("packages.disclosuresTitle")}</span>
           </div>
           <p className="mt-2 text-xs text-[#4A4958]">
-            {INTRO_OFFER_CONFIG.taxNote} {INTRO_OFFER_CONFIG.thirdPartyNote}
+            {language === "fr"
+              ? "Les taxes applicables (telles que la GST) s'appliquent en toute transparence sur les factures finales. Les frais tiers (budget publicitaire Meta, nom de domaine et hébergement payant) sont réglés séparément par le client."
+              : `${INTRO_OFFER_CONFIG.taxNote} ${INTRO_OFFER_CONFIG.thirdPartyNote}`}
           </p>
           <ul className="mt-4 grid gap-2.5 text-xs leading-relaxed text-[#3A3A44] sm:grid-cols-2">
-            {PRICING_DISCLOSURES.map((line) => (
+            {disclosures.map((line) => (
               <li key={line} className="flex items-start gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-accent shrink-0" />
                 <span>{line}</span>
@@ -346,9 +353,9 @@ export function PackagesSection() {
             ))}
           </ul>
           <div className="mt-5 border-t border-[#E0E0E5] pt-4 text-xs text-[#6E6E78]">
-            Have questions before creating an account?{" "}
+            {language === "fr" ? "Des questions avant de créer votre compte ? " : "Have questions before creating an account? "}
             <Link href="/contact" className="font-semibold text-accent hover:underline">
-              Contact STARKVEN directly
+              {t("home.contactUs")}
             </Link>
             .
           </div>

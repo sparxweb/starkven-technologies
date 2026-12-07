@@ -8,6 +8,7 @@ import {
   getPaymentStatusDisplay,
   getStatusBadgeClasses,
 } from "@/lib/billing/status";
+import { getServerTranslator } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Admin Client Detail",
@@ -20,6 +21,7 @@ export default async function AdminClientDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const { lang, locale, t } = await getServerTranslator();
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
@@ -47,34 +49,34 @@ export default async function AdminClientDetailPage({
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D28D9] hover:underline"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Back to Clients</span>
+        <span>{t("admin.backToClients")}</span>
       </Link>
 
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6 space-y-2">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-          Customer Profile
+          {t("admin.customerProfileEyebrow")}
         </p>
         <h1 className="font-display text-2xl font-bold text-[#111018]">
-          {profile.full_name || "Customer"}
+          {profile.full_name || t("admin.customerFallback")}
         </h1>
         <p className="text-xs text-[#4A4958]">
-          {profile.email} · Business: {profile.business_name || "N/A"} · Phone:{" "}
-          {profile.phone || "N/A"} · Registered:{" "}
-          {new Date(profile.created_at).toLocaleDateString("en-IN")}
+          {profile.email} · {t("admin.businessLabel")}: {profile.business_name || "N/A"} ·{" "}
+          {t("admin.phoneLabel")}: {profile.phone || "N/A"} · {t("admin.registeredLabel")}:{" "}
+          {new Date(profile.created_at).toLocaleDateString(locale)}
         </p>
       </div>
 
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6 space-y-3">
         <h2 className="font-display text-base font-bold text-[#111018]">
-          Project &amp; Quotation History ({quotations?.length ?? 0})
+          {t("admin.projectQuotationHistory")} ({quotations?.length ?? 0})
         </h2>
         {!quotations || quotations.length === 0 ? (
-          <p className="text-xs text-[#4A4958]">No quotations submitted by this client yet.</p>
+          <p className="text-xs text-[#4A4958]">{t("admin.noClientQuotations")}</p>
         ) : (
           <ul className="space-y-2.5 text-xs">
             {quotations.map((q) => {
               const project = (q.project_json ?? {}) as { package_name?: string };
-              const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status);
+              const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status, lang);
               return (
                 <li
                   key={q.id}
@@ -84,9 +86,9 @@ export default async function AdminClientDetailPage({
                     <span className="font-mono font-bold text-[#6D28D9]">
                       {q.quote_ref}
                     </span>{" "}
-                    · {project.package_name || "Custom Scope"} ·{" "}
-                    <strong>{formatInr(q.first_month_total_inr)}</strong> (
-                    {formatInr(q.ongoing_monthly_total_inr)}/mo)
+                    · {project.package_name || t("admin.customScope")} ·{" "}
+                    <strong>{formatInr(q.first_month_total_inr, locale)}</strong> (
+                    {formatInr(q.ongoing_monthly_total_inr, locale)}/mo)
                   </div>
                   <div className="flex items-center gap-2">
                     <span
@@ -100,7 +102,7 @@ export default async function AdminClientDetailPage({
                       href={`/admin/projects/${q.id}`}
                       className="font-semibold text-[#6D28D9] hover:underline"
                     >
-                      Open
+                      {t("admin.openLink")}
                     </Link>
                   </div>
                 </li>

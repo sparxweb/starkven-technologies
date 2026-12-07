@@ -20,14 +20,14 @@ import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
 
 const PORTAL_NAV = [
-  { key: "portal.overview" as const, label: undefined, href: "/portal", icon: LayoutDashboard },
-  { key: "portal.requestProject" as const, label: undefined, href: "/portal/request-project", icon: PlusCircle },
-  { key: undefined, label: "Projects", href: "/portal/projects", icon: FolderKanban },
-  { key: "portal.myRequests" as const, label: undefined, href: "/portal/requests", icon: FileText },
-  { key: undefined, label: "Payments", href: "/portal/payments", icon: CreditCard },
-  { key: undefined, label: "Invoices & Receipts", href: "/portal/invoices", icon: Receipt },
-  { key: "portal.profile" as const, label: undefined, href: "/portal/profile", icon: UserCircle },
-  { key: "portal.settings" as const, label: undefined, href: "/portal/settings", icon: Settings },
+  { key: "portal.overview" as const, href: "/portal", icon: LayoutDashboard },
+  { key: "portal.requestProject" as const, href: "/portal/request-project", icon: PlusCircle },
+  { key: "portal.projects" as const, href: "/portal/projects", icon: FolderKanban },
+  { key: "portal.myRequests" as const, href: "/portal/requests", icon: FileText },
+  { key: "portal.payments" as const, href: "/portal/payments", icon: CreditCard },
+  { key: "portal.invoices" as const, href: "/portal/invoices", icon: Receipt },
+  { key: "portal.profile" as const, href: "/portal/profile", icon: UserCircle },
+  { key: "portal.settings" as const, href: "/portal/settings", icon: Settings },
 ] as const;
 
 interface PortalShellProps {
@@ -72,7 +72,7 @@ export function PortalShell({ userEmail, fullName, children }: PortalShellProps)
         <div className="grid gap-8 lg:grid-cols-12">
           <aside className="lg:col-span-3">
             <nav
-              aria-label="Customer portal navigation"
+              aria-label={t("portal.clientPortalNavAria")}
               className="rounded-2xl border border-[#E6E4F0] bg-white p-3"
             >
               <ul className="space-y-1">
@@ -95,7 +95,7 @@ export function PortalShell({ userEmail, fullName, children }: PortalShellProps)
                         )}
                       >
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{item.key ? t(item.key) : item.label}</span>
+                        <span>{t(item.key)}</span>
                       </Link>
                     </li>
                   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { formatInr } from "@/lib/billing/status";
 import { matchesSearchTerms, paginateItems } from "@/lib/admin/filters";
 
@@ -27,11 +28,16 @@ export default async function AdminInvoicesPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const { data: invoices } = await supabase
-    .from("invoices")
-    .select("*")
-    .order("issued_at", { ascending: false })
-    .limit(500);
+  const [{ lang, locale, t }, { data: invoices }] = await Promise.all([
+    getServerTranslator(),
+    supabase
+      .from("invoices")
+      .select("*")
+      .order("issued_at", { ascending: false })
+      .limit(500),
+  ]);
+
+  const isFr = lang === "fr";
 
   const filtered = (invoices ?? []).filter((inv) => {
     const snap = (inv.client_snapshot_json ?? {}) as {
@@ -80,11 +86,9 @@ export default async function AdminInvoicesPage({
     <div className="space-y-6">
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6">
         <h1 className="font-display text-2xl font-bold text-[#111018]">
-          Issued Paid Receipts &amp; Invoices ({totalItems})
+          {t("admin.invoicesHeading")} ({totalItems})
         </h1>
-        <p className="text-xs text-[#4A4958]">
-          Every paid receipt carries a unique 6-character Billing ID.
-        </p>
+        <p className="text-xs text-[#4A4958]">{t("admin.invoicesSubtitle")}</p>
       </div>
 
       <form className="grid gap-3 rounded-2xl border border-[#E6E4F0] bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
@@ -92,7 +96,7 @@ export default async function AdminInvoicesPage({
           type="search"
           name="q"
           defaultValue={qSearch}
-          placeholder="Billing ID, quote ref, or customer..."
+          placeholder={t("admin.invoicesSearchPlaceholder")}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs lg:col-span-2"
         />
         <select
@@ -100,11 +104,11 @@ export default async function AdminInvoicesPage({
           defaultValue={methodFilter}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         >
-          <option value="all">All Methods</option>
-          <option value="bank_transfer">Bank Transfer</option>
+          <option value="all">{t("admin.allMethods")}</option>
+          <option value="bank_transfer">{isFr ? "Virement bancaire" : "Bank Transfer"}</option>
           <option value="upi">UPI</option>
-          <option value="card">Card</option>
-          <option value="other">Other</option>
+          <option value="card">{isFr ? "Carte" : "Card"}</option>
+          <option value="other">{isFr ? "Autre" : "Other"}</option>
         </select>
         <input
           type="date"
@@ -116,7 +120,7 @@ export default async function AdminInvoicesPage({
           type="submit"
           className="rounded-xl bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
         >
-          Filter
+          {t("common.filter")}
         </button>
       </form>
 
@@ -136,12 +140,14 @@ export default async function AdminInvoicesPage({
                     {inv.billing_id} · {inv.quote_ref}
                   </p>
                   <p className="font-semibold text-sm text-[#111018]">
-                    {snap.contact?.full_name || "Customer"} ({snap.contact?.email || "—"})
+                    {snap.contact?.full_name || (isFr ? "Client" : "Customer")} ({snap.contact?.email || "—"})
                   </p>
                   <p className="text-xs text-[#4A4958]">
-                    Received: <strong>{formatInr(inv.amount_received_inr)}</strong> · Date:{" "}
-                    {inv.payment_date} · Method: {inv.payment_method}
-                    {inv.payment_reference ? ` · Ref: ${inv.payment_reference}` : ""}
+                    {t("admin.thAmountReceived")}:{" "}
+                    <strong>{formatInr(inv.amount_received_inr, locale)}</strong> · Date:{" "}
+                    {new Date(inv.payment_date).toLocaleDateString(locale)} · {t("admin.thMethod")}:{" "}
+                    {inv.payment_method}
+                    {inv.payment_reference ? ` · ${t("admin.thReference")}: ${inv.payment_reference}` : ""}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -149,14 +155,14 @@ export default async function AdminInvoicesPage({
                     href={`/admin/quotations/${inv.quotation_id}`}
                     className="rounded-full border border-[#D1CCE6] px-4 py-2 text-xs font-semibold text-[#111018]"
                   >
-                    Quotation
+                    {t("admin.quotationLink")}
                   </Link>
                   <a
                     href={`/api/portal/invoices/${inv.id}/pdf`}
                     className="inline-flex items-center gap-1.5 rounded-full bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white"
                   >
                     <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Receipt PDF</span>
+                    <span>{t("admin.receiptPdf")}</span>
                   </a>
                 </div>
               </article>
@@ -166,7 +172,9 @@ export default async function AdminInvoicesPage({
           {totalPages > 1 ? (
             <div className="flex items-center justify-between rounded-2xl border border-[#E6E4F0] bg-white px-5 py-3 text-xs">
               <span className="text-[#4A4958]">
-                Page {safePage} of {totalPages}
+                {t("common.pageOf")
+                  .replace("{page}", String(safePage))
+                  .replace("{total}", String(totalPages))}
               </span>
               <div className="flex gap-2">
                 {safePage > 1 ? (
@@ -174,7 +182,7 @@ export default async function AdminInvoicesPage({
                     href={buildPageHref(safePage - 1)}
                     className="rounded-lg border border-[#D1CCE6] px-3 py-1.5 font-semibold text-[#111018]"
                   >
-                    Previous
+                    {t("common.previous")}
                   </Link>
                 ) : null}
                 {safePage < totalPages ? (
@@ -182,7 +190,7 @@ export default async function AdminInvoicesPage({
                     href={buildPageHref(safePage + 1)}
                     className="rounded-lg border border-[#D1CCE6] px-3 py-1.5 font-semibold text-[#111018]"
                   >
-                    Next
+                    {t("common.next")}
                   </Link>
                 ) : null}
               </div>
@@ -191,7 +199,7 @@ export default async function AdminInvoicesPage({
         </div>
       ) : (
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-8 text-center text-sm text-[#4A4958]">
-          No paid invoices match the selected filters.
+          {t("admin.noInvoicesMatch")}
         </div>
       )}
     </div>

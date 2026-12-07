@@ -6,6 +6,7 @@ import {
   sanitizeNextPath,
 } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
 
@@ -34,17 +35,14 @@ export default async function SignupPage({
   }
 
   const { configured, missing, invalidUrl } = getSupabasePublicConfig();
+  const { t } = await getServerTranslator();
 
   return (
     <AuthShell
-      badge="Client Registration"
-      title="Create Your STARKVEN Account"
-      description="Register your customer account and verify your email to unlock the 5-step STARKVEN Project Configurator."
-      bullets={[
-        "Email verification & 12+ character password protection",
-        "Direct redirect to the Project Configurator after verification",
-        "Private workspace protected by database Row-Level Security",
-      ]}
+      badge={t("auth.signupBadge")}
+      title={t("auth.signupTitle")}
+      description={t("auth.signupDesc")}
+      bullets={[t("auth.signupB1"), t("auth.signupB2"), t("auth.signupB3")]}
       configured={configured}
       missingVars={missing}
       invalidUrl={invalidUrl}

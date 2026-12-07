@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
@@ -20,6 +21,9 @@ export function ProfileForm({
   initialPhone,
   initialWebsiteUrl,
 }: ProfileFormProps) {
+  const { language, t } = usePreferences();
+  const isFr = language === "fr";
+
   const [fullName, setFullName] = useState(initialFullName);
   const [businessName, setBusinessName] = useState(initialBusinessName);
   const [phone, setPhone] = useState(initialPhone);
@@ -48,12 +52,19 @@ export function ProfileForm({
       });
       const payload = (await response.json()) as { ok?: boolean; message?: string };
       if (!response.ok || !payload.ok) {
-        setError(payload.message ?? "Unable to update profile.");
+        setError(
+          payload.message ??
+            (isFr ? "Impossible de mettre à jour le profil." : "Unable to update profile.")
+        );
         return;
       }
       setSaved(true);
     } catch {
-      setError("Network error while saving profile.");
+      setError(
+        isFr
+          ? "Erreur réseau lors de l'enregistrement du profil."
+          : "Network error while saving profile."
+      );
     } finally {
       setSaving(false);
     }
@@ -77,21 +88,26 @@ export function ProfileForm({
           className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-          <span>Profile details updated.</span>
+          <span>{t("profile.accountSaved")}</span>
         </div>
       ) : null}
 
-      <Input label="Account Email" name="email" value={initialEmail} disabled />
+      <Input
+        label={isFr ? "E-mail du compte" : "Account Email"}
+        name="email"
+        value={initialEmail}
+        disabled
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
-          label="Full Name"
+          label={t("auth.fullNameLabel")}
           name="fullName"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
         />
         <Input
-          label="Business / Brand Name"
+          label={t("auth.businessNameLabel")}
           name="businessName"
           value={businessName}
           onChange={(e) => setBusinessName(e.target.value)}
@@ -100,14 +116,14 @@ export function ProfileForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
-          label="Phone Number"
+          label={isFr ? "Numéro de téléphone" : "Phone Number"}
           name="phone"
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
         />
         <Input
-          label="Website URL"
+          label={isFr ? "URL du site web" : "Website URL"}
           name="websiteUrl"
           value={websiteUrl}
           onChange={(e) => setWebsiteUrl(e.target.value)}
@@ -118,10 +134,10 @@ export function ProfileForm({
         {saving ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Saving Profile...</span>
+            <span>{t("profile.savingAccount")}</span>
           </>
         ) : (
-          <span>Save Profile Changes</span>
+          <span>{t("profile.saveAccount")}</span>
         )}
       </Button>
     </form>

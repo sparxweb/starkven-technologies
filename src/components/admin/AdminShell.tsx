@@ -19,18 +19,25 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
+import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { cn } from "@/lib/cn";
 
-const ADMIN_NAV = [
-  { label: "Overview", href: "/admin", icon: LayoutDashboard, exact: true },
-  { label: "Projects", href: "/admin/projects", icon: FolderKanban, exact: false },
-  { label: "Quotations", href: "/admin/quotations", icon: FileText, exact: false },
-  { label: "Clients", href: "/admin/clients", icon: Users, exact: false },
-  { label: "Payments", href: "/admin/payments", icon: CreditCard, exact: false },
-  { label: "Invoices", href: "/admin/invoices", icon: Receipt, exact: false },
-  { label: "Email Logs", href: "/admin/email-logs", icon: Mail, exact: false },
-  { label: "Settings", href: "/admin/settings", icon: Settings, exact: false },
-] as const;
+const ADMIN_NAV: ReadonlyArray<{
+  key: TranslationKey;
+  href: string;
+  icon: typeof LayoutDashboard;
+  exact: boolean;
+}> = [
+  { key: "admin.navOverview", href: "/admin", icon: LayoutDashboard, exact: true },
+  { key: "admin.navProjects", href: "/admin/projects", icon: FolderKanban, exact: false },
+  { key: "admin.navQuotations", href: "/admin/quotations", icon: FileText, exact: false },
+  { key: "admin.navClients", href: "/admin/clients", icon: Users, exact: false },
+  { key: "admin.navPayments", href: "/admin/payments", icon: CreditCard, exact: false },
+  { key: "admin.navInvoices", href: "/admin/invoices", icon: Receipt, exact: false },
+  { key: "admin.navEmailLogs", href: "/admin/email-logs", icon: Mail, exact: false },
+  { key: "admin.navSettings", href: "/admin/settings", icon: Settings, exact: false },
+];
 
 interface AdminShellProps {
   adminName: string;
@@ -48,6 +55,7 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const { signOut } = useAuth();
+  const { language, t } = usePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -67,10 +75,10 @@ export function AdminShell({
       <div className="space-y-6">
         <div className="px-2">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#6D28D9]">
-            STARKVEN Admin
+            {t("admin.consoleLabel")}
           </p>
           <p className="mt-1 font-display text-lg font-bold text-[#111018]">
-            Operations Console
+            {t("admin.consoleSubtitle")}
           </p>
         </div>
 
@@ -95,7 +103,7 @@ export function AdminShell({
               >
                 <span className="flex items-center gap-2.5">
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <span>{t(item.key)}</span>
                 </span>
                 {item.href === "/admin/projects" && unpaidCount > 0 ? (
                   <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
@@ -113,7 +121,7 @@ export function AdminShell({
           href="/portal"
           className="block rounded-xl border border-[#E6E4F0] px-3 py-2 text-center text-xs font-semibold text-[#111018] hover:border-[#6D28D9] hover:text-[#6D28D9]"
         >
-          Customer Portal
+          {t("admin.customerPortalLink")}
         </Link>
         <button
           type="button"
@@ -121,7 +129,7 @@ export function AdminShell({
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50/60 px-3 py-2 text-xs font-semibold text-red-800 hover:bg-red-100 cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Logout</span>
+          <span>{t("nav.signOut")}</span>
         </button>
       </div>
     </div>
@@ -180,7 +188,7 @@ export function AdminShell({
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search projects, email, ref..."
+                  placeholder={t("admin.searchPlaceholder")}
                   className="w-48 rounded-full border border-[#D1CCE6] bg-[#FAF9FE] py-1.5 pl-8 pr-3 text-xs text-[#111018] focus:border-[#6D28D9] focus:outline-none sm:w-72"
                 />
               </form>
@@ -190,10 +198,16 @@ export function AdminShell({
               <Link
                 href="/admin/projects?payment=unpaid"
                 className="relative inline-flex items-center gap-1.5 rounded-full border border-[#E6E4F0] bg-[#FAF9FE] px-3 py-1.5 text-xs font-semibold text-[#111018] hover:border-[#6D28D9]"
-                title="Unpaid quotations awaiting verification"
+                title={
+                  language === "fr"
+                    ? "Devis impayés en attente de vérification"
+                    : "Unpaid quotations awaiting verification"
+                }
               >
                 <Bell className="h-3.5 w-3.5 text-[#6D28D9]" aria-hidden="true" />
-                <span>{unpaidCount} Unpaid</span>
+                <span>
+                  {unpaidCount} {t("portal.statusUnpaid")}
+                </span>
               </Link>
 
               <div className="hidden text-right sm:block">

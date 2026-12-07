@@ -8,12 +8,13 @@ import {
   validatePasswordResetInput,
 } from "@/lib/validation/auth";
 
-test("validateOtpToken accepts 6 numeric digits for password recovery and rejects invalid codes", () => {
-  assert.equal(validateOtpToken("123456", 6).valid, true);
-  assert.equal(validateOtpToken("12 34 56", 6).clean, "123456");
-  assert.equal(validateOtpToken("12345", 6).valid, false);
-  assert.equal(validateOtpToken("12345a", 6).valid, false);
-  assert.equal(validateOtpToken("12345678", 6).valid, false);
+test("validateOtpToken accepts 8 numeric digits for password recovery and rejects 6-digit or invalid codes", () => {
+  assert.equal(validateOtpToken("12345678", 8).valid, true);
+  assert.equal(validateOtpToken("12 34 56 78", 8).clean, "12345678");
+  assert.equal(validateOtpToken("123456", 8).valid, false);
+  assert.equal(validateOtpToken("1234567", 8).valid, false);
+  assert.equal(validateOtpToken("1234567a", 8).valid, false);
+  assert.equal(validateOtpToken("123456789", 8).valid, false);
 });
 
 test("validatePasswordResetInput enforces strong 12+ char policy and matching confirmation", () => {
@@ -46,7 +47,7 @@ test("mapSupabaseAuthError handles recovery rate-limits, expired/invalid OTPs, a
   assert.equal(mapSupabaseAuthError("User not found", "recovery").code, "RECOVERY_FAILED");
 });
 
-test("ForgotPasswordForm uses resetPasswordForEmail + 6-digit verifyOtp(type: 'recovery') without link instructions", () => {
+test("ForgotPasswordForm uses resetPasswordForEmail + 8-digit verifyOtp(type: 'recovery') without link instructions", () => {
   const forgotForm = fs.readFileSync(
     path.join(process.cwd(), "src/components/auth/ForgotPasswordForm.tsx"),
     "utf8"
@@ -58,7 +59,7 @@ test("ForgotPasswordForm uses resetPasswordForEmail + 6-digit verifyOtp(type: 'r
 
   assert.match(forgotForm, /resetPasswordForEmail\(targetEmail\)/);
   assert.match(forgotForm, /type:\s*"recovery"/);
-  assert.match(forgotForm, /RECOVERY_OTP_LENGTH\s*=\s*6/);
+  assert.match(forgotForm, /RECOVERY_OTP_LENGTH\s*=\s*8/);
   assert.match(forgotForm, /\/reset-password/);
   assert.equal(forgotForm.includes("signInWithOtp"), false);
   assert.equal(forgotForm.includes('type: "signup"'), false);

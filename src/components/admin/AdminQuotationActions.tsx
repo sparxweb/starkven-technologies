@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 
 interface AdminQuotationActionsProps {
   quotationId: string;
@@ -35,6 +36,7 @@ export function AdminQuotationActions({
   emailLogs,
 }: AdminQuotationActionsProps) {
   const router = useRouter();
+  const { t, locale } = usePreferences();
   const isPaid =
     currentPaymentStatus === "paid" ||
     currentPaymentStatus === "verified_paid" ||
@@ -96,16 +98,16 @@ export function AdminQuotationActions({
         emailOutcome?: { status: string; error?: string | null };
       };
       if (!res.ok || !data.ok) {
-        setFeedback({ type: "err", text: data.message || "Failed to save instructions." });
+        setFeedback({ type: "err", text: data.message || t("admin.errSendInstructions") });
         return;
       }
-      const emailMsg =
+      const feedbackText =
         data.emailOutcome?.status === "sent"
-          ? "Payment instructions email accepted by Resend."
+          ? t("admin.msgInstructionsSaved")
           : data.emailOutcome?.status === "skipped_unconfigured"
-          ? "Saved in DB; email skipped (RESEND_API_KEY/EMAIL_FROM not configured)."
-          : `Saved in DB; email failed (${data.emailOutcome?.error ?? "unknown error"}).`;
-      setFeedback({ type: "ok", text: `Payment instructions saved. ${emailMsg}` });
+          ? t("admin.msgInstructionsPendingResend")
+          : `${t("admin.msgInstructionsFailed")} (${data.emailOutcome?.error ?? "unknown error"}).`;
+      setFeedback({ type: "ok", text: feedbackText });
       router.refresh();
     } finally {
       setBusy(false);
@@ -143,20 +145,20 @@ export function AdminQuotationActions({
         emailOutcome?: { status: string; error?: string | null };
       };
       if (!res.ok || !data.ok) {
-        setFeedback({ type: "err", text: data.message || "Failed to confirm payment." });
+        setFeedback({ type: "err", text: data.message || t("admin.errConfirmPayment") });
         return;
       }
       const emailMsg =
         data.emailOutcome?.status === "sent"
-          ? "Paid receipt email accepted by Resend."
+          ? t("admin.msgReceiptEmailSent")
           : data.emailOutcome?.status === "skipped_unconfigured"
-          ? "Receipt created; email pending RESEND_API_KEY configuration."
+          ? t("admin.msgReceiptEmailPendingResend")
           : data.emailOutcome
-          ? `Receipt created; email failed (${data.emailOutcome.error ?? "error"}).`
+          ? `${t("admin.msgReceiptEmailFailed")} (${data.emailOutcome.error ?? "error"}).`
           : "";
       setFeedback({
         type: "ok",
-        text: `Payment confirmed! Billing ID: ${data.invoice?.billing_id ?? "issued"}. ${emailMsg}`,
+        text: `${t("admin.msgPaymentConfirmed")} ${data.invoice?.billing_id ?? "issued"}. ${emailMsg}`,
       });
       router.refresh();
     } finally {
@@ -175,10 +177,10 @@ export function AdminQuotationActions({
       });
       const data = (await res.json()) as { ok?: boolean; message?: string };
       if (!res.ok || !data.ok) {
-        setFeedback({ type: "err", text: data.message || "Unable to cancel quotation." });
+        setFeedback({ type: "err", text: data.message || t("admin.errCancelQuotation") });
         return;
       }
-      setFeedback({ type: "ok", text: "Quotation cancelled and logged." });
+      setFeedback({ type: "ok", text: t("admin.msgQuotationCancelled") });
       router.refresh();
     } finally {
       setBusy(false);
@@ -198,15 +200,15 @@ export function AdminQuotationActions({
         outcome?: { status: string; error?: string | null };
       };
       if (!res.ok || !data.ok) {
-        setFeedback({ type: "err", text: data.message || "Retry failed." });
+        setFeedback({ type: "err", text: data.message || t("admin.errRetryEmail") });
         return;
       }
       setFeedback({
         type: data.outcome?.status === "sent" ? "ok" : "err",
         text:
           data.outcome?.status === "sent"
-            ? "Email accepted by Resend for delivery."
-            : `Retry status: ${data.outcome?.status} (${data.outcome?.error ?? ""})`,
+            ? t("admin.msgEmailAccepted")
+            : `${t("admin.msgRetryStatus")}: ${data.outcome?.status} (${data.outcome?.error ?? ""})`,
       });
       router.refresh();
     } finally {
@@ -238,21 +240,21 @@ export function AdminQuotationActions({
           {/* Send Payment Instructions */}
           <div className="rounded-2xl border border-[#E6E4F0] bg-white p-5 space-y-3">
             <h3 className="font-display text-base font-bold text-[#111018]">
-              1. Send Payment Instructions
+              {t("admin.sendInstructionsTitle")}
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 type="text"
                 value={instrMethod}
                 onChange={(e) => setInstrMethod(e.target.value)}
-                placeholder="Payment Method"
+                placeholder={t("admin.paymentMethodPlaceholder")}
                 className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
               />
               <input
                 type="number"
                 value={instrAmount}
                 onChange={(e) => setInstrAmount(e.target.value)}
-                placeholder="Amount Payable (INR)"
+                placeholder={t("admin.amountPayablePlaceholder")}
                 className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
               />
             </div>
@@ -260,14 +262,14 @@ export function AdminQuotationActions({
               type="text"
               value={instrDeadline}
               onChange={(e) => setInstrDeadline(e.target.value)}
-              placeholder="Optional payment deadline (e.g. 10 Dec 2026)"
+              placeholder={t("admin.deadlinePlaceholder")}
               className="w-full rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
             />
             <textarea
               rows={3}
               value={instrText}
               onChange={(e) => setInstrText(e.target.value)}
-              placeholder="Enter verified UPI ID, bank transfer details, or payment instructions..."
+              placeholder={t("admin.instructionsPlaceholder")}
               className="w-full rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
             />
             <button
@@ -277,21 +279,21 @@ export function AdminQuotationActions({
               className="inline-flex items-center gap-2 rounded-full bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-              <span>Save &amp; Email Payment Instructions</span>
+              <span>{t("admin.saveAndEmailInstructions")}</span>
             </button>
           </div>
 
           {/* Confirm Manual Payment */}
           <div className="rounded-2xl border border-[#E6E4F0] bg-white p-5 space-y-3">
             <h3 className="font-display text-base font-bold text-[#111018]">
-              2. Verify &amp; Confirm Manual Payment
+              {t("admin.verifyConfirmPaymentTitle")}
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 type="number"
                 value={paidAmount}
                 onChange={(e) => setPaidAmount(e.target.value)}
-                placeholder="Verified Amount (INR)"
+                placeholder={t("admin.verifiedAmountPlaceholder")}
                 className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
               />
               <input
@@ -306,14 +308,14 @@ export function AdminQuotationActions({
                 type="text"
                 value={paidMethod}
                 onChange={(e) => setPaidMethod(e.target.value)}
-                placeholder="Payment Method"
+                placeholder={t("admin.paymentMethodPlaceholder")}
                 className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
               />
               <input
                 type="text"
                 value={paidRef}
                 onChange={(e) => setPaidRef(e.target.value)}
-                placeholder="Transaction / UTR Reference"
+                placeholder={t("admin.transactionRefPlaceholder")}
                 className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
               />
             </div>
@@ -321,7 +323,7 @@ export function AdminQuotationActions({
               type="text"
               value={paidNotes}
               onChange={(e) => setPaidNotes(e.target.value)}
-              placeholder="Internal verification notes (optional)"
+              placeholder={t("admin.internalNotesPlaceholder")}
               className="w-full rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
             />
             <label className="flex items-start gap-2 text-xs text-[#111018] cursor-pointer">
@@ -331,10 +333,7 @@ export function AdminQuotationActions({
                 onChange={(e) => setConfirmChecked(e.target.checked)}
                 className="mt-0.5"
               />
-              <span>
-                I confirm funds have been manually verified. Generate unique 6-character
-                Billing ID and Paid Receipt.
-              </span>
+              <span>{t("admin.confirmManualVerificationCheck")}</span>
             </label>
             <button
               type="button"
@@ -343,7 +342,7 @@ export function AdminQuotationActions({
                 if (!confirmChecked) {
                   setFeedback({
                     type: "err",
-                    text: "Please check the manual verification confirmation box before proceeding.",
+                    text: t("admin.errCheckVerificationBox"),
                   });
                   return;
                 }
@@ -352,7 +351,7 @@ export function AdminQuotationActions({
               className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-              <span>Confirm Payment</span>
+              <span>{t("admin.confirmPaymentBtn")}</span>
             </button>
           </div>
         </div>
@@ -361,14 +360,14 @@ export function AdminQuotationActions({
       {!isPaid && !isCancelled ? (
         <div className="rounded-2xl border border-red-200 bg-white p-5 space-y-3">
           <h3 className="font-display text-sm font-bold text-red-900">
-            Cancel / Reject Quotation
+            {t("admin.cancelRejectTitle")}
           </h3>
           <div className="flex flex-wrap gap-3">
             <input
               type="text"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              placeholder="Required cancellation reason..."
+              placeholder={t("admin.cancelReasonPlaceholder")}
               className="flex-1 min-w-[220px] rounded-xl border border-red-200 px-3 py-2 text-xs"
             />
             <button
@@ -378,7 +377,7 @@ export function AdminQuotationActions({
                 if (cancelReason.trim().length < 3) {
                   setFeedback({
                     type: "err",
-                    text: "Please enter a cancellation reason (at least 3 characters).",
+                    text: t("admin.errEnterCancelReason"),
                   });
                   return;
                 }
@@ -386,7 +385,7 @@ export function AdminQuotationActions({
               }}
               className="rounded-full bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer disabled:opacity-50"
             >
-              Cancel Quotation
+              {t("admin.cancelQuotationBtn")}
             </button>
           </div>
         </div>
@@ -405,12 +404,11 @@ export function AdminQuotationActions({
               id="confirm-payment-dialog-title"
               className="font-display text-lg font-bold text-[#111018]"
             >
-              Confirm Verified Payment?
+              {t("admin.confirmPaymentModalTitle")}
             </h3>
             <p className="text-xs leading-relaxed text-[#4A4958]">
-              You are about to mark this quotation as <strong>PAID</strong>, generate a
-              unique 6-character Billing ID, and issue a paid receipt for{" "}
-              <strong>₹{Number(paidAmount || 0).toLocaleString("en-IN")}</strong> via{" "}
+              {t("admin.confirmPaymentModalBody")}{" "}
+              <strong>₹{Number(paidAmount || 0).toLocaleString(locale)}</strong> —{" "}
               <strong>{paidMethod}</strong> ({paidDate}).
             </p>
             <div className="flex justify-end gap-2.5 pt-2">
@@ -420,7 +418,7 @@ export function AdminQuotationActions({
                 onClick={() => setShowConfirmModal(false)}
                 className="rounded-full border border-[#D1CCE6] px-4 py-2 text-xs font-semibold text-[#111018] cursor-pointer"
               >
-                Go Back
+                {t("admin.goBack")}
               </button>
               <button
                 type="button"
@@ -431,7 +429,7 @@ export function AdminQuotationActions({
                 }}
                 className="rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
               >
-                Yes, Mark as PAID
+                {t("admin.confirmMarkPaid")}
               </button>
             </div>
           </div>
@@ -451,10 +449,10 @@ export function AdminQuotationActions({
               id="cancel-quotation-dialog-title"
               className="font-display text-lg font-bold text-red-900"
             >
-              Cancel Quotation Request?
+              {t("admin.cancelModalTitle")}
             </h3>
             <p className="text-xs leading-relaxed text-[#4A4958]">
-              This will mark the quotation as <strong>CANCELLED</strong> with reason:{" "}
+              {t("admin.cancelModalBody")}{" "}
               <em>&ldquo;{cancelReason}&rdquo;</em>.
             </p>
             <div className="flex justify-end gap-2.5 pt-2">
@@ -464,7 +462,7 @@ export function AdminQuotationActions({
                 onClick={() => setShowCancelModal(false)}
                 className="rounded-full border border-[#D1CCE6] px-4 py-2 text-xs font-semibold text-[#111018] cursor-pointer"
               >
-                Keep Active
+                {t("admin.keepActive")}
               </button>
               <button
                 type="button"
@@ -475,7 +473,7 @@ export function AdminQuotationActions({
                 }}
                 className="rounded-full bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer"
               >
-                Confirm Cancellation
+                {t("admin.confirmCancellation")}
               </button>
             </div>
           </div>
@@ -485,10 +483,10 @@ export function AdminQuotationActions({
       {/* Email Delivery Logs */}
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-5 space-y-3">
         <h3 className="font-display text-sm font-bold text-[#111018]">
-          Email Delivery Logs ({emailLogs.length})
+          {t("admin.emailDeliveryLogsCount")} ({emailLogs.length})
         </h3>
         {emailLogs.length === 0 ? (
-          <p className="text-xs text-[#4A4958]">No email events logged for this quotation yet.</p>
+          <p className="text-xs text-[#4A4958]">{t("admin.noEmailEventsForQuote")}</p>
         ) : (
           <ul className="space-y-2 text-xs">
             {emailLogs.map((log) => (
@@ -512,7 +510,7 @@ export function AdminQuotationActions({
                     className="inline-flex items-center gap-1 rounded-full border border-[#D1CCE6] bg-white px-3 py-1 text-[11px] font-semibold text-[#6D28D9] hover:border-[#6D28D9] cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className="h-3 w-3" />
-                    <span>Retry ({log.retry_count}/5)</span>
+                    <span>{t("admin.retryCountLabel")} ({log.retry_count}/5)</span>
                   </button>
                 ) : null}
               </li>

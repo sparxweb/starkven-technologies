@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import {
   getSupabaseDiagnosticMessage,
   sanitizeNextPath,
@@ -33,6 +34,8 @@ export function VerifyEmailForm({
   nextPath,
 }: VerifyEmailFormProps) {
   const router = useRouter();
+  const { language, t } = usePreferences();
+  const isFr = language === "fr";
   const safeNext = sanitizeNextPath(nextPath, "/portal/request-project");
 
   const [email, setEmail] = useState(initialEmail);
@@ -239,17 +242,23 @@ export function VerifyEmailForm({
         </div>
       )}
 
-      <OtpInput value={otp} onChange={setOtp} disabled={submitting} />
+      <OtpInput
+        value={otp}
+        onChange={setOtp}
+        disabled={submitting}
+        length={8}
+        label={isFr ? "Code de vérification à 8 chiffres" : "8-Digit Verification Code"}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <Button type="submit" size="md" disabled={submitting}>
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Verifying Code...</span>
+              <span>{t("auth.verifyingOtp")}</span>
             </>
           ) : (
-            <span>Verify &amp; Continue</span>
+            <span>{t("auth.verifyOtpSubmit")}</span>
           )}
         </Button>
 
@@ -264,18 +273,20 @@ export function VerifyEmailForm({
             aria-hidden="true"
           />
           <span>
-            {cooldown > 0 ? `Resend OTP in ${cooldown}s` : "Resend OTP"}
+            {cooldown > 0
+              ? t("auth.resendOtpCountdown").replace("{seconds}", String(cooldown))
+              : t("auth.resendOtp")}
           </span>
         </button>
       </div>
 
       <div className="border-t border-[#E6E4F0] pt-4 text-xs text-[#4A4958]">
-        Already verified?{" "}
+        {isFr ? "Déjà vérifié ?" : "Already verified?"}{" "}
         <Link
           href={`/login?next=${encodeURIComponent(safeNext)}`}
           className="font-semibold text-[#6D28D9] hover:underline"
         >
-          Sign in with password -&gt;
+          {t("nav.login")} -&gt;
         </Link>
       </div>
     </form>

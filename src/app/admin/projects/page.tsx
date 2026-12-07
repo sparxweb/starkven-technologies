@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import {
   formatInr,
   getPaymentStatusDisplay,
@@ -34,7 +35,8 @@ export default async function AdminProjectsPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ data: quotations }, { data: invoices }] = await Promise.all([
+  const [{ lang, locale, t }, { data: quotations }, { data: invoices }] = await Promise.all([
+    getServerTranslator(),
     supabase
       .from("quotation_requests")
       .select("*")
@@ -43,6 +45,7 @@ export default async function AdminProjectsPage({
     supabase.from("invoices").select("id, quotation_id, billing_id"),
   ]);
 
+  const isFr = lang === "fr";
   const invoiceByQuote = new Map((invoices ?? []).map((i) => [i.quotation_id, i]));
 
   const filtered = (quotations ?? []).filter((q) => {
@@ -50,7 +53,7 @@ export default async function AdminProjectsPage({
     const business = (q.business_json ?? {}) as { business_name?: string };
     const project = (q.project_json ?? {}) as { package_name?: string };
     const inv = invoiceByQuote.get(q.id);
-    const payInfo = getPaymentStatusDisplay(q.status, q.payment_status);
+    const payInfo = getPaymentStatusDisplay(q.status, q.payment_status, lang);
 
     if (paymentFilter !== "all") {
       if (paymentFilter === "unpaid" && payInfo.tone !== "unpaid" && payInfo.tone !== "instructions") return false;
@@ -94,10 +97,10 @@ export default async function AdminProjectsPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-            Client Project Management
+            {t("admin.projectsEyebrow")}
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold text-[#111018]">
-            All Client Projects ({totalItems})
+            {t("admin.allClientProjects")} ({totalItems})
           </h1>
         </div>
       </div>
@@ -108,7 +111,7 @@ export default async function AdminProjectsPage({
           type="search"
           name="q"
           defaultValue={typeof params.q === "string" ? params.q : ""}
-          placeholder="Name, email, or ref..."
+          placeholder={t("admin.searchRefEmailPlaceholder")}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs lg:col-span-2"
         />
         <select
@@ -116,35 +119,35 @@ export default async function AdminProjectsPage({
           defaultValue={paymentFilter}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         >
-          <option value="all">All Payment Statuses</option>
-          <option value="unpaid">UNPAID</option>
-          <option value="paid">PAID</option>
-          <option value="cancelled">CANCELLED</option>
+          <option value="all">{t("admin.allPaymentStatuses")}</option>
+          <option value="unpaid">{t("portal.statusUnpaid")}</option>
+          <option value="paid">{t("portal.statusPaid")}</option>
+          <option value="cancelled">{t("portal.statusCancelled")}</option>
         </select>
         <select
           name="package"
           defaultValue={pkgFilter}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         >
-          <option value="all">All Packages</option>
+          <option value="all">{t("admin.allPackages")}</option>
           <option value="launch">STARKVEN Launch</option>
           <option value="growth">STARKVEN Growth</option>
           <option value="gold">STARKVEN Gold</option>
-          <option value="custom">Custom Scope</option>
+          <option value="custom">{isFr ? "Sur mesure" : "Custom Scope"}</option>
         </select>
         <select
           name="sort"
           defaultValue={sortOrder}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         >
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
+          <option value="newest">{t("admin.newestFirst")}</option>
+          <option value="oldest">{t("admin.oldestFirst")}</option>
         </select>
         <button
           type="submit"
           className="rounded-xl bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
         >
-          Filter
+          {t("common.filter")}
         </button>
       </form>
 
@@ -152,21 +155,21 @@ export default async function AdminProjectsPage({
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-5 overflow-x-auto">
         {pageItems.length === 0 ? (
           <p className="py-10 text-center text-sm text-[#4A4958]">
-            No client projects match the selected filters.
+            {t("admin.noProjectsMatch")}
           </p>
         ) : (
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-[#E6E4F0] text-[#4A4958]">
-                <th className="py-2.5 pr-3">Quotation Ref</th>
-                <th className="py-2.5 px-3">Customer / Business</th>
-                <th className="py-2.5 px-3">Package</th>
-                <th className="py-2.5 px-3">Submitted</th>
-                <th className="py-2.5 px-3">First Month</th>
-                <th className="py-2.5 px-3">Recurring</th>
-                <th className="py-2.5 px-3">Payment Status</th>
-                <th className="py-2.5 px-3">Project Status</th>
-                <th className="py-2.5 pl-3 text-right">Actions</th>
+                <th className="py-2.5 pr-3">{t("admin.thQuotationRef")}</th>
+                <th className="py-2.5 px-3">{t("admin.thCustomerBusiness")}</th>
+                <th className="py-2.5 px-3">{t("admin.thPackage")}</th>
+                <th className="py-2.5 px-3">{t("admin.thSubmitted")}</th>
+                <th className="py-2.5 px-3">{t("admin.thFirstMonth")}</th>
+                <th className="py-2.5 px-3">{t("admin.thRecurring")}</th>
+                <th className="py-2.5 px-3">{t("admin.thPaymentStatus")}</th>
+                <th className="py-2.5 px-3">{t("admin.thProjectStatus")}</th>
+                <th className="py-2.5 pl-3 text-right">{t("admin.thActions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -175,7 +178,7 @@ export default async function AdminProjectsPage({
                 const business = (q.business_json ?? {}) as { business_name?: string };
                 const project = (q.project_json ?? {}) as { package_name?: string };
                 const inv = invoiceByQuote.get(q.id);
-                const payInfo = getPaymentStatusDisplay(q.status, q.payment_status);
+                const payInfo = getPaymentStatusDisplay(q.status, q.payment_status, lang);
 
                 return (
                   <tr key={q.id} className="border-b border-[#E6E4F0]/60">
@@ -189,7 +192,7 @@ export default async function AdminProjectsPage({
                     </td>
                     <td className="py-3 px-3">
                       <p className="font-semibold text-[#111018]">
-                        {contact.full_name || "Customer"}
+                        {contact.full_name || (isFr ? "Client" : "Customer")}
                       </p>
                       <p className="text-[11px] text-[#4A4958]">{contact.email}</p>
                       {business.business_name ? (
@@ -198,15 +201,18 @@ export default async function AdminProjectsPage({
                         </p>
                       ) : null}
                     </td>
-                    <td className="py-3 px-3">{project.package_name || "Custom"}</td>
+                    <td className="py-3 px-3">
+                      {project.package_name || (isFr ? "Sur mesure" : "Custom")}
+                    </td>
                     <td className="py-3 px-3 whitespace-nowrap">
-                      {new Date(q.created_at).toLocaleDateString("en-IN")}
+                      {new Date(q.created_at).toLocaleDateString(locale)}
                     </td>
                     <td className="py-3 px-3 font-semibold">
-                      {formatInr(q.first_month_total_inr)}
+                      {formatInr(q.first_month_total_inr, locale)}
                     </td>
                     <td className="py-3 px-3 font-semibold text-[#6D28D9]">
-                      {formatInr(q.ongoing_monthly_total_inr)}/mo
+                      {formatInr(q.ongoing_monthly_total_inr, locale)}
+                      {t("common.perMonth")}
                     </td>
                     <td className="py-3 px-3">
                       <span
@@ -225,7 +231,7 @@ export default async function AdminProjectsPage({
                         href={`/admin/projects/${q.id}`}
                         className="rounded-full bg-[#6D28D9] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#5B21B6]"
                       >
-                        Open
+                        {t("common.open")}
                       </Link>
                       <a
                         href={`/api/portal/quotations/${q.id}/pdf`}
@@ -245,7 +251,9 @@ export default async function AdminProjectsPage({
         {totalPages > 1 ? (
           <div className="mt-4 flex items-center justify-between border-t border-[#E6E4F0] pt-4 text-xs">
             <span className="text-[#4A4958]">
-              Page {safePage} of {totalPages}
+              {t("common.pageOf")
+                .replace("{page}", String(safePage))
+                .replace("{total}", String(totalPages))}
             </span>
             <div className="flex gap-2">
               {safePage > 1 ? (
@@ -253,7 +261,7 @@ export default async function AdminProjectsPage({
                   href={`/admin/projects?page=${safePage - 1}`}
                   className="rounded-full border border-[#D1CCE6] px-3 py-1 font-semibold"
                 >
-                  Previous
+                  {t("common.previous")}
                 </Link>
               ) : null}
               {safePage < totalPages ? (
@@ -261,7 +269,7 @@ export default async function AdminProjectsPage({
                   href={`/admin/projects?page=${safePage + 1}`}
                   className="rounded-full border border-[#D1CCE6] px-3 py-1 font-semibold"
                 >
-                  Next
+                  {t("common.next")}
                 </Link>
               ) : null}
             </div>

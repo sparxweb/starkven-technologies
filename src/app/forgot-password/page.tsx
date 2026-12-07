@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
@@ -8,19 +9,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
   const { configured, missing, invalidUrl } = getSupabasePublicConfig();
+  const { t } = await getServerTranslator();
 
   return (
     <AuthShell
-      badge="OTP Password Recovery"
-      title="Reset Password via Email OTP"
-      description="Enter your registered email address to receive a 6-digit verification code and securely reset your password."
-      bullets={[
-        "Uses official Supabase recovery OTP verification (type: 'recovery')",
-        "Navigates to /reset-password only after OTP session verification",
-        "60-second resend cooldown & generic confirmation to protect privacy",
-      ]}
+      badge={t("auth.forgotBadge")}
+      title={t("auth.forgotTitle")}
+      description={t("auth.forgotDesc")}
+      bullets={[t("auth.forgotB1"), t("auth.forgotB2"), t("auth.forgotB3")]}
       configured={configured}
       missingVars={missing}
       invalidUrl={invalidUrl}

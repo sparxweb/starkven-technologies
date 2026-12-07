@@ -172,9 +172,9 @@ export function Navbar() {
             </nav>
 
             <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden xl:flex items-center gap-1">
+              <div className="hidden md:flex items-center gap-1">
                 <select
-                  aria-label="Website language"
+                  aria-label={t("nav.languageAria")}
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
                   className="rounded-full border border-[#E6E4F0] bg-[#FAF9FE] px-2 py-1 font-mono text-[10px] font-semibold uppercase text-[#4A4958] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
@@ -186,7 +186,7 @@ export function Navbar() {
                   ))}
                 </select>
                 <select
-                  aria-label="Display currency"
+                  aria-label={t("nav.currencyAria")}
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
                   className="rounded-full border border-[#E6E4F0] bg-[#FAF9FE] px-2 py-1 font-mono text-[10px] font-semibold uppercase text-[#4A4958] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
@@ -242,7 +242,7 @@ export function Navbar() {
                       >
                         <div className="border-b border-[#E6E4F0] px-3 py-2">
                           <p className="truncate text-xs font-semibold text-[#111018]">
-                            {user.fullName || "STARKVEN Client"}
+                            {user.fullName || t("nav.clientFallback")}
                           </p>
                           <p className="truncate text-[11px] text-[#4A4958]">
                             {user.email}
@@ -257,7 +257,7 @@ export function Navbar() {
                             className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#111018] transition-colors hover:bg-[#F4F0FF] hover:text-[#6D28D9]"
                           >
                             <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Dashboard</span>
+                            <span>{t("nav.dashboard")}</span>
                           </Link>
                           <Link
                             href="/portal/profile"
@@ -266,7 +266,7 @@ export function Navbar() {
                             className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#111018] transition-colors hover:bg-[#F4F0FF] hover:text-[#6D28D9]"
                           >
                             <UserCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Profile</span>
+                            <span>{t("nav.profile")}</span>
                           </Link>
                           <Link
                             href="/portal/settings"
@@ -275,7 +275,7 @@ export function Navbar() {
                             className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#111018] transition-colors hover:bg-[#F4F0FF] hover:text-[#6D28D9]"
                           >
                             <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Settings</span>
+                            <span>{t("nav.settings")}</span>
                           </Link>
                         </div>
 
@@ -290,7 +290,7 @@ export function Navbar() {
                             className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 cursor-pointer"
                           >
                             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Sign Out</span>
+                            <span>{t("nav.signOut")}</span>
                           </button>
                         </div>
                       </div>
@@ -324,7 +324,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation menu"
+                aria-label={t("nav.openMenu")}
                 aria-expanded={mobileOpen}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D1CCE6] bg-[#FAF9FE] text-[#111018] transition-colors hover:border-[#6D28D9] lg:hidden cursor-pointer"
               >

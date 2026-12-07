@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { CONCEPT_PROJECTS, type ConceptProject } from "@/config/homepage";
+import { type ConceptProject } from "@/config/homepage";
+import { getLocalizedProjects } from "@/lib/i18n/catalog";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { AISupportMockup, PowerBIMockup, RestaurantMockup } from "./ProjectVisuals";
@@ -24,7 +26,13 @@ const PROJECT_IMAGE_MAP: Record<string, { src: string; alt: string } | undefined
   },
 };
 
-function ProjectVisualPanel({ project }: { project: ConceptProject }) {
+function ProjectVisualPanel({
+  project,
+  statusLabel,
+}: {
+  project: ConceptProject;
+  statusLabel: string;
+}) {
   const mappedImage = PROJECT_IMAGE_MAP[project.slug];
 
   if (project.slug === "restaurant-digital-presence") {
@@ -65,7 +73,7 @@ function ProjectVisualPanel({ project }: { project: ConceptProject }) {
         <div className="absolute inset-x-5 bottom-4 flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full bg-white/92 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
-              {project.statusLabel}
+              {statusLabel}
             </span>
             <span className="font-mono text-[10px] text-white/90">
               {project.targetBusiness}
@@ -80,19 +88,27 @@ function ProjectVisualPanel({ project }: { project: ConceptProject }) {
   return null;
 }
 
-function DualProjectPanels({ project }: { project: ConceptProject }) {
+function DualProjectPanels({
+  project,
+  archLabel,
+  statusLabel,
+}: {
+  project: ConceptProject;
+  archLabel: string;
+  statusLabel: string;
+}) {
   return (
     <div className="mt-6 grid gap-4 md:grid-cols-2">
-      <ProjectVisualPanel project={project} />
+      <ProjectVisualPanel project={project} statusLabel={statusLabel} />
 
       {/* Panel 2: Architecture & Feature Spec */}
       <div className="flex aspect-[16/10] flex-col justify-between rounded-2xl border border-[#E6E4F0] bg-[#FAF9FE] p-5 sm:p-6">
         <div className="flex items-center justify-between border-b border-[#E6E4F0] pb-3">
           <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#717082]">
-            Architecture &amp; Key Features
+            {archLabel}
           </span>
           <span className="font-mono text-[10px] font-bold text-[#6D28D9]">
-            {project.index} / {project.statusLabel.toUpperCase()}
+            {project.index} / {statusLabel.toUpperCase()}
           </span>
         </div>
 
@@ -124,6 +140,8 @@ function DualProjectPanels({ project }: { project: ConceptProject }) {
 
 export function WorkSection({ showViewAll = true }: { showViewAll?: boolean }) {
   const prefersReducedMotion = useReducedMotion();
+  const { language, t } = usePreferences();
+  const projects = getLocalizedProjects(language);
 
   return (
     <section
@@ -132,15 +150,16 @@ export function WorkSection({ showViewAll = true }: { showViewAll?: boolean }) {
     >
       <Container size="wide">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-chapter-title uppercase text-[#111018]">PROJECTS</h2>
+          <h2 className="text-chapter-title uppercase text-[#111018]">
+            {t("nav.work").toUpperCase()}
+          </h2>
           <p className="mt-4 text-sm leading-relaxed text-[#4A4958] sm:text-base">
-            Internal projects and clearly labelled concept demonstrations showing how
-            STARKVEN Technologies designs and engineers real-world systems.
+            {t("work.desc")}
           </p>
           {showViewAll ? (
             <div className="mt-6">
               <Button href="/work" variant="outline" size="sm">
-                <span>View All Projects</span>
+                <span>{t("home.exploreAllWork")}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             </div>
@@ -149,43 +168,53 @@ export function WorkSection({ showViewAll = true }: { showViewAll?: boolean }) {
 
         {/* Sticky-Stacked 2-Panel Project Containers */}
         <div className="mt-14 space-y-8">
-          {CONCEPT_PROJECTS.map((project, index) => (
-            <motion.article
-              key={project.slug}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.45, delay: index * 0.04 }}
-              style={{ top: `${88 + index * 14}px` }}
-              className="lg:sticky rounded-[28px] border border-[#E6E4F0] bg-white p-5 shadow-[0_12px_36px_rgba(17,16,24,0.06)] sm:p-7"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <span className="font-display text-3xl font-bold text-[#6D28D9] sm:text-4xl">
-                    {project.index}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-lg font-bold uppercase text-[#111018] sm:text-xl">
-                      {project.title}
-                    </h3>
-                    <p className="font-mono text-[11px] text-[#717082]">
-                      {project.category} · {project.statusLabel}
-                    </p>
+          {projects.map((project, index) => {
+            const localizedStatus =
+              project.statusLabel === "Internal Project"
+                ? t("work.statusInternalProject")
+                : t("work.statusConceptDemo");
+            return (
+              <motion.article
+                key={project.slug}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.45, delay: index * 0.04 }}
+                style={{ top: `${88 + index * 14}px` }}
+                className="lg:sticky rounded-[28px] border border-[#E6E4F0] bg-white p-5 shadow-[0_12px_36px_rgba(17,16,24,0.06)] sm:p-7"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <span className="font-display text-3xl font-bold text-[#6D28D9] sm:text-4xl">
+                      {project.index}
+                    </span>
+                    <div>
+                      <h3 className="font-display text-lg font-bold uppercase text-[#111018] sm:text-xl">
+                        {project.title}
+                      </h3>
+                      <p className="font-mono text-[11px] text-[#717082]">
+                        {project.category} · {localizedStatus}
+                      </p>
+                    </div>
                   </div>
+
+                  <Link
+                    href={`/work/${project.slug}`}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-[#F4F0FF] px-4 text-[11px] font-semibold uppercase tracking-wider text-[#6D28D9] transition-colors hover:border-[#6D28D9] hover:bg-[#6D28D9] hover:text-white"
+                  >
+                    <span>{t("home.viewBreakdown")}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
 
-                <Link
-                  href={`/work/${project.slug}`}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-[#F4F0FF] px-4 text-[11px] font-semibold uppercase tracking-wider text-[#6D28D9] transition-colors hover:border-[#6D28D9] hover:bg-[#6D28D9] hover:text-white"
-                >
-                  <span>View Project</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <DualProjectPanels project={project} />
-            </motion.article>
-          ))}
+                <DualProjectPanels
+                  project={project}
+                  archLabel={t("home.archFeatures")}
+                  statusLabel={localizedStatus}
+                />
+              </motion.article>
+            );
+          })}
         </div>
       </Container>
     </section>

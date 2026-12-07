@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import {
   formatInr,
   getPaymentStatusDisplay,
@@ -27,7 +28,8 @@ export default async function AdminQuotationsPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ data: quotations }, { data: invoices }] = await Promise.all([
+  const [{ lang, locale, t }, { data: quotations }, { data: invoices }] = await Promise.all([
+    getServerTranslator(),
     supabase
       .from("quotation_requests")
       .select("*")
@@ -36,6 +38,7 @@ export default async function AdminQuotationsPage({
     supabase.from("invoices").select("id, quotation_id, billing_id, amount_received_inr"),
   ]);
 
+  const isFr = lang === "fr";
   const allQuotes = quotations ?? [];
   const invoiceByQuoteId = new Map((invoices ?? []).map((i) => [i.quotation_id, i]));
 
@@ -57,7 +60,7 @@ export default async function AdminQuotationsPage({
   const filtered = allQuotes.filter((q) => {
     const contact = (q.contact_json ?? {}) as { full_name?: string; email?: string };
     const inv = invoiceByQuoteId.get(q.id);
-    const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status);
+    const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status, lang);
 
     if (statusFilter !== "all") {
       if (statusFilter === "unpaid" && statusInfo.tone !== "unpaid") return false;
@@ -71,12 +74,7 @@ export default async function AdminQuotationsPage({
     }
 
     if (qSearch) {
-      const hay = [
-        q.quote_ref,
-        contact.full_name,
-        contact.email,
-        inv?.billing_id,
-      ]
+      const hay = [q.quote_ref, contact.full_name, contact.email, inv?.billing_id]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
@@ -90,36 +88,36 @@ export default async function AdminQuotationsPage({
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-4">
-          <p className="text-xs text-[#4A4958]">Total Quotations</p>
+          <p className="text-xs text-[#4A4958]">{t("admin.kpiTotalQuotes")}</p>
           <p className="mt-1 font-display text-2xl font-bold text-[#111018]">
             {allQuotes.length}
           </p>
         </div>
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-4">
-          <p className="text-xs text-[#4A4958]">Unpaid / Pending</p>
+          <p className="text-xs text-[#4A4958]">{t("admin.kpiUnpaidProjects")}</p>
           <p className="mt-1 font-display text-2xl font-bold text-amber-700">
             {unpaidCount}
           </p>
         </div>
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-4">
-          <p className="text-xs text-[#4A4958]">Paid Quotations</p>
+          <p className="text-xs text-[#4A4958]">{t("admin.kpiPaidProjects")}</p>
           <p className="mt-1 font-display text-2xl font-bold text-emerald-700">
             {paidCount}
           </p>
         </div>
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-4">
-          <p className="text-xs text-[#4A4958]">Cancelled</p>
+          <p className="text-xs text-[#4A4958]">{t("admin.kpiCancelledProjects")}</p>
           <p className="mt-1 font-display text-2xl font-bold text-red-700">
             {cancelledCount}
           </p>
         </div>
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-4">
-          <p className="text-xs text-[#4A4958]">Confirmed Revenue / Pending</p>
+          <p className="text-xs text-[#4A4958]">{t("admin.kpiConfirmedPayments")}</p>
           <p className="mt-1 font-display text-lg font-bold text-[#111018]">
-            {formatInr(confirmedRevenue)}
+            {formatInr(confirmedRevenue, locale)}
           </p>
           <p className="text-[11px] text-[#4A4958]">
-            Pending: {formatInr(pendingAmount)}
+            {isFr ? "En attente :" : "Pending:"} {formatInr(pendingAmount, locale)}
           </p>
         </div>
       </div>
@@ -129,7 +127,7 @@ export default async function AdminQuotationsPage({
           type="search"
           name="q"
           defaultValue={typeof params.q === "string" ? params.q : ""}
-          placeholder="Search ref, name, email, billing ID..."
+          placeholder={t("admin.paymentsSearchPlaceholder")}
           className="rounded-xl border border-[#D1CCE6] px-3.5 py-2 text-xs text-[#111018]"
         />
         <select
@@ -137,11 +135,11 @@ export default async function AdminQuotationsPage({
           defaultValue={statusFilter}
           className="rounded-xl border border-[#D1CCE6] px-3.5 py-2 text-xs text-[#111018]"
         >
-          <option value="all">All Statuses</option>
-          <option value="unpaid">UNPAID</option>
-          <option value="instructions">PAYMENT INSTRUCTIONS SENT</option>
-          <option value="paid">PAID</option>
-          <option value="cancelled">CANCELLED</option>
+          <option value="all">{t("admin.allStatuses")}</option>
+          <option value="unpaid">{t("portal.statusUnpaid")}</option>
+          <option value="instructions">{t("portal.statusInstructionsSent")}</option>
+          <option value="paid">{t("portal.statusPaid")}</option>
+          <option value="cancelled">{t("portal.statusCancelled")}</option>
         </select>
         <input
           type="date"
@@ -153,21 +151,21 @@ export default async function AdminQuotationsPage({
           type="submit"
           className="rounded-xl bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
         >
-          Apply Filters
+          {t("common.filter")}
         </button>
       </form>
 
       <div className="space-y-3">
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-[#E6E4F0] bg-white p-8 text-center text-sm text-[#4A4958]">
-            No quotations match your current filters.
+            {t("admin.noProjectsMatch")}
           </div>
         ) : (
           filtered.map((q) => {
             const contact = (q.contact_json ?? {}) as { full_name?: string; email?: string };
             const project = (q.project_json ?? {}) as { package_name?: string };
             const inv = invoiceByQuoteId.get(q.id);
-            const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status);
+            const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status, lang);
 
             return (
               <article
@@ -193,13 +191,13 @@ export default async function AdminQuotationsPage({
                     ) : null}
                   </div>
                   <p className="font-semibold text-sm text-[#111018]">
-                    {contact.full_name || "Customer"} ({contact.email || "No email"}) ·{" "}
-                    {project.package_name || "Custom Scope"}
+                    {contact.full_name || (isFr ? "Client" : "Customer")} ({contact.email || "—"}) ·{" "}
+                    {project.package_name || (isFr ? "Périmètre sur mesure" : "Custom Scope")}
                   </p>
                   <p className="text-xs text-[#4A4958]">
-                    First Payment: <strong>{formatInr(q.first_month_total_inr)}</strong> ·
-                    Recurring: <strong>{formatInr(q.ongoing_monthly_total_inr)}/mo</strong> ·{" "}
-                    {new Date(q.created_at).toLocaleString("en-IN", {
+                    {t("admin.thFirstMonth")}: <strong>{formatInr(q.first_month_total_inr, locale)}</strong> ·{" "}
+                    {t("admin.thRecurring")}: <strong>{formatInr(q.ongoing_monthly_total_inr, locale)}{t("common.perMonth")}</strong> ·{" "}
+                    {new Date(q.created_at).toLocaleString(locale, {
                       dateStyle: "medium",
                       timeStyle: "short",
                     })}
@@ -211,7 +209,7 @@ export default async function AdminQuotationsPage({
                     href={`/admin/quotations/${q.id}`}
                     className="rounded-full bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6]"
                   >
-                    Manage Quotation
+                    {t("common.open")}
                   </Link>
                   <a
                     href={`/api/portal/quotations/${q.id}/pdf`}

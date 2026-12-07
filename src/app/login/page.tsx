@@ -6,6 +6,7 @@ import {
   sanitizeNextPath,
 } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 
@@ -35,24 +36,25 @@ export default async function LoginPage({
   }
 
   const { configured, missing, invalidUrl } = getSupabasePublicConfig();
+  const { lang, t } = await getServerTranslator();
 
   const initialError =
     rawError === "auth_callback_failed"
-      ? "Verification or sign-in link expired or invalid. Please sign in or request a new link."
+      ? lang === "fr"
+        ? "Le lien de vérification ou de connexion est expiré ou invalide. Veuillez vous connecter ou demander un nouveau code."
+        : "Verification or sign-in link expired or invalid. Please sign in or request a new link."
       : rawError === "backend_not_configured"
-        ? "Supabase authentication is not configured yet in this environment."
+        ? lang === "fr"
+          ? "L'authentification Supabase n'est pas encore configurée dans cet environnement."
+          : "Supabase authentication is not configured yet in this environment."
         : undefined;
 
   return (
     <AuthShell
-      badge="Client Authentication"
-      title="Sign in to STARKVEN Portal"
-      description="Access your authenticated customer workspace to configure project scopes, track submitted requests, and manage your account."
-      bullets={[
-        "Configure STARKVEN Launch, Growth, or Gold packages",
-        "Add custom Website, Marketing, AI Automation, or Data & BI items",
-        "Track formal quotations and project request statuses",
-      ]}
+      badge={t("auth.loginBadge")}
+      title={t("auth.loginTitle")}
+      description={t("auth.loginDesc")}
+      bullets={[t("auth.loginB1"), t("auth.loginB2"), t("auth.loginB3")]}
       configured={configured}
       missingVars={missing}
       invalidUrl={invalidUrl}

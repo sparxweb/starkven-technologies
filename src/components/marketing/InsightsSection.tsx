@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { INSIGHT_ARTICLES } from "@/config/homepage";
+import { getLocalizedInsights } from "@/lib/i18n/catalog";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 
-export function InsightsSection() {
+export async function InsightsSection() {
+  const { lang, t } = await getServerTranslator();
+  const articles = getLocalizedInsights(lang);
+
   return (
     <section
       id="insights"
@@ -14,20 +18,20 @@ export function InsightsSection() {
         <div className="flex flex-col justify-between gap-6 border-b border-[#E6E4F0] pb-10 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#6D28D9]">
-              Insights &amp; Editorial
+              {t("home.insightsEyebrow")}
             </p>
             <h2 className="text-chapter-title mt-3 text-[#111018]">
-              Notes on web systems, content, automation &amp; data.
+              {t("home.insightsHeading")}
             </h2>
           </div>
           <Button href="/insights" variant="outline">
-            <span>All Editorial Previews</span>
+            <span>{t("home.allEditorial")}</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
 
         <div className="mt-10 divide-y divide-[#E6E4F0]">
-          {INSIGHT_ARTICLES.map((article) => (
+          {articles.map((article) => (
             <article
               key={article.slug}
               className="grid items-start gap-5 py-7 lg:grid-cols-12 lg:gap-8"
@@ -58,7 +62,7 @@ export function InsightsSection() {
                   href={`/insights/${article.slug}`}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6D28D9] hover:underline"
                 >
-                  <span>Read Preview</span>
+                  <span>{t("home.readPreview")}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>

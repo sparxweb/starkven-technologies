@@ -17,15 +17,19 @@ import {
   Trash2,
 } from "lucide-react";
 import {
-  AD_BUDGET_TIERS,
   AGENCY_PACKAGES,
   calculateProjectEstimate,
-  CONFIGURATOR_CATEGORIES,
   CONFIGURATOR_REQUIREMENT_OPTIONS,
 } from "@/config/configurator";
 import { SUPPORTED_CURRENCIES, type SupportedCurrency } from "@/config/locale";
 import { formatCanonicalInr } from "@/lib/currency/exchange-rates";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
+import {
+  getLocalizedAdBudgetTiers,
+  getLocalizedAddons,
+  getLocalizedConfiguratorCategories,
+  getLocalizedPackages,
+} from "@/lib/i18n/catalog";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -149,8 +153,34 @@ export function ProjectConfigurator({
   defaultWebsiteUrl = "",
 }: ProjectConfiguratorProps) {
   const router = useRouter();
-  const { currency, setCurrency, exchangeRates, formatPrice } = usePreferences();
+  const { language, locale, currency, setCurrency, exchangeRates, formatPrice, t } =
+    usePreferences();
   const formatInr = (amount: number) => formatPrice(amount).display;
+  const localizedPackages = useMemo(() => getLocalizedPackages(language), [language]);
+  const localizedCategories = useMemo(
+    () => getLocalizedConfiguratorCategories(language),
+    [language]
+  );
+  const localizedAddons = useMemo(() => getLocalizedAddons(language), [language]);
+  const localizedAdBudgetTiers = useMemo(
+    () => getLocalizedAdBudgetTiers(language),
+    [language]
+  );
+  const localizedAddonByKey = useMemo(
+    () => new Map(localizedAddons.map((item) => [item.key, item])),
+    [localizedAddons]
+  );
+  const localizedPkgById = useMemo(
+    () => new Map(localizedPackages.map((pkg) => [pkg.id, pkg])),
+    [localizedPackages]
+  );
+  const stepTitles: Record<number, string> = {
+    1: t("configurator.step1Tab"),
+    2: t("configurator.step2Tab"),
+    3: t("configurator.step3Tab"),
+    4: t("configurator.step4Tab"),
+    5: t("configurator.step5Tab"),
+  };
   const matchedInitialPkg = initialPackageSlug
     ? AGENCY_PACKAGES.find(
         (p) =>
@@ -318,26 +348,22 @@ export function ProjectConfigurator({
     setErrorMessage("");
 
     if (selectedPackageId === "custom-only" && requirementItems.length === 0) {
-      setErrorMessage("Select a base package or at least one custom requirement.");
+      setErrorMessage(t("configurator.errSelectPackageOrAddon"));
       return;
     }
 
     if (status === "submitted") {
       if (fullName.trim().length < 2) {
-        setErrorMessage("Please enter your full name before submitting.");
+        setErrorMessage(t("configurator.errEnterFullName"));
         return;
       }
       const normalizedEmail = email.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedEmail)) {
-        setErrorMessage(
-          "Please enter a valid Gmail or email address so we can send payment instructions and receipts."
-        );
+        setErrorMessage(t("configurator.errEnterValidEmail"));
         return;
       }
       if (!confirmationAccepted) {
-        setErrorMessage(
-          "Please confirm that this is an unpaid quotation request for review, not a payment receipt."
-        );
+        setErrorMessage(t("configurator.errAcceptConfirmation"));
         return;
       }
     }
@@ -393,7 +419,7 @@ export function ProjectConfigurator({
         setErrorMessage(
           firstFieldErr ||
             payload.message ||
-            "Unable to save project request. Please review your details."
+            t("configurator.errUnableToSave")
         );
         return;
       }
@@ -412,21 +438,25 @@ export function ProjectConfigurator({
       idempotencyKeyRef.current = null;
       router.refresh();
     } catch {
-      setErrorMessage("Network error while submitting request. Please try again.");
+      setErrorMessage(t("configurator.errNetworkSubmit"));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
     }
   }
 
+  const displayPackageName = estimate.packageId
+    ? localizedPkgById.get(estimate.packageId)?.name ?? estimate.packageName
+    : t("configurator.customScopeTitle");
+
   if (submittedResult) {
     const emailNotice =
       submittedResult.emailStatus?.client.status === "sent"
-        ? `Quotation saved. Acknowledgement email accepted by Resend for ${submittedResult.emailStatus.client.recipient}.`
+        ? `${t("configurator.emailSentNotice")} ${submittedResult.emailStatus.client.recipient}.`
         : submittedResult.emailStatus?.client.status === "skipped_unconfigured"
-        ? "Quotation saved successfully. Email delivery is pending configuration."
+        ? t("configurator.emailSkippedNotice")
         : submittedResult.emailStatus?.client.status === "failed"
-        ? `Quotation saved successfully, but email delivery failed (${submittedResult.emailStatus.client.error ?? "provider error"}).`
+        ? `${t("configurator.emailFailedNotice")} (${submittedResult.emailStatus.client.error ?? "provider error"}).`
         : null;
 
     return (
@@ -437,17 +467,17 @@ export function ProjectConfigurator({
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               <span className="font-mono text-xs font-semibold uppercase tracking-wider">
                 {submittedResult.status === "draft"
-                  ? "Draft Saved"
-                  : "Quotation Request Submitted"}
+                  ? t("configurator.draftSaved")
+                  : t("configurator.requestSubmitted")}
               </span>
             </div>
             <h2 className="mt-1 font-display text-2xl font-bold text-[#111018]">
-              STARKVEN Technologies — Quotation
+              {t("configurator.quoteTitle")}
             </h2>
             <p className="mt-1 text-xs text-[#4A4958]">
               {submittedResult.quoteRef ? (
                 <>
-                  Quotation Ref:{" "}
+                  {t("portal.quotationRefPrefix")}:{" "}
                   <strong className="font-mono text-[#111018]">
                     {submittedResult.quoteRef}
                   </strong>{" "}
@@ -455,34 +485,40 @@ export function ProjectConfigurator({
                 </>
               ) : null}
               Date:{" "}
-              {new Date(submittedResult.submittedAt).toLocaleDateString("en-IN", {
+              {new Date(submittedResult.submittedAt).toLocaleDateString(locale, {
                 dateStyle: "medium",
               })}
             </p>
           </div>
           <span className="rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 font-mono text-xs font-bold uppercase text-amber-900">
-            Payment Status: UNPAID
+            {t("configurator.paymentStatusUnpaid")}
           </span>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4 text-xs">
           <div className="space-y-1">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
-              Client Details
+              {t("configurator.clientDetailsHeading")}
             </p>
-            <p className="font-semibold text-[#111018]">{fullName || "Customer"}</p>
+            <p className="font-semibold text-[#111018]">
+              {fullName || t("admin.customerFallback")}
+            </p>
             <p className="text-[#4A4958]">{email}</p>
             {businessName ? <p className="text-[#4A4958]">{businessName}</p> : null}
-            {phone ? <p className="text-[#4A4958]">WhatsApp/Phone: {phone}</p> : null}
+            {phone ? (
+              <p className="text-[#4A4958]">
+                {t("admin.phoneLabel")}: {phone}
+              </p>
+            ) : null}
           </div>
           <div className="space-y-1">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
-              Selected Package
+              {t("configurator.selectedPackageHeading")}
             </p>
-            <p className="font-semibold text-[#111018]">{estimate.packageName}</p>
+            <p className="font-semibold text-[#111018]">{displayPackageName}</p>
             <p className="text-[#4A4958]">
-              Setup: {formatInr(estimate.packageSetupFeeInr)} · Monthly:{" "}
-              {formatInr(estimate.packageMonthlyFeeInr)}/mo
+              {t("configurator.setupLabel")}: {formatInr(estimate.packageSetupFeeInr)} ·{" "}
+              {t("configurator.monthlyLabel")}: {formatInr(estimate.packageMonthlyFeeInr)}/mo
             </p>
           </div>
         </div>
@@ -490,55 +526,56 @@ export function ProjectConfigurator({
         {estimate.selectedItems.length > 0 ? (
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4A4958]">
-              Itemized Add-Ons
+              {t("portal.itemizedAddonsHeading")}
             </p>
             <ul className="mt-2 space-y-1.5 text-xs">
-              {estimate.selectedItems.map((item) => (
-                <li
-                  key={item.key}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E4F0] px-3 py-2"
-                >
-                  <span className="text-[#111018]">
-                    <strong>{item.label}</strong> ({item.billingLabel} × {item.quantity})
-                  </span>
-                  <span className="font-mono font-semibold text-[#6D28D9]">
-                    {item.pricingStatus === "priced"
-                      ? `${formatInr(item.lineTotalInr)}${
-                          item.billingType === "monthly" ? "/mo" : ""
-                        }`
-                      : "Custom quotation"}
-                  </span>
-                </li>
-              ))}
+              {estimate.selectedItems.map((item) => {
+                const loc = localizedAddonByKey.get(item.key);
+                return (
+                  <li
+                    key={item.key}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E4F0] px-3 py-2"
+                  >
+                    <span className="text-[#111018]">
+                      <strong>{loc?.label ?? item.label}</strong> (
+                      {loc?.billingLabel ?? item.billingLabel} × {item.quantity})
+                    </span>
+                    <span className="font-mono font-semibold text-[#6D28D9]">
+                      {item.pricingStatus === "priced"
+                        ? `${formatInr(item.lineTotalInr)}${
+                            item.billingType === "monthly" ? "/mo" : ""
+                          }`
+                        : t("configurator.customQuotationLabel")}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ) : null}
 
         <div className="grid gap-3 sm:grid-cols-3 text-sm">
           <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5">
-            <p className="text-xs text-[#4A4958]">First Payment (STARKVEN)</p>
+            <p className="text-xs text-[#4A4958]">{t("portal.firstPaymentStarkven")}</p>
             <p className="mt-1 font-display text-xl font-bold text-[#111018]">
               {formatInr(estimate.firstPaymentTotalInr)}
             </p>
           </div>
           <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5">
-            <p className="text-xs text-[#4A4958]">Recurring Monthly</p>
+            <p className="text-xs text-[#4A4958]">{t("admin.recurringMonthlyLabel")}</p>
             <p className="mt-1 font-display text-xl font-bold text-[#6D28D9]">
               {formatInr(estimate.recurringMonthlyTotalInr)}/mo
             </p>
           </div>
           <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5">
-            <p className="text-xs text-[#4A4958]">Meta Ad Budget (Separate)</p>
+            <p className="text-xs text-[#4A4958]">{t("admin.adBudgetSeparate")}</p>
             <p className="mt-1 font-display text-xl font-bold text-[#111018]">
               {formatInr(estimate.adBudgetInr)}/mo
             </p>
           </div>
         </div>
 
-        <p className="text-xs text-[#4A4958]">
-          Applicable taxes will be handled according to tax requirements. STARKVEN will
-          review your quotation and send manual payment instructions before billing begins.
-        </p>
+        <p className="text-xs text-[#4A4958]">{t("configurator.taxReviewNote")}</p>
 
         {emailNotice ? (
           <div className="rounded-xl border border-[#D1CCE6] bg-[#F4F0FF] p-3.5 text-xs text-[#111018]">
@@ -553,11 +590,11 @@ export function ProjectConfigurator({
               className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D1CCE6] bg-white px-5 py-2.5 text-sm font-semibold text-[#111018] transition-colors hover:border-[#6D28D9] hover:text-[#6D28D9]"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
-              <span>Download Quotation PDF</span>
+              <span>{t("admin.downloadQuotationPdf")}</span>
             </a>
           ) : null}
           <Button href="/portal/requests" size="md">
-            View My Requests
+            {t("configurator.viewMyRequests")}
           </Button>
           {submittedResult.quotationId ? (
             <Button
@@ -565,11 +602,11 @@ export function ProjectConfigurator({
               variant="outline"
               size="md"
             >
-              View Quotation Details
+              {t("configurator.viewQuotationDetails")}
             </Button>
           ) : null}
           <Button type="button" variant="outline" size="md" onClick={handleReset}>
-            Configure Another Project
+            {t("configurator.configureAnother")}
           </Button>
         </div>
       </div>
@@ -583,10 +620,10 @@ export function ProjectConfigurator({
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E4F0] pb-4">
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-              5-Step Project Configurator
+              {t("configurator.eyebrow")}
             </p>
             <h1 className="mt-1 font-display text-2xl font-bold text-[#111018]">
-              Configure Your STARKVEN Project
+              {t("configurator.title")}
             </h1>
           </div>
           <button
@@ -595,7 +632,7 @@ export function ProjectConfigurator({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#D1CCE6] px-3.5 py-1.5 text-xs font-semibold text-[#4A4958] transition-colors hover:border-[#6D28D9] hover:text-[#6D28D9] cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reset</span>
+            <span>{t("configurator.reset")}</span>
           </button>
         </div>
 
@@ -627,7 +664,7 @@ export function ProjectConfigurator({
                   >
                     {isCompleted ? <Check className="h-3 w-3" /> : item.id}
                   </span>
-                  <span className="truncate">{item.title}</span>
+                  <span className="truncate">{stepTitles[item.id] ?? item.title}</span>
                 </button>
               </li>
             );
@@ -652,16 +689,12 @@ export function ProjectConfigurator({
           {step === 1 ? (
             <div className="space-y-4">
               <h2 className="font-display text-xl font-bold text-[#111018]">
-                Step 1 — Select a Base Package
+                {t("configurator.step1Heading")}
               </h2>
-              <p className="text-sm text-[#4A4958]">
-                All three STARKVEN packages include 12 Instagram posts, 5 unique Reels
-                (republished as 5 YouTube Shorts), and 12 X posts per month. You may also
-                choose Custom Scope Only.
-              </p>
+              <p className="text-sm text-[#4A4958]">{t("configurator.step1Desc")}</p>
 
               <div className="grid gap-4 md:grid-cols-3">
-                {AGENCY_PACKAGES.map((pkg) => {
+                {localizedPackages.map((pkg) => {
                   const selected = selectedPackageId === pkg.id;
                   return (
                     <button
@@ -686,10 +719,10 @@ export function ProjectConfigurator({
                       </div>
                       <div className="mt-4 border-t border-[#E6E4F0] pt-3 text-xs">
                         <p className="font-semibold text-[#111018]">
-                          Setup: {formatInr(pkg.setupFeeInr)}
+                          {t("configurator.setupLabel")}: {formatInr(pkg.setupFeeInr)}
                         </p>
                         <p className="font-semibold text-[#6D28D9]">
-                          Monthly: {formatInr(pkg.monthlyFeeInr)}/mo
+                          {t("configurator.monthlyLabel")}: {formatInr(pkg.monthlyFeeInr)}/mo
                         </p>
                       </div>
                     </button>
@@ -709,15 +742,14 @@ export function ProjectConfigurator({
               >
                 <div>
                   <p className="font-semibold text-[#111018]">
-                    Custom Scope Only (No Base Package)
+                    {t("configurator.customScopeTitle")}
                   </p>
                   <p className="text-xs text-[#4A4958]">
-                    Select custom website, Instagram Reels/Shorts, or ad campaign add-ons
-                    for a tailored quotation.
+                    {t("configurator.customScopeDesc")}
                   </p>
                 </div>
                 <span className="rounded-full bg-white px-3 py-1 font-mono text-[11px] font-semibold text-[#6D28D9]">
-                  Custom quote
+                  {t("configurator.customQuoteBadge")}
                 </span>
               </button>
             </div>
@@ -729,25 +761,26 @@ export function ProjectConfigurator({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-xl font-bold text-[#111018]">
-                    Step 2 — Add-On Cart &amp; Custom Services
+                    {t("configurator.step2Heading")}
                   </h2>
                   <p className="mt-1 text-sm text-[#4A4958]">
-                    Add extra posts, Reel or YouTube Shorts editing, website pages, or ad
-                    campaigns. One-time/per-item charges apply to your first payment only;
-                    only monthly add-ons recur.
+                    {t("configurator.step2Desc")}
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-[#F4F0FF] px-3 py-1 font-mono text-xs font-semibold text-[#6D28D9]">
                   <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     {estimate.selectedItems.length}{" "}
-                    {estimate.selectedItems.length === 1 ? "item" : "items"} in cart
+                    {estimate.selectedItems.length === 1
+                      ? t("configurator.itemSingular")
+                      : t("configurator.itemPlural")}{" "}
+                    {t("configurator.inCart")}
                   </span>
                 </span>
               </div>
 
-              {CONFIGURATOR_CATEGORIES.map((category) => {
-                const items = CONFIGURATOR_REQUIREMENT_OPTIONS.filter(
+              {localizedCategories.map((category) => {
+                const items = localizedAddons.filter(
                   (opt) => opt.category === category.id
                 );
                 return (
@@ -788,7 +821,7 @@ export function ProjectConfigurator({
                                     {inCart ? (
                                       <span className="inline-flex items-center gap-1 rounded-full bg-[#6D28D9] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
                                         <Check className="h-2.5 w-2.5" aria-hidden="true" />
-                                        Selected
+                                        {t("configurator.selectedBadge")}
                                       </span>
                                     ) : null}
                                   </div>
@@ -805,7 +838,7 @@ export function ProjectConfigurator({
                                   <span className="font-mono text-sm font-bold text-[#111018]">
                                     {item.pricingStatus === "priced"
                                       ? formatInr(item.unitPriceInr)
-                                      : "Custom quotation"}
+                                      : t("configurator.customQuotationLabel")}
                                     {item.billingType === "monthly" ? "/mo" : ""}
                                   </span>
                                   {item.pricingStatus === "priced" ? (
@@ -816,7 +849,7 @@ export function ProjectConfigurator({
                                 </div>
                                 {inCart && item.pricingStatus === "priced" ? (
                                   <span className="font-mono text-xs font-semibold text-[#6D28D9]">
-                                    Subtotal: {formatInr(subtotalInr)}
+                                    {t("configurator.subtotalLabel")}: {formatInr(subtotalInr)}
                                     {item.billingType === "monthly" ? "/mo" : ""}
                                   </span>
                                 ) : null}
@@ -852,8 +885,8 @@ export function ProjectConfigurator({
                                 ) : (
                                   <span className="text-[11px] text-[#717082]">
                                     {item.pricingStatus === "requires_quotation"
-                                      ? "Quoted before work begins"
-                                      : "Select to set quantity"}
+                                      ? t("configurator.quotedBeforeWork")
+                                      : t("configurator.selectToSetQty")}
                                   </span>
                                 )}
 
@@ -864,7 +897,7 @@ export function ProjectConfigurator({
                                     className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 cursor-pointer"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Remove</span>
+                                    <span>{t("configurator.removeBtn")}</span>
                                   </button>
                                 ) : (
                                   <button
@@ -873,7 +906,7 @@ export function ProjectConfigurator({
                                     className="inline-flex items-center gap-1 rounded-lg bg-[#6D28D9] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#5B21B6] cursor-pointer"
                                   >
                                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Add to Cart</span>
+                                    <span>{t("configurator.addToCartBtn")}</span>
                                   </button>
                                 )}
                               </div>
@@ -893,16 +926,15 @@ export function ProjectConfigurator({
             <div className="space-y-5">
               <div>
                 <h2 className="font-display text-xl font-bold text-[#111018]">
-                  Step 3 — Ad Budget &amp; Third-Party Costs (Separate)
+                  {t("configurator.step3Heading")}
                 </h2>
                 <p className="mt-1 text-sm text-[#4A4958]">
-                  Ad spend, domain registration, and hosting fees are paid directly to
-                  platforms/providers and are always kept separate from STARKVEN service fees.
+                  {t("configurator.step3Desc")}
                 </p>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                {AD_BUDGET_TIERS.map((tier) => {
+                {localizedAdBudgetTiers.map((tier) => {
                   const active = adBudgetInr === tier.amountInr;
                   return (
                     <button
@@ -928,7 +960,7 @@ export function ProjectConfigurator({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="Custom Monthly Ad Budget (INR)"
+                  label={t("configurator.customAdBudgetLabel")}
                   name="adBudgetInr"
                   type="number"
                   min={0}
@@ -940,9 +972,9 @@ export function ProjectConfigurator({
                   }}
                 />
                 <Input
-                  label="Target Platforms / Markets (Optional)"
+                  label={t("configurator.targetPlatformsLabel")}
                   name="adBudgetNote"
-                  placeholder="e.g. Instagram Reels + Local Reach (India)"
+                  placeholder={t("configurator.targetPlatformsPlaceholder")}
                   value={adBudgetNote}
                   onChange={(e) => setAdBudgetNote(e.target.value)}
                 />
@@ -950,7 +982,7 @@ export function ProjectConfigurator({
 
               <div className="grid gap-4 sm:grid-cols-2 border-t border-[#E6E4F0] pt-4">
                 <Input
-                  label="Domain Registration Fee (One-Time INR, Optional)"
+                  label={t("configurator.domainFeeLabel")}
                   name="domainFeeInr"
                   type="number"
                   min={0}
@@ -962,7 +994,7 @@ export function ProjectConfigurator({
                   }}
                 />
                 <Input
-                  label="Hosting Fee (Monthly INR, Optional)"
+                  label={t("configurator.hostingFeeLabel")}
                   name="hostingMonthlyInr"
                   type="number"
                   min={0}
@@ -982,11 +1014,10 @@ export function ProjectConfigurator({
             <div className="space-y-5">
               <div>
                 <h2 className="font-display text-xl font-bold text-[#111018]">
-                  Step 4 — Review Project Summary
+                  {t("configurator.step4Heading")}
                 </h2>
                 <p className="mt-1 text-sm text-[#4A4958]">
-                  Verify your selected package, custom requirements, and separated cost
-                  breakdown before submitting.
+                  {t("configurator.step4Desc")}
                 </p>
               </div>
 
@@ -994,63 +1025,73 @@ export function ProjectConfigurator({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E4F0] pb-3">
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-wider text-[#6D28D9]">
-                      Selected Scope
+                      {t("configurator.selectedScopeLabel")}
                     </p>
                     <p className="font-display text-lg font-bold text-[#111018]">
-                      {estimate.packageName}
+                      {displayPackageName}
                     </p>
                   </div>
                   <span className="rounded-full bg-[#F4F0FF] px-3 py-1 font-mono text-[11px] font-semibold text-[#6D28D9]">
-                    {currency} ({exchangeRates?.available ? "Live rate" : "Canonical INR"})
+                    {currency} (
+                    {exchangeRates?.available
+                      ? t("configurator.liveRate")
+                      : t("configurator.canonicalInr")}
+                    )
                   </span>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-3 text-sm">
                   <div className="rounded-lg border border-[#E6E4F0] bg-white p-3.5">
-                    <p className="text-xs text-[#4A4958]">STARKVEN First Payment</p>
+                    <p className="text-xs text-[#4A4958]">
+                      {t("configurator.starkvenFirstPayment")}
+                    </p>
                     <p className="mt-1 font-display text-xl font-bold text-[#111018]">
                       {formatInr(estimate.firstPaymentTotalInr)}
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#717082]">
-                      Setup ({formatInr(estimate.packageSetupFeeInr)}) + Month 1 (
-                      {formatInr(estimate.packageMonthlyFeeInr)})
+                      {t("configurator.setupLabel")} ({formatInr(estimate.packageSetupFeeInr)}) +{" "}
+                      {formatInr(estimate.packageMonthlyFeeInr)}
                       {estimate.addonsOneTimeInr > 0
-                        ? ` + One-time add-ons (${formatInr(estimate.addonsOneTimeInr)})`
+                        ? ` + ${formatInr(estimate.addonsOneTimeInr)}`
                         : ""}
                       {estimate.addonsMonthlyInr > 0
-                        ? ` + Monthly add-ons (${formatInr(estimate.addonsMonthlyInr)})`
+                        ? ` + ${formatInr(estimate.addonsMonthlyInr)}`
                         : ""}
                     </p>
                     {currency !== "INR" ? (
                       <p className="mt-0.5 text-[11px] text-[#717082]">
-                        Base: {formatCanonicalInr(estimate.firstPaymentTotalInr)}
+                        Base: {formatCanonicalInr(estimate.firstPaymentTotalInr, locale)}
                       </p>
                     ) : null}
                   </div>
                   <div className="rounded-lg border border-[#E6E4F0] bg-white p-3.5">
-                    <p className="text-xs text-[#4A4958]">STARKVEN Recurring Monthly</p>
+                    <p className="text-xs text-[#4A4958]">
+                      {t("configurator.starkvenRecurringMonthly")}
+                    </p>
                     <p className="mt-1 font-display text-xl font-bold text-[#6D28D9]">
                       {formatInr(estimate.recurringMonthlyTotalInr)}/mo
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#717082]">
-                      Package ({formatInr(estimate.packageMonthlyFeeInr)})
+                      {t("admin.thPackage")} ({formatInr(estimate.packageMonthlyFeeInr)})
                       {estimate.addonsMonthlyInr > 0
-                        ? ` + Monthly add-ons (${formatInr(estimate.addonsMonthlyInr)})`
+                        ? ` + ${formatInr(estimate.addonsMonthlyInr)}`
                         : ""}
                     </p>
                     {currency !== "INR" ? (
                       <p className="mt-0.5 text-[11px] text-[#717082]">
-                        Base: {formatCanonicalInr(estimate.recurringMonthlyTotalInr)}/mo
+                        Base: {formatCanonicalInr(estimate.recurringMonthlyTotalInr, locale)}/mo
                       </p>
                     ) : null}
                   </div>
                   <div className="rounded-lg border border-[#E6E4F0] bg-white p-3.5">
-                    <p className="text-xs text-[#4A4958]">Ad Budget (Separate)</p>
+                    <p className="text-xs text-[#4A4958]">
+                      {t("admin.adBudgetSeparate")}
+                    </p>
                     <p className="mt-1 font-display text-xl font-bold text-[#111018]">
                       {formatInr(estimate.adBudgetInr)}/mo
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#717082]">
-                      Paid directly to Meta (not STARKVEN revenue)
+                      {t("configurator.adBudgetPaidToMeta")}
                     </p>
                   </div>
                 </div>
@@ -1058,54 +1099,57 @@ export function ProjectConfigurator({
                 {(estimate.domainFeeInr > 0 || estimate.hostingMonthlyInr > 0) ? (
                   <div className="rounded-lg border border-[#E6E4F0] bg-white px-4 py-3 text-xs text-[#4A4958]">
                     <span className="font-semibold text-[#111018]">
-                      Third-Party Expenses (Separate):{" "}
+                      {t("configurator.thirdPartyExpenses")}:{" "}
                     </span>
                     {estimate.domainFeeInr > 0
-                      ? `Domain ${formatInr(estimate.domainFeeInr)} one-time`
+                      ? `${t("configurator.domainOneTime")} ${formatInr(estimate.domainFeeInr)}`
                       : ""}
                     {estimate.domainFeeInr > 0 && estimate.hostingMonthlyInr > 0 ? " · " : ""}
                     {estimate.hostingMonthlyInr > 0
-                      ? `Hosting ${formatInr(estimate.hostingMonthlyInr)}/mo`
+                      ? `${t("configurator.hostingMonthly")} ${formatInr(estimate.hostingMonthlyInr)}/mo`
                       : ""}
                   </div>
                 ) : null}
 
                 <div>
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4A4958]">
-                    Selected Add-Ons Cart ({estimate.selectedItems.length})
+                    {t("configurator.selectedAddonsCart")} ({estimate.selectedItems.length})
                   </p>
                   {estimate.selectedItems.length === 0 ? (
                     <p className="mt-1 text-xs text-[#4A4958]">
-                      No add-ons selected.
+                      {t("configurator.noAddonsSelected")}
                     </p>
                   ) : (
                     <ul className="mt-2 space-y-1.5 text-xs">
-                      {estimate.selectedItems.map((item) => (
-                        <li
-                          key={item.key}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6E4F0] bg-white px-3 py-2"
-                        >
-                          <div>
-                            <span className="font-medium text-[#111018]">
-                              {item.label}
-                            </span>
-                            <span className="ml-2 font-mono text-[11px] text-[#717082]">
-                              ({item.billingLabel}
+                      {estimate.selectedItems.map((item) => {
+                        const loc = localizedAddonByKey.get(item.key);
+                        return (
+                          <li
+                            key={item.key}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6E4F0] bg-white px-3 py-2"
+                          >
+                            <div>
+                              <span className="font-medium text-[#111018]">
+                                {loc?.label ?? item.label}
+                              </span>
+                              <span className="ml-2 font-mono text-[11px] text-[#717082]">
+                                ({loc?.billingLabel ?? item.billingLabel}
+                                {item.pricingStatus === "priced"
+                                  ? ` · ${formatInr(item.unitPriceInr)} × ${item.quantity}`
+                                  : ""}
+                                )
+                              </span>
+                            </div>
+                            <span className="font-mono text-xs font-semibold text-[#6D28D9]">
                               {item.pricingStatus === "priced"
-                                ? ` · ${formatInr(item.unitPriceInr)} × ${item.quantity}`
-                                : ""}
-                              )
+                                ? `${formatInr(item.lineTotalInr)}${
+                                    item.billingType === "monthly" ? "/mo" : ""
+                                  }`
+                                : t("configurator.customQuotationLabel")}
                             </span>
-                          </div>
-                          <span className="font-mono text-xs font-semibold text-[#6D28D9]">
-                            {item.pricingStatus === "priced"
-                              ? `${formatInr(item.lineTotalInr)}${
-                                  item.billingType === "monthly" ? "/mo" : ""
-                                }`
-                              : "Custom quotation"}
-                          </span>
-                        </li>
-                      ))}
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </div>
@@ -1118,25 +1162,24 @@ export function ProjectConfigurator({
             <div className="space-y-4">
               <div>
                 <h2 className="font-display text-xl font-bold text-[#111018]">
-                  Step 5 — Client Details &amp; Submit Quotation Request
+                  {t("configurator.step5Heading")}
                 </h2>
                 <p className="mt-1 text-sm text-[#4A4958]">
-                  Provide your name and email address so STARKVEN can send your
-                  acknowledgement, payment instructions, and paid receipt.
+                  {t("configurator.step5Desc")}
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="Full Name"
+                  label={t("configurator.fullNameLabel")}
                   name="fullName"
-                  placeholder="Your full name"
+                  placeholder={t("configurator.fullNamePlaceholder")}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
                 />
                 <Input
-                  label="Gmail / Email Address"
+                  label={t("configurator.emailLabel")}
                   name="email"
                   type="email"
                   placeholder="you@gmail.com"
@@ -1148,14 +1191,14 @@ export function ProjectConfigurator({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="Business / Brand Name (Optional)"
+                  label={t("configurator.businessNameLabel")}
                   name="businessName"
-                  placeholder="Your company name"
+                  placeholder={t("configurator.businessNamePlaceholder")}
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
                 />
                 <Input
-                  label="WhatsApp / Phone Number (Optional)"
+                  label={t("configurator.phoneLabel")}
                   name="phone"
                   type="tel"
                   placeholder="+91 98765 43210"
@@ -1165,7 +1208,7 @@ export function ProjectConfigurator({
               </div>
 
               <Input
-                label="Current Website URL (Optional)"
+                label={t("configurator.websiteLabel")}
                 name="websiteUrl"
                 placeholder="https://yourcompany.com"
                 value={websiteUrl}
@@ -1177,13 +1220,13 @@ export function ProjectConfigurator({
                   htmlFor="project-notes"
                   className="block text-xs font-semibold uppercase tracking-wider text-[#4A4958]"
                 >
-                  Project Notes &amp; Goals (Optional)
+                  {t("configurator.notesLabel")}
                 </label>
                 <textarea
                   id="project-notes"
                   name="notes"
                   rows={4}
-                  placeholder="Share your launch timeline, integrations, target audience, or custom workflow requirements..."
+                  placeholder={t("configurator.notesPlaceholder")}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full rounded-xl border border-[#D1CCE6] bg-white px-4 py-3 text-sm text-[#111018] placeholder:text-[#717082] focus:border-[#6D28D9] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/20"
@@ -1197,11 +1240,7 @@ export function ProjectConfigurator({
                   onChange={(e) => setConfirmationAccepted(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-[#D1CCE6] text-[#6D28D9] focus:ring-[#6D28D9]"
                 />
-                <span>
-                  I understand this submission creates an <strong>unpaid quotation</strong>{" "}
-                  for STARKVEN review, not a payment receipt. Payment instructions will be
-                  sent separately to my email address.
-                </span>
+                <span>{t("configurator.confirmUnpaidNotice")}</span>
               </label>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -1214,10 +1253,10 @@ export function ProjectConfigurator({
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      <span>Submitting Quotation...</span>
+                      <span>{t("configurator.submittingBtn")}</span>
                     </>
                   ) : (
-                    <span>Submit Project Request</span>
+                    <span>{t("configurator.submitBtn")}</span>
                   )}
                 </Button>
 
@@ -1228,7 +1267,7 @@ export function ProjectConfigurator({
                   disabled={submitting}
                   onClick={() => submitProjectRequest("draft")}
                 >
-                  Save as Draft
+                  {t("configurator.saveDraftBtn")}
                 </Button>
               </div>
             </div>
@@ -1244,7 +1283,7 @@ export function ProjectConfigurator({
               onClick={() => setStep((s) => Math.max(1, s - 1))}
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back</span>
+              <span>{t("configurator.backBtn")}</span>
             </Button>
 
             {step < 5 ? (
@@ -1253,12 +1292,12 @@ export function ProjectConfigurator({
                 size="sm"
                 onClick={() => setStep((s) => Math.min(5, s + 1))}
               >
-                <span>Continue</span>
+                <span>{t("configurator.continueBtn")}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             ) : (
               <span className="font-mono text-[11px] text-[#4A4958]">
-                Step 5 of 5
+                {t("configurator.stepCounter")}
               </span>
             )}
           </div>
@@ -1269,10 +1308,12 @@ export function ProjectConfigurator({
           <div className="flex items-center justify-between gap-2">
             <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
               <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Live Cart ({estimate.selectedItems.length})</span>
+              <span>
+                {t("configurator.liveCart")} ({estimate.selectedItems.length})
+              </span>
             </p>
             <select
-              aria-label="Display currency"
+              aria-label={t("configurator.displayCurrencyAria")}
               value={currency}
               onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
               className="rounded-lg border border-[#D1CCE6] bg-[#FAF9FE] px-2.5 py-1 font-mono text-xs font-semibold text-[#111018] focus:border-[#6D28D9] focus:outline-none"
@@ -1285,113 +1326,120 @@ export function ProjectConfigurator({
             </select>
           </div>
           <h3 className="mt-1 font-display text-lg font-bold text-[#111018]">
-            {estimate.packageName}
+            {displayPackageName}
           </h3>
           {estimate.packageId ? (
             <p className="mt-0.5 text-[11px] text-[#4A4958]">
-              Includes 12 IG posts · 5 Reels/Shorts · 12 X posts/mo
+              {t("configurator.includesBanner")}
             </p>
           ) : null}
 
           {/* Cart Items */}
           <div className="mt-4 border-t border-[#E6E4F0] pt-4">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4A4958]">
-              Selected Add-Ons
+              {t("configurator.selectedAddonsCart")}
             </p>
             {estimate.selectedItems.length === 0 ? (
               <p className="mt-2 text-xs text-[#717082]">
-                No add-ons in cart yet.
+                {t("configurator.noCartItems")}
               </p>
             ) : (
               <ul className="mt-2 space-y-2">
-                {estimate.selectedItems.map((item) => (
-                  <li
-                    key={item.key}
-                    className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-2.5 text-xs"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-[#111018]">{item.label}</p>
-                        <p className="text-[11px] text-[#717082]">
-                          {item.billingLabel}
-                          {item.pricingStatus === "priced"
-                            ? ` · ${formatInr(item.unitPriceInr)} × ${item.quantity}`
-                            : ""}
-                        </p>
-                      </div>
-                      <span className="font-mono font-bold text-[#6D28D9]">
-                        {item.pricingStatus === "priced"
-                          ? `${formatInr(item.lineTotalInr)}${
-                              item.billingType === "monthly" ? "/mo" : ""
-                            }`
-                          : "As quoted"}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      {item.allowQuantity ? (
-                        <div className="inline-flex items-center gap-1 rounded-md border border-[#D1CCE6] bg-white px-1 py-0.5">
-                          <button
-                            type="button"
-                            aria-label={`Decrease ${item.label} in cart`}
-                            onClick={() => updateQuantity(item.key, -1, item.maxQuantity)}
-                            className="rounded p-0.5 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
-                          >
-                            <Minus className="h-3 w-3" />
-                          </button>
-                          <span className="min-w-[1.25rem] text-center font-mono text-[11px] font-semibold text-[#111018]">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={`Increase ${item.label} in cart`}
-                            onClick={() => updateQuantity(item.key, 1, item.maxQuantity)}
-                            className="rounded p-0.5 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
-                          >
-                            <Plus className="h-3 w-3" />
-                          </button>
+                {estimate.selectedItems.map((item) => {
+                  const loc = localizedAddonByKey.get(item.key);
+                  return (
+                    <li
+                      key={item.key}
+                      className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-2.5 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-semibold text-[#111018]">
+                            {loc?.label ?? item.label}
+                          </p>
+                          <p className="text-[11px] text-[#717082]">
+                            {loc?.billingLabel ?? item.billingLabel}
+                            {item.pricingStatus === "priced"
+                              ? ` · ${formatInr(item.unitPriceInr)} × ${item.quantity}`
+                              : ""}
+                          </p>
                         </div>
-                      ) : (
-                        <span className="text-[10px] text-[#717082]">Custom quote</span>
-                      )}
-                      <button
-                        type="button"
-                        aria-label={`Remove ${item.label} from cart`}
-                        onClick={() => removeFromCart(item.key)}
-                        className="text-[11px] font-medium text-red-700 hover:underline cursor-pointer"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </li>
-                ))}
+                        <span className="font-mono font-bold text-[#6D28D9]">
+                          {item.pricingStatus === "priced"
+                            ? `${formatInr(item.lineTotalInr)}${
+                                item.billingType === "monthly" ? "/mo" : ""
+                              }`
+                            : t("portal.asQuoted")}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        {item.allowQuantity ? (
+                          <div className="inline-flex items-center gap-1 rounded-md border border-[#D1CCE6] bg-white px-1 py-0.5">
+                            <button
+                              type="button"
+                              aria-label={`Decrease ${item.label} in cart`}
+                              onClick={() => updateQuantity(item.key, -1, item.maxQuantity)}
+                              className="rounded p-0.5 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="min-w-[1.25rem] text-center font-mono text-[11px] font-semibold text-[#111018]">
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`Increase ${item.label} in cart`}
+                              onClick={() => updateQuantity(item.key, 1, item.maxQuantity)}
+                              className="rounded p-0.5 text-[#4A4958] hover:bg-[#F4F0FF] cursor-pointer"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[10px] text-[#717082]">
+                            {t("configurator.customQuoteBadge")}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${item.label} from cart`}
+                          onClick={() => removeFromCart(item.key)}
+                          className="text-[11px] font-medium text-red-700 hover:underline cursor-pointer"
+                        >
+                          {t("configurator.removeBtn")}
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
 
           <dl className="mt-4 space-y-2.5 border-t border-[#E6E4F0] pt-4 text-sm">
             <div className="flex items-center justify-between">
-              <dt className="text-[#4A4958]">Package Setup (One-Time)</dt>
+              <dt className="text-[#4A4958]">{t("configurator.packageSetupOneTime")}</dt>
               <dd className="font-semibold text-[#111018]">
                 {formatInr(estimate.packageSetupFeeInr)}
               </dd>
             </div>
             {estimate.addonsOneTimeInr > 0 ? (
               <div className="flex items-center justify-between">
-                <dt className="text-[#4A4958]">One-Time / Per-Item Add-Ons</dt>
+                <dt className="text-[#4A4958]">{t("configurator.oneTimeAddons")}</dt>
                 <dd className="font-semibold text-[#111018]">
                   {formatInr(estimate.addonsOneTimeInr)}
                 </dd>
               </div>
             ) : null}
             <div className="flex items-center justify-between">
-              <dt className="text-[#4A4958]">Package Monthly</dt>
+              <dt className="text-[#4A4958]">{t("admin.packageMonthly")}</dt>
               <dd className="font-semibold text-[#6D28D9]">
                 {formatInr(estimate.packageMonthlyFeeInr)}/mo
               </dd>
             </div>
             {estimate.addonsMonthlyInr > 0 ? (
               <div className="flex items-center justify-between">
-                <dt className="text-[#4A4958]">Recurring Monthly Add-Ons</dt>
+                <dt className="text-[#4A4958]">{t("configurator.recurringAddons")}</dt>
                 <dd className="font-semibold text-[#6D28D9]">
                   {formatInr(estimate.addonsMonthlyInr)}/mo
                 </dd>
@@ -1399,13 +1447,17 @@ export function ProjectConfigurator({
             ) : null}
 
             <div className="flex items-center justify-between border-t border-[#E6E4F0] pt-3">
-              <dt className="font-semibold text-[#111018]">First Payment (STARKVEN)</dt>
+              <dt className="font-semibold text-[#111018]">
+                {t("portal.firstPaymentStarkven")}
+              </dt>
               <dd className="font-display text-lg font-bold text-[#111018]">
                 {formatInr(estimate.firstPaymentTotalInr)}
               </dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="font-semibold text-[#4A4958]">Recurring Monthly</dt>
+              <dt className="font-semibold text-[#4A4958]">
+                {t("admin.recurringMonthlyLabel")}
+              </dt>
               <dd className="font-semibold text-[#6D28D9]">
                 {formatInr(estimate.recurringMonthlyTotalInr)}/mo
               </dd>
@@ -1414,17 +1466,17 @@ export function ProjectConfigurator({
 
           <div className="mt-4 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5 text-xs space-y-1.5">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4A4958]">
-              Separate Client Expenses (Not STARKVEN Revenue)
+              {t("configurator.separateExpensesHeading")}
             </p>
             <div className="flex items-center justify-between text-[#4A4958]">
-              <span>Meta Ad Budget</span>
+              <span>{t("configurator.metaAdBudget")}</span>
               <span className="font-semibold text-[#111018]">
                 {formatInr(estimate.adBudgetInr)}/mo
               </span>
             </div>
             {estimate.domainFeeInr > 0 ? (
               <div className="flex items-center justify-between text-[#4A4958]">
-                <span>Domain (One-Time)</span>
+                <span>{t("configurator.domainRow")}</span>
                 <span className="font-semibold text-[#111018]">
                   {formatInr(estimate.domainFeeInr)}
                 </span>
@@ -1432,7 +1484,7 @@ export function ProjectConfigurator({
             ) : null}
             {estimate.hostingMonthlyInr > 0 ? (
               <div className="flex items-center justify-between text-[#4A4958]">
-                <span>Hosting (Monthly)</span>
+                <span>{t("configurator.hostingRow")}</span>
                 <span className="font-semibold text-[#111018]">
                   {formatInr(estimate.hostingMonthlyInr)}/mo
                 </span>
@@ -1443,10 +1495,10 @@ export function ProjectConfigurator({
           <div className="mt-4 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-3.5 text-xs text-[#4A4958]">
             <p>
               {currency !== "INR" && exchangeRates?.available
-                ? `Converted from canonical INR via ${exchangeRates.source} (${exchangeRates.updatedAt ?? "cached"}).`
+                ? `(${currency}) ${exchangeRates.source} (${exchangeRates.updatedAt ?? "cached"})`
                 : currency !== "INR"
-                ? "Live exchange rates unavailable — displaying canonical INR."
-                : "Canonical INR pricing. One-time charges are excluded from recurring monthly totals."}
+                ? t("configurator.ratesUnavailable")
+                : t("configurator.canonicalFooterNote")}
             </p>
           </div>
         </aside>

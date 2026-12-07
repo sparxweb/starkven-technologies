@@ -23,6 +23,7 @@ import {
   getSiteUrl,
 } from "@/lib/seo";
 import { getInrExchangeRates } from "@/lib/currency/exchange-rates";
+import { translate } from "@/lib/i18n/dictionaries";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { AuthProvider, type AuthUserSummary } from "@/components/auth/AuthProvider";
 import {
@@ -110,12 +111,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             countryCode: isSupportedCountry(profilePrefs.country_code)
               ? profilePrefs.country_code.toUpperCase()
               : initialPreferences.countryCode,
-            language: isSupportedLanguage(profilePrefs.preferred_language)
-              ? (profilePrefs.preferred_language as SupportedLanguage)
-              : initialPreferences.language,
-            currency: isSupportedCurrency(profilePrefs.preferred_currency)
-              ? (profilePrefs.preferred_currency as SupportedCurrency)
-              : initialPreferences.currency,
+            language: isSupportedLanguage(cookieLang)
+              ? cookieLang
+              : isSupportedLanguage(profilePrefs.preferred_language)
+                ? (profilePrefs.preferred_language as SupportedLanguage)
+                : initialPreferences.language,
+            currency: isSupportedCurrency(cookieCurrency)
+              ? cookieCurrency
+              : isSupportedCurrency(profilePrefs.preferred_currency)
+                ? (profilePrefs.preferred_currency as SupportedCurrency)
+                : initialPreferences.currency,
             timezone:
               typeof profilePrefs.timezone === "string" && profilePrefs.timezone.trim()
                 ? profilePrefs.timezone
@@ -155,7 +160,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
         >
-          Skip to main content
+          {translate(initialPreferences.language, "common.skipToContent")}
         </a>
         <ThemeProvider>
           <AuthProvider initialUser={initialUser}>

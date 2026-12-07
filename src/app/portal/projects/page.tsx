@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { Button } from "@/components/ui/Button";
 import {
   formatInr,
@@ -18,10 +19,13 @@ export default async function PortalProjectsPage() {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [{ lang, locale, t }, { data: { user } }] = await Promise.all([
+    getServerTranslator(),
+    supabase.auth.getUser(),
+  ]);
   if (!user) return null;
+
+  const isFr = lang === "fr";
 
   const [{ data: quotations }, { data: invoices }] = await Promise.all([
     supabase
@@ -42,14 +46,15 @@ export default async function PortalProjectsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E6E4F0] bg-white p-6">
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-            Client Workspace
+            {t("portal.workspaceEyebrow")}
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold text-[#111018]">
-            My Projects &amp; Payment Status
+            {t("portal.projectsTitle")}
           </h1>
+          <p className="mt-1 text-xs text-[#4A4958]">{t("portal.projectsDesc")}</p>
         </div>
         <Button href="/portal/request-project" size="sm">
-          New Project Request
+          {t("portal.requestProject")}
         </Button>
       </div>
 
@@ -57,7 +62,7 @@ export default async function PortalProjectsPage() {
         <div className="space-y-4">
           {quotations.map((q) => {
             const project = (q.project_json ?? {}) as { package_name?: string };
-            const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status);
+            const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status, lang);
             const inv = invoiceByQuote.get(q.id);
 
             return (
@@ -71,14 +76,14 @@ export default async function PortalProjectsPage() {
                       {q.quote_ref}
                     </p>
                     <h2 className="mt-0.5 font-display text-lg font-bold text-[#111018]">
-                      {project.package_name || "Custom Scope"}
+                      {project.package_name || (isFr ? "Périmètre sur mesure" : "Custom Scope")}
                     </h2>
                     <p className="text-xs text-[#4A4958]">
-                      Submitted{" "}
-                      {new Date(q.created_at).toLocaleDateString("en-IN", {
+                      {t("admin.thSubmitted")}{" "}
+                      {new Date(q.created_at).toLocaleDateString(locale, {
                         dateStyle: "medium",
                       })}{" "}
-                      · Project Status: <span className="font-mono">{q.status}</span>
+                      · {t("admin.thProjectStatus")}: <span className="font-mono">{q.status}</span>
                     </p>
                   </div>
                   <span
@@ -92,15 +97,16 @@ export default async function PortalProjectsPage() {
 
                 <div className="grid gap-3 sm:grid-cols-2 text-sm">
                   <div className="rounded-xl bg-[#FAF9FE] p-3">
-                    <p className="text-xs text-[#4A4958]">First-Month Amount</p>
+                    <p className="text-xs text-[#4A4958]">{t("admin.thFirstMonth")}</p>
                     <p className="font-bold text-[#111018]">
-                      {formatInr(q.first_month_total_inr)}
+                      {formatInr(q.first_month_total_inr, locale)}
                     </p>
                   </div>
                   <div className="rounded-xl bg-[#FAF9FE] p-3">
-                    <p className="text-xs text-[#4A4958]">Recurring Monthly Amount</p>
+                    <p className="text-xs text-[#4A4958]">{t("admin.thRecurring")}</p>
                     <p className="font-bold text-[#6D28D9]">
-                      {formatInr(q.ongoing_monthly_total_inr)}/mo
+                      {formatInr(q.ongoing_monthly_total_inr, locale)}
+                      {t("common.perMonth")}
                     </p>
                   </div>
                 </div>
@@ -110,7 +116,7 @@ export default async function PortalProjectsPage() {
                     href={`/portal/projects/${q.id}`}
                     className="inline-flex items-center gap-1.5 rounded-full bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6]"
                   >
-                    <span>Open Project</span>
+                    <span>{t("common.open")}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <a
@@ -118,7 +124,7 @@ export default async function PortalProjectsPage() {
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#D1CCE6] px-4 py-2 text-xs font-semibold text-[#111018] hover:border-[#6D28D9]"
                   >
                     <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Quotation PDF</span>
+                    <span>{isFr ? "Devis PDF" : "Quotation PDF"}</span>
                   </a>
                   {inv ? (
                     <a
@@ -126,7 +132,9 @@ export default async function PortalProjectsPage() {
                       className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-900"
                     >
                       <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Receipt PDF ({inv.billing_id})</span>
+                      <span>
+                        {t("admin.receiptPdf")} ({inv.billing_id})
+                      </span>
                     </a>
                   ) : null}
                 </div>
@@ -136,7 +144,7 @@ export default async function PortalProjectsPage() {
         </div>
       ) : (
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-8 text-center text-sm text-[#4A4958]">
-          No projects submitted yet.
+          {t("portal.noProjects")}
         </div>
       )}
     </div>

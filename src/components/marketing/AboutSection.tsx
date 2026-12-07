@@ -2,12 +2,15 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { HOW_WE_WORK_STEPS } from "@/config/growth";
+import { getLocalizedHowWeWorkSteps } from "@/lib/i18n/catalog";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 
 export function AboutSection() {
   const prefersReducedMotion = useReducedMotion();
+  const { language, t } = usePreferences();
+  const steps = getLocalizedHowWeWorkSteps(language);
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -54,27 +57,24 @@ export function AboutSection() {
           className="mx-auto max-w-3xl text-center"
         >
           <h2 className="text-chapter-title uppercase text-[#111018]">
-            ABOUT STARKVEN
+            {t("home.aboutTitle")}
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#4A4958] sm:text-lg">
-            STARKVEN Technologies is an emerging digital growth and technology partner
-            based in Hyderabad. We unite web engineering, social content execution,
-            business automation, and data intelligence—helping growing businesses build
-            durable digital systems without fabricated claims.
+            {t("home.aboutBody")}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button href="/contact" size="md">
-              Contact Us
+              {t("home.contactUs")}
             </Button>
             <Button href="/about" variant="outline" size="md">
-              Our Story &amp; Principles
+              {t("home.ourStory")}
             </Button>
           </div>
         </motion.div>
 
         {/* 5-Stage Process Strip */}
         <div className="mt-24 grid gap-4 border-t border-[#E6E4F0] pt-12 sm:grid-cols-2 lg:grid-cols-5">
-          {HOW_WE_WORK_STEPS.slice(0, 5).map((stage, idx) => (
+          {steps.slice(0, 5).map((stage, idx) => (
             <motion.div
               key={stage.step}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowUpRight, Check } from "lucide-react";
 import { SERVICE_DIVISIONS } from "@/config/homepage";
+import { getLocalizedServices } from "@/lib/i18n/catalog";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -40,19 +42,21 @@ export default async function ServiceDetailPage({
     permanentRedirect(LEGACY_SERVICE_REDIRECTS[slug]);
   }
 
-  const service = SERVICE_DIVISIONS.find((s) => s.slug === slug);
+  const { lang, t } = await getServerTranslator();
+  const divisions = getLocalizedServices(lang);
+  const service = divisions.find((s) => s.slug === slug);
   if (!service) notFound();
 
-  const relatedServices = SERVICE_DIVISIONS.filter((s) => s.slug !== service.slug);
+  const relatedServices = divisions.filter((s) => s.slug !== service.slug);
 
   return (
     <>
       <PageHeader
-        eyebrow={`Division ${service.number}`}
+        eyebrow={`${lang === "fr" ? "Division" : "Division"} ${service.number}`}
         title={service.title}
         description={service.description}
         backHref="/services"
-        backLabel="All Services"
+        backLabel={t("services.backToServices")}
       />
 
       <section className="bg-surface py-16 sm:py-24">
@@ -61,7 +65,7 @@ export default async function ServiceDetailPage({
             <div className="space-y-6 lg:col-span-7">
               <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                  Business Problem
+                  {t("services.problem")}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-text-secondary sm:text-base">
                   {service.businessProblem}
@@ -70,40 +74,28 @@ export default async function ServiceDetailPage({
 
               <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-text-primary">
-                  Proposed Solution
+                  {t("services.solution")}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-text-secondary sm:text-base">
                   {service.proposedSolution}
                 </p>
               </div>
 
-              {service.ruleVsAiNote ? (
-                <div className="rounded-2xl border border-[#D1CCE6] bg-[#F4F0FF] p-6 sm:p-8">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#6D28D9]">
-                    Rule-Based vs. AI-Powered Automation
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-[#111018]">
-                    {service.ruleVsAiNote}
-                  </p>
-                </div>
-              ) : null}
-
               <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-text-muted">
-                  Scope Boundaries &amp; Limitations
+                  {t("services.scopeLimitations")}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-text-secondary">
                   {service.limitations}
                 </p>
                 <p className="mt-3 text-xs font-medium text-accent">
-                  Pricing Approach: {service.pricingApproach}
+                  {t("services.pricingApproach")}: {service.pricingApproach}
                 </p>
               </div>
 
-              {/* Delivery Process */}
               <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                  How We Deliver
+                  {t("services.process")}
                 </p>
                 <ol className="mt-4 space-y-2.5">
                   {service.processSteps.map((step, i) => (
@@ -125,7 +117,7 @@ export default async function ServiceDetailPage({
               <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8 flex flex-col justify-between">
                 <div>
                   <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                    Deliverables
+                    {t("services.deliverables")}
                   </p>
                   <ul className="mt-4 space-y-3">
                     {service.deliverables.map((item) => (
@@ -145,7 +137,7 @@ export default async function ServiceDetailPage({
 
                 <div className="mt-6 border-t border-border pt-5">
                   <p className="font-mono text-xs font-semibold uppercase tracking-wider text-text-muted">
-                    Information Required to Start
+                    {t("services.requiredToStart")}
                   </p>
                   <ul className="mt-3 space-y-2 text-xs leading-relaxed text-text-secondary sm:text-sm">
                     {service.requiredToStart.map((req) => (
@@ -156,7 +148,7 @@ export default async function ServiceDetailPage({
 
                 <div className="mt-8 space-y-3 border-t border-border pt-6">
                   <Button href="/contact" size="lg" className="w-full justify-center">
-                    <span>Start a Project</span>
+                    <span>{t("home.startProject")}</span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                   <Button
@@ -165,7 +157,7 @@ export default async function ServiceDetailPage({
                     size="md"
                     className="w-full justify-center"
                   >
-                    Compare Packages
+                    {t("home.comparePackages")}
                   </Button>
                 </div>
               </div>
@@ -173,10 +165,13 @@ export default async function ServiceDetailPage({
               {service.serviceFaqs.length > 0 ? (
                 <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8 space-y-4">
                   <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                    Service FAQs
+                    {t("services.faqsHeading")}
                   </p>
                   {service.serviceFaqs.map((faq) => (
-                    <div key={faq.question} className="border-t border-border pt-3 first:border-t-0 first:pt-0">
+                    <div
+                      key={faq.question}
+                      className="border-t border-border pt-3 first:border-t-0 first:pt-0"
+                    >
                       <p className="font-display text-sm font-bold text-text-primary">
                         {faq.question}
                       </p>
@@ -190,10 +185,9 @@ export default async function ServiceDetailPage({
             </div>
           </div>
 
-          {/* Related Services */}
           <div className="mt-16 border-t border-border pt-12">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-              Related Service Divisions
+              {t("services.eyebrow")}
             </p>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               {relatedServices.map((rel) => (

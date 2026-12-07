@@ -1,11 +1,18 @@
-export function formatInr(amount: number | null | undefined): string {
+import type { SupportedLanguage } from "@/config/locale";
+import { translate } from "@/lib/i18n/dictionaries";
+
+export function formatInr(
+  amount: number | null | undefined,
+  locale = "en-IN"
+): string {
   const safe = typeof amount === "number" && Number.isFinite(amount) ? Math.round(amount) : 0;
-  return `₹${safe.toLocaleString("en-IN")}`;
+  return `₹${safe.toLocaleString(locale)}`;
 }
 
 export function getPaymentStatusDisplay(
   status: string | null | undefined,
-  paymentStatus: string | null | undefined
+  paymentStatus: string | null | undefined,
+  lang: SupportedLanguage = "en"
 ): {
   label: string;
   tone: "unpaid" | "instructions" | "paid" | "cancelled";
@@ -14,15 +21,15 @@ export function getPaymentStatusDisplay(
   const ps = (paymentStatus || "").toLowerCase();
 
   if (ps === "paid" || ps === "verified_paid" || st === "paid") {
-    return { label: "PAID", tone: "paid" };
+    return { label: translate(lang, "portal.statusPaid"), tone: "paid" };
   }
   if (ps === "cancelled" || st === "cancelled" || st === "rejected") {
-    return { label: "CANCELLED", tone: "cancelled" };
+    return { label: translate(lang, "portal.statusCancelled"), tone: "cancelled" };
   }
   if (st === "payment_instructions_sent") {
-    return { label: "PAYMENT INSTRUCTIONS SENT", tone: "instructions" };
+    return { label: translate(lang, "portal.statusInstructionsSent"), tone: "instructions" };
   }
-  return { label: "UNPAID", tone: "unpaid" };
+  return { label: translate(lang, "portal.statusUnpaid"), tone: "unpaid" };
 }
 
 export function getStatusBadgeClasses(tone: "unpaid" | "instructions" | "paid" | "cancelled"): string {

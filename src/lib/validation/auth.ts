@@ -1,3 +1,5 @@
+import type { SupportedLanguage } from "@/config/locale";
+
 export interface PasswordChecks {
   minLength: boolean;
   hasUppercase: boolean;
@@ -104,21 +106,27 @@ export function validateSignupInput(input: {
 
 export function mapSupabaseAuthError(
   rawMessage: string,
-  context: "login" | "signup" | "otp" | "recovery" | "password_update"
+  context: "login" | "signup" | "otp" | "recovery" | "password_update",
+  lang: SupportedLanguage = "en"
 ): { code: string; message: string } {
   const lower = rawMessage.toLowerCase();
+  const fr = lang === "fr";
 
   if (lower.includes("rate limit") || lower.includes("too many requests") || lower.includes("429")) {
     return {
       code: "RATE_LIMITED",
-      message: "Too many attempts. Please wait a moment before trying again.",
+      message: fr
+        ? "Trop de tentatives. Veuillez patienter un instant avant de réessayer."
+        : "Too many attempts. Please wait a moment before trying again.",
     };
   }
 
   if (lower.includes("expired") || lower.includes("otp_expired")) {
     return {
       code: "OTP_EXPIRED",
-      message: "This verification code has expired. Please request a new code.",
+      message: fr
+        ? "Ce code de vérification a expiré. Veuillez demander un nouveau code."
+        : "This verification code has expired. Please request a new code.",
     };
   }
 
@@ -128,49 +136,62 @@ export function mapSupabaseAuthError(
   ) {
     return {
       code: "OTP_INVALID",
-      message: "Invalid verification code. Please check the code and try again.",
+      message: fr
+        ? "Code de vérification invalide. Vérifiez le code à 8 chiffres et réessayez."
+        : "Invalid verification code. Please check the code and try again.",
     };
   }
 
   if (lower.includes("email not confirmed")) {
     return {
       code: "EMAIL_NOT_CONFIRMED",
-      message: "Please verify your email address with your OTP code before signing in.",
+      message: fr
+        ? "Veuillez confirmer votre adresse e-mail avec votre code OTP avant de vous connecter."
+        : "Please verify your email address with your OTP code before signing in.",
     };
   }
 
   if (lower.includes("invalid login credentials") || context === "login") {
     return {
       code: "INVALID_CREDENTIALS",
-      message: "Invalid email or password. Please check your credentials and try again.",
+      message: fr
+        ? "E-mail ou mot de passe invalide. Vérifiez vos identifiants et réessayez."
+        : "Invalid email or password. Please check your credentials and try again.",
     };
   }
 
   if (lower.includes("smtp") || lower.includes("sending") || lower.includes("email provider")) {
     return {
       code: "EMAIL_DELIVERY_FAILED",
-      message:
-        "Email delivery could not be completed. Verify Supabase custom SMTP and Resend configuration.",
+      message: fr
+        ? "L'envoi de l'e-mail a échoué. Vérifiez la configuration SMTP personnalisée Supabase."
+        : "Email delivery could not be completed. Verify Supabase custom SMTP and Resend configuration.",
     };
   }
 
   if (context === "recovery") {
     return {
       code: "RECOVERY_FAILED",
-      message: "Unable to process recovery request. Please check your email or request a new link.",
+      message: fr
+        ? "Impossible de valider ce code de récupération. Vérifiez le code ou demandez-en un nouveau."
+        : "Unable to process recovery request. Please check your email or request a new link.",
     };
   }
 
   if (context === "password_update") {
     return {
       code: "PASSWORD_UPDATE_FAILED",
-      message: "Unable to update password. Ensure your recovery session is active and try again.",
+      message: fr
+        ? "Impossible de mettre à jour le mot de passe. Vérifiez que votre session de récupération est active."
+        : "Unable to update password. Ensure your recovery session is active and try again.",
     };
   }
 
   return {
     code: "AUTH_ERROR",
-    message: "Authentication request could not be completed. Please try again.",
+    message: fr
+      ? "La requête d'authentification n'a pas pu aboutir. Veuillez réessayer."
+      : "Authentication request could not be completed. Please try again.",
   };
 }
 

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { INSIGHT_ARTICLES } from "@/config/homepage";
+import { getLocalizedInsights } from "@/lib/i18n/catalog";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -30,13 +32,17 @@ export default async function InsightDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = INSIGHT_ARTICLES.find((a) => a.slug === slug);
+  const { lang, locale, t } = await getServerTranslator();
+  const articles = getLocalizedInsights(lang);
+  const article = articles.find((a) => a.slug === slug);
   if (!article) notFound();
 
-  const relatedArticles = INSIGHT_ARTICLES.filter((a) => a.slug !== article.slug).slice(
-    0,
-    3
-  );
+  const relatedArticles = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
+  const formattedDate = new Date(article.publishedAt).toLocaleDateString(locale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 
   return (
     <>
@@ -45,7 +51,7 @@ export default async function InsightDetailPage({
         title={article.title}
         description={article.summary}
         backHref="/insights"
-        backLabel="All Insights"
+        backLabel={t("insights.backToInsights")}
       />
 
       <section className="bg-surface py-16 sm:py-24">
@@ -53,13 +59,13 @@ export default async function InsightDetailPage({
           <div className="rounded-2xl border border-border bg-bg p-7 sm:p-10 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4 text-xs text-text-muted font-mono">
               <span>
-                {article.author} · Published {article.publishedAt}
+                {article.author} · {formattedDate}
               </span>
               <span>{article.readTime}</span>
             </div>
 
             <h2 className="font-display text-xl font-bold text-text-primary">
-              Key Editorial Takeaways
+              {t("insights.keyTakeaways")}
             </h2>
 
             <ul className="space-y-3 text-sm leading-relaxed text-text-secondary sm:text-base">
@@ -71,14 +77,16 @@ export default async function InsightDetailPage({
               ))}
             </ul>
 
+            <p className="text-xs text-text-muted">{t("insights.disclaimer")}</p>
+
             <div className="border-t border-border pt-6">
-              <Button href="/contact">Discuss This With STARKVEN</Button>
+              <Button href="/contact">{t("about.discussProject")}</Button>
             </div>
           </div>
 
           <div className="mt-12 border-t border-border pt-10">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-              Related Guides
+              {t("home.insightsEyebrow")}
             </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               {relatedArticles.map((rel) => (

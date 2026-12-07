@@ -4,13 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check } from "lucide-react";
-import { SERVICE_DIVISIONS } from "@/config/homepage";
+import { getLocalizedServices } from "@/lib/i18n/catalog";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 export function ServicesSection() {
   const prefersReducedMotion = useReducedMotion();
+  const { language, t } = usePreferences();
+  const divisions = getLocalizedServices(language);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   return (
@@ -21,16 +24,16 @@ export function ServicesSection() {
       <Container size="wide">
         {/* Giant Uppercase SERVICES Heading (Matches Reference 00:05-00:08) */}
         <div className="flex flex-col justify-between gap-6 pb-10 lg:flex-row lg:items-end">
-          <h2 className="text-chapter-title uppercase text-[#0A0A0C]">SERVICES</h2>
+          <h2 className="text-chapter-title uppercase text-[#0A0A0C]">{t("home.servicesHeading")}</h2>
           <Button href="/services" variant="outline" size="md">
-            <span>All Service Divisions</span>
+            <span>{t("home.allServices")}</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         </div>
 
         {/* Stacked Numbered Hairline Rows */}
         <div className="divide-y divide-[#D6D6DC] border-y border-[#D6D6DC]">
-          {SERVICE_DIVISIONS.map((division, idx) => {
+          {divisions.map((division, idx) => {
             const isExpanded = expandedIndex === idx;
 
             return (
@@ -86,7 +89,7 @@ export function ServicesSection() {
                             {division.description}
                           </p>
                           <p className="text-xs leading-relaxed text-[#6E6E78]">
-                            <strong className="text-[#0A0A0C]">Scope &amp; Limits: </strong>
+                            <strong className="text-[#0A0A0C]">{t("home.scopeLimits")} </strong>
                             {division.limitations}
                           </p>
                           <div className="pt-2">
@@ -94,7 +97,7 @@ export function ServicesSection() {
                               href={`/services/${division.slug}`}
                               className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent hover:underline"
                             >
-                              <span>Explore {division.title}</span>
+                              <span>{t("home.explorePrefix")} {division.title}</span>
                               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                           </div>
@@ -102,7 +105,7 @@ export function ServicesSection() {
 
                         <div className="lg:col-span-5">
                           <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E6E78]">
-                            Key Deliverables
+                            {t("home.keyDeliverables")}
                           </p>
                           <ul className="mt-3 space-y-2">
                             {division.deliverables.map((item) => (

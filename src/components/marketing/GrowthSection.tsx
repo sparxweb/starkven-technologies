@@ -4,21 +4,28 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { AGENCY_FAQS, GROWTH_BENEFITS } from "@/config/growth";
+import {
+  getLocalizedFaqs,
+  getLocalizedGrowthBenefits,
+} from "@/lib/i18n/catalog";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 export function GrowthSection({ showAllFaqs = false }: { showAllFaqs?: boolean }) {
   const prefersReducedMotion = useReducedMotion();
+  const { language, t } = usePreferences();
+  const benefits = getLocalizedGrowthBenefits(language);
+  const allFaqs = getLocalizedFaqs(language);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const faqsToShow = showAllFaqs ? AGENCY_FAQS : AGENCY_FAQS.slice(0, 6);
+  const faqsToShow = showAllFaqs ? allFaqs : allFaqs.slice(0, 6);
   const { scrollYProgress } = useScroll();
   const rowShiftLeft = useTransform(scrollYProgress, [0.4, 0.9], [0, -80]);
   const rowShiftRight = useTransform(scrollYProgress, [0.4, 0.9], [-60, 20]);
 
-  const firstRow = GROWTH_BENEFITS.slice(0, 3);
-  const secondRow = GROWTH_BENEFITS.slice(3, 6);
+  const firstRow = benefits.slice(0, 3);
+  const secondRow = benefits.slice(3, 6);
 
   return (
     <section
@@ -28,11 +35,10 @@ export function GrowthSection({ showAllFaqs = false }: { showAllFaqs?: boolean }
       <Container size="wide">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-chapter-title text-[#111018]">
-            Why Businesses Choose STARKVEN
+            {t("home.whyChooseTitle")}
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-[#4A4958] sm:text-base">
-            Practical business value without fabricated reviews or guaranteed-ranking
-            promises.
+            {t("home.whyChooseSubtitle")}
           </p>
         </div>
       </Container>
@@ -106,18 +112,17 @@ export function GrowthSection({ showAllFaqs = false }: { showAllFaqs?: boolean }
         >
           <div className="space-y-5 lg:col-span-5">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#6D28D9]">
-              FAQ
+              {t("home.faqEyebrow")}
             </p>
             <h3 className="text-section-title text-[#111018]">
-              Clear answers on pricing, ads, domains, hosting &amp; automation.
+              {t("home.faqTitle")}
             </h3>
             <p className="text-sm leading-relaxed text-[#4A4958]">
-              Everything is scoped transparently before work starts—including third-party
-              domain, hosting, and Meta ad account ownership.
+              {t("home.faqSubtitle")}
             </p>
             {!showAllFaqs ? (
               <Button href="/faq" variant="outline" size="sm">
-                <span>View All 10 FAQs</span>
+                <span>{t("home.viewAllFaqs")}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             ) : null}
@@ -161,7 +166,11 @@ export function GrowthSection({ showAllFaqs = false }: { showAllFaqs?: boolean }
             href="/growth"
             className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6D28D9] hover:underline"
           >
-            <span>Explore Industries &amp; Growth Approach</span>
+            <span>
+              {language === "fr"
+                ? "Découvrir les secteurs et notre approche"
+                : "Explore Industries & Growth Approach"}
+            </span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>

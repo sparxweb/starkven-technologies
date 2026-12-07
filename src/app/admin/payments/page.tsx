@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import {
   formatInr,
   getPaymentStatusDisplay,
@@ -33,8 +34,9 @@ export default async function AdminPaymentsPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ data: payments }, { data: quotations }, { data: invoices }] =
+  const [{ lang, locale, t }, { data: payments }, { data: quotations }, { data: invoices }] =
     await Promise.all([
+      getServerTranslator(),
       supabase
         .from("payment_records")
         .select("*")
@@ -46,6 +48,7 @@ export default async function AdminPaymentsPage({
       supabase.from("invoices").select("id, quotation_id, billing_id, status"),
     ]);
 
+  const isFr = lang === "fr";
   const quoteById = new Map((quotations ?? []).map((q) => [q.id, q]));
   const invoiceByQuoteId = new Map((invoices ?? []).map((i) => [i.quotation_id, i]));
 
@@ -54,8 +57,8 @@ export default async function AdminPaymentsPage({
     const inv = invoiceByQuoteId.get(p.quotation_id);
     const contact = (quote?.contact_json ?? {}) as { full_name?: string; email?: string };
     const statusInfo = quote
-      ? getPaymentStatusDisplay(quote.status, quote.payment_status)
-      : { label: "VERIFIED", tone: "paid" as const };
+      ? getPaymentStatusDisplay(quote.status, quote.payment_status, lang)
+      : { label: t("portal.statusPaid"), tone: "paid" as const };
 
     if (statusFilter !== "all" && statusInfo.tone !== statusFilter) {
       return false;
@@ -110,16 +113,14 @@ export default async function AdminPaymentsPage({
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#111018]">
-            Verified Payment Records ({totalItems})
+            {t("admin.paymentsHeading")} ({totalItems})
           </h1>
-          <p className="text-xs text-[#4A4958]">
-            Manual payments verified by STARKVEN managers.
-          </p>
+          <p className="text-xs text-[#4A4958]">{t("admin.paymentsSubtitle")}</p>
         </div>
         <div className="text-right">
-          <p className="text-xs text-[#4A4958]">Filtered Confirmed Revenue</p>
+          <p className="text-xs text-[#4A4958]">{t("admin.filteredRevenue")}</p>
           <p className="font-display text-2xl font-bold text-emerald-700">
-            {formatInr(totalConfirmed)}
+            {formatInr(totalConfirmed, locale)}
           </p>
         </div>
       </div>
@@ -129,7 +130,7 @@ export default async function AdminPaymentsPage({
           type="search"
           name="q"
           defaultValue={qSearch}
-          placeholder="Customer, ref, billing ID..."
+          placeholder={t("admin.paymentsSearchPlaceholder")}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs lg:col-span-2"
         />
         <select
@@ -137,21 +138,21 @@ export default async function AdminPaymentsPage({
           defaultValue={statusFilter}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         >
-          <option value="all">All Payment Statuses</option>
-          <option value="paid">PAID</option>
-          <option value="unpaid">UNPAID</option>
-          <option value="cancelled">CANCELLED</option>
+          <option value="all">{t("admin.allPaymentStatuses")}</option>
+          <option value="paid">{t("portal.statusPaid")}</option>
+          <option value="unpaid">{t("portal.statusUnpaid")}</option>
+          <option value="cancelled">{t("portal.statusCancelled")}</option>
         </select>
         <select
           name="method"
           defaultValue={methodFilter}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         >
-          <option value="all">All Methods</option>
-          <option value="bank_transfer">Bank Transfer</option>
+          <option value="all">{t("admin.allMethods")}</option>
+          <option value="bank_transfer">{isFr ? "Virement bancaire" : "Bank Transfer"}</option>
           <option value="upi">UPI</option>
-          <option value="card">Card</option>
-          <option value="other">Other</option>
+          <option value="card">{isFr ? "Carte" : "Card"}</option>
+          <option value="other">{isFr ? "Autre" : "Other"}</option>
         </select>
         <input
           type="date"
@@ -163,7 +164,7 @@ export default async function AdminPaymentsPage({
           type="submit"
           className="rounded-xl bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
         >
-          Filter
+          {t("common.filter")}
         </button>
       </form>
 
@@ -172,13 +173,13 @@ export default async function AdminPaymentsPage({
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-[#E6E4F0] text-[#4A4958]">
-                <th className="py-2 pr-3">Payment Date</th>
-                <th className="py-2 px-3">Customer</th>
-                <th className="py-2 px-3">Amount Received</th>
-                <th className="py-2 px-3">Method</th>
-                <th className="py-2 px-3">Reference</th>
-                <th className="py-2 px-3">Status</th>
-                <th className="py-2 pl-3 text-right">Actions</th>
+                <th className="py-2 pr-3">{t("admin.thPaymentDate")}</th>
+                <th className="py-2 px-3">{t("admin.thCustomer")}</th>
+                <th className="py-2 px-3">{t("admin.thAmountReceived")}</th>
+                <th className="py-2 px-3">{t("admin.thMethod")}</th>
+                <th className="py-2 px-3">{t("admin.thReference")}</th>
+                <th className="py-2 px-3">{t("admin.thStatus")}</th>
+                <th className="py-2 pl-3 text-right">{t("admin.thActions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -190,22 +191,24 @@ export default async function AdminPaymentsPage({
                   email?: string;
                 };
                 const statusInfo = quote
-                  ? getPaymentStatusDisplay(quote.status, quote.payment_status)
-                  : { label: "VERIFIED", tone: "paid" as const };
+                  ? getPaymentStatusDisplay(quote.status, quote.payment_status, lang)
+                  : { label: t("portal.statusPaid"), tone: "paid" as const };
 
                 return (
                   <tr key={p.id} className="border-b border-[#E6E4F0]/60">
-                    <td className="py-2.5 pr-3 whitespace-nowrap">{p.payment_date}</td>
+                    <td className="py-2.5 pr-3 whitespace-nowrap">
+                      {new Date(p.payment_date).toLocaleDateString(locale)}
+                    </td>
                     <td className="py-2.5 px-3">
                       <p className="font-semibold text-[#111018]">
-                        {contact.full_name || "Customer"}
+                        {contact.full_name || (isFr ? "Client" : "Customer")}
                       </p>
                       <p className="text-[11px] text-[#4A4958]">
                         {quote?.quote_ref || "—"} {inv?.billing_id ? `· ${inv.billing_id}` : ""}
                       </p>
                     </td>
                     <td className="py-2.5 px-3 font-bold text-emerald-700">
-                      {formatInr(p.amount_received_inr)}
+                      {formatInr(p.amount_received_inr, locale)}
                     </td>
                     <td className="py-2.5 px-3">{p.payment_method}</td>
                     <td className="py-2.5 px-3 font-mono">{p.payment_reference || "—"}</td>
@@ -223,7 +226,7 @@ export default async function AdminPaymentsPage({
                         href={`/admin/quotations/${p.quotation_id}`}
                         className="font-semibold text-[#6D28D9] hover:underline"
                       >
-                        Quotation
+                        {t("admin.quotationLink")}
                       </Link>
                       {inv && inv.status === "paid" ? (
                         <a
@@ -231,7 +234,9 @@ export default async function AdminPaymentsPage({
                           className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
                         >
                           <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Receipt ({inv.billing_id})</span>
+                          <span>
+                            {t("admin.receiptPdf")} ({inv.billing_id})
+                          </span>
                         </a>
                       ) : null}
                     </td>
@@ -244,7 +249,9 @@ export default async function AdminPaymentsPage({
           {totalPages > 1 ? (
             <div className="mt-4 flex items-center justify-between border-t border-[#E6E4F0] pt-4 text-xs">
               <span className="text-[#4A4958]">
-                Page {safePage} of {totalPages}
+                {t("common.pageOf")
+                  .replace("{page}", String(safePage))
+                  .replace("{total}", String(totalPages))}
               </span>
               <div className="flex gap-2">
                 {safePage > 1 ? (
@@ -252,7 +259,7 @@ export default async function AdminPaymentsPage({
                     href={buildPageHref(safePage - 1)}
                     className="rounded-lg border border-[#D1CCE6] px-3 py-1.5 font-semibold text-[#111018]"
                   >
-                    Previous
+                    {t("common.previous")}
                   </Link>
                 ) : null}
                 {safePage < totalPages ? (
@@ -260,7 +267,7 @@ export default async function AdminPaymentsPage({
                     href={buildPageHref(safePage + 1)}
                     className="rounded-lg border border-[#D1CCE6] px-3 py-1.5 font-semibold text-[#111018]"
                   >
-                    Next
+                    {t("common.next")}
                   </Link>
                 ) : null}
               </div>
@@ -269,7 +276,7 @@ export default async function AdminPaymentsPage({
         </div>
       ) : (
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-8 text-center text-sm text-[#4A4958]">
-          No confirmed payments match the selected filters.
+          {t("admin.noPaymentsMatch")}
         </div>
       )}
     </div>

@@ -4,10 +4,30 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, LayoutDashboard, LogOut, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  FULLY_TRANSLATED_LANGUAGES,
+  SUPPORTED_CURRENCIES,
+  type SupportedCurrency,
+  type SupportedLanguage,
+} from "@/config/locale";
 import { PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
+import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+
+const MOBILE_NAV_KEY_MAP: Record<string, TranslationKey> = {
+  "/": "nav.home",
+  "/about": "nav.about",
+  "/services": "nav.services",
+  "/packages": "nav.packages",
+  "/work": "nav.work",
+  "/growth": "nav.growth",
+  "/insights": "nav.insights",
+  "/contact": "nav.contact",
+  "/faq": "nav.faq",
+};
 
 interface MobileNavigationProps {
   open: boolean;
@@ -18,6 +38,7 @@ interface MobileNavigationProps {
 export function MobileNavigation({ open, pathname, onClose }: MobileNavigationProps) {
   const prefersReducedMotion = useReducedMotion();
   const { user, isAuthenticated, signOut } = useAuth();
+  const { language, currency, setLanguage, setCurrency, t } = usePreferences();
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +86,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close navigation menu"
+                aria-label={t("nav.closeMenu")}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D1CCE6] text-[#4A4958] hover:text-[#111018] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -76,6 +97,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
               {[...PRIMARY_NAV_ITEMS, { label: "FAQ", href: "/faq" }].map((item) => {
                 const isActive =
                   item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                const key = MOBILE_NAV_KEY_MAP[item.href];
                 return (
                   <li key={item.href}>
                     <Link
@@ -88,18 +110,45 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
                           : "text-[#4A4958] hover:bg-[#F4F0FF] hover:text-[#111018]"
                       )}
                     >
-                      {item.label}
+                      {key ? t(key) : item.label}
                     </Link>
                   </li>
                 );
               })}
             </ul>
 
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#E6E4F0] pt-4">
+              <select
+                aria-label={t("nav.languageAria")}
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
+                className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-3 py-2 font-mono text-xs font-semibold uppercase text-[#111018]"
+              >
+                {FULLY_TRANSLATED_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.code.toUpperCase()} · {l.nativeLabel}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label={t("nav.currencyAria")}
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
+                className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-3 py-2 font-mono text-xs font-semibold uppercase text-[#111018]"
+              >
+                {SUPPORTED_CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {isAuthenticated && user ? (
               <div className="mt-5 space-y-3 border-t border-[#E6E4F0] pt-5">
                 <div className="rounded-xl bg-[#FAF9FE] px-3.5 py-2.5 text-xs">
                   <p className="font-semibold text-[#111018]">
-                    {user.fullName || "STARKVEN Client"}
+                    {user.fullName || t("nav.clientFallback")}
                   </p>
                   <p className="truncate text-[#4A4958]">{user.email}</p>
                 </div>
@@ -110,7 +159,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
                     className="w-full justify-center"
                   >
                     <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                    <span>Dashboard</span>
+                    <span>{t("nav.dashboard")}</span>
                   </Button>
                   <Button
                     href="/portal/profile"
@@ -118,7 +167,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
                     onClick={onClose}
                     className="w-full justify-center"
                   >
-                    <span>Profile</span>
+                    <span>{t("nav.profile")}</span>
                   </Button>
                   <Button
                     href="/portal/settings"
@@ -126,7 +175,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
                     onClick={onClose}
                     className="w-full justify-center"
                   >
-                    <span>Settings</span>
+                    <span>{t("nav.settings")}</span>
                   </Button>
                   <Button
                     type="button"
@@ -138,7 +187,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
                     className="w-full justify-center"
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
-                    <span>Sign Out</span>
+                    <span>{t("nav.signOut")}</span>
                   </Button>
                 </div>
               </div>
@@ -150,14 +199,14 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
                   onClick={onClose}
                   className="w-full justify-center"
                 >
-                  <span>Login</span>
+                  <span>{t("nav.login")}</span>
                 </Button>
                 <Button
                   href="/signup"
                   onClick={onClose}
                   className="w-full justify-center"
                 >
-                  <span>Create Account</span>
+                  <span>{t("nav.createAccount")}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>

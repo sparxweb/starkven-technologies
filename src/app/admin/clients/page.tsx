@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { formatInr } from "@/lib/billing/status";
 import { matchesSearchTerms, paginateItems } from "@/lib/admin/filters";
 
@@ -27,8 +28,9 @@ export default async function AdminClientsPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ data: profiles }, { data: quotations }, { data: invoices }] =
+  const [{ lang, locale, t }, { data: profiles }, { data: quotations }, { data: invoices }] =
     await Promise.all([
+      getServerTranslator(),
       supabase
         .from("profiles")
         .select("id, email, full_name, business_name, role, created_at")
@@ -40,6 +42,7 @@ export default async function AdminClientsPage({
       supabase.from("invoices").select("customer_id, amount_received_inr"),
     ]);
 
+  const isFr = lang === "fr";
   const quotesByCustomer = new Map<string, typeof quotations>();
   for (const q of quotations ?? []) {
     if (!q.customer_id) continue;
@@ -100,10 +103,10 @@ export default async function AdminClientsPage({
     <div className="space-y-6">
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-          Registered Directory
+          {t("admin.clientsEyebrow")}
         </p>
         <h1 className="mt-1 font-display text-2xl font-bold text-[#111018]">
-          Clients ({totalItems})
+          {t("admin.clientsHeading")} ({totalItems})
         </h1>
       </div>
 
@@ -112,7 +115,7 @@ export default async function AdminClientsPage({
           type="search"
           name="q"
           defaultValue={qSearch}
-          placeholder="Name, email, or business..."
+          placeholder={t("admin.clientsSearchPlaceholder")}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs lg:col-span-2"
         />
         <select
@@ -120,45 +123,45 @@ export default async function AdminClientsPage({
           defaultValue={roleFilter}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         >
-          <option value="all">All Roles</option>
-          <option value="customer">Customers</option>
-          <option value="admin">Admins</option>
+          <option value="all">{t("admin.allRoles")}</option>
+          <option value="customer">{t("admin.roleCustomers")}</option>
+          <option value="admin">{t("admin.roleAdmins")}</option>
         </select>
         <select
           name="activity"
           defaultValue={activityFilter}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         >
-          <option value="all">All Activity</option>
-          <option value="with_projects">With Quotations</option>
-          <option value="paid">Has Paid Projects</option>
-          <option value="unpaid">Has Unpaid Projects</option>
+          <option value="all">{t("admin.allActivity")}</option>
+          <option value="with_projects">{t("admin.activityWithQuotes")}</option>
+          <option value="paid">{t("admin.activityPaid")}</option>
+          <option value="unpaid">{t("admin.activityUnpaid")}</option>
         </select>
         <button
           type="submit"
           className="rounded-xl bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
         >
-          Filter
+          {t("common.filter")}
         </button>
       </form>
 
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-5 overflow-x-auto">
         {pageItems.length === 0 ? (
           <p className="py-8 text-center text-sm text-[#4A4958]">
-            No registered customer profiles match the selected filters.
+            {t("admin.noClientsMatch")}
           </p>
         ) : (
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-[#E6E4F0] text-[#4A4958]">
-                <th className="py-2 pr-3">Client</th>
-                <th className="py-2 px-3">Business</th>
-                <th className="py-2 px-3">Registered</th>
-                <th className="py-2 px-3">Quotations</th>
-                <th className="py-2 px-3">Active Projects</th>
-                <th className="py-2 px-3">Paid Total</th>
-                <th className="py-2 px-3">Unpaid Total</th>
-                <th className="py-2 pl-3 text-right">Action</th>
+                <th className="py-2 pr-3">{t("admin.thClient")}</th>
+                <th className="py-2 px-3">{t("admin.thBusiness")}</th>
+                <th className="py-2 px-3">{t("admin.thRegistered")}</th>
+                <th className="py-2 px-3">{t("admin.thQuotations")}</th>
+                <th className="py-2 px-3">{t("admin.thActiveProjects")}</th>
+                <th className="py-2 px-3">{t("admin.thPaidTotal")}</th>
+                <th className="py-2 px-3">{t("admin.thUnpaidTotal")}</th>
+                <th className="py-2 pl-3 text-right">{t("admin.thActions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -185,7 +188,7 @@ export default async function AdminClientsPage({
                   <tr key={p.id} className="border-b border-[#E6E4F0]/60">
                     <td className="py-3 pr-3">
                       <p className="font-semibold text-[#111018]">
-                        {p.full_name || "Customer"}
+                        {p.full_name || (isFr ? "Client" : "Customer")}
                         {p.role === "admin" ? (
                           <span className="ml-1.5 rounded bg-[#F4F0FF] px-1.5 py-0.5 font-mono text-[10px] text-[#6D28D9]">
                             ADMIN
@@ -196,22 +199,22 @@ export default async function AdminClientsPage({
                     </td>
                     <td className="py-3 px-3">{p.business_name || "—"}</td>
                     <td className="py-3 px-3">
-                      {new Date(p.created_at).toLocaleDateString("en-IN")}
+                      {new Date(p.created_at).toLocaleDateString(locale)}
                     </td>
                     <td className="py-3 px-3 font-semibold">{custQuotes.length}</td>
                     <td className="py-3 px-3 font-semibold text-[#6D28D9]">{activeCount}</td>
                     <td className="py-3 px-3 font-semibold text-emerald-700">
-                      {formatInr(paidSum)}
+                      {formatInr(paidSum, locale)}
                     </td>
                     <td className="py-3 px-3 font-semibold text-amber-700">
-                      {formatInr(unpaidSum)}
+                      {formatInr(unpaidSum, locale)}
                     </td>
                     <td className="py-3 pl-3 text-right">
                       <Link
                         href={`/admin/clients/${p.id}`}
                         className="font-semibold text-[#6D28D9] hover:underline"
                       >
-                        Details
+                        {t("common.details")}
                       </Link>
                     </td>
                   </tr>
@@ -224,7 +227,9 @@ export default async function AdminClientsPage({
         {totalPages > 1 ? (
           <div className="mt-4 flex items-center justify-between border-t border-[#E6E4F0] pt-4 text-xs">
             <span className="text-[#4A4958]">
-              Page {safePage} of {totalPages}
+              {t("common.pageOf")
+                .replace("{page}", String(safePage))
+                .replace("{total}", String(totalPages))}
             </span>
             <div className="flex gap-2">
               {safePage > 1 ? (
@@ -232,7 +237,7 @@ export default async function AdminClientsPage({
                   href={buildPageHref(safePage - 1)}
                   className="rounded-lg border border-[#D1CCE6] px-3 py-1.5 font-semibold text-[#111018]"
                 >
-                  Previous
+                  {t("common.previous")}
                 </Link>
               ) : null}
               {safePage < totalPages ? (
@@ -240,7 +245,7 @@ export default async function AdminClientsPage({
                   href={buildPageHref(safePage + 1)}
                   className="rounded-lg border border-[#D1CCE6] px-3 py-1.5 font-semibold text-[#111018]"
                 >
-                  Next
+                  {t("common.next")}
                 </Link>
               ) : null}
             </div>

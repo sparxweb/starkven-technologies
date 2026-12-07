@@ -111,7 +111,7 @@ export function RegionalPreferencesForm({
 
       const payload = (await response.json()) as { ok?: boolean; message?: string };
       if (!response.ok || !payload.ok) {
-        setError(payload.message ?? "Unable to save regional preferences.");
+        setError(payload.message ?? t("profile.regionalSaveError"));
         return;
       }
 
@@ -124,7 +124,7 @@ export function RegionalPreferencesForm({
       setSaved(true);
       router.refresh();
     } catch {
-      setError("Network error while saving regional preferences.");
+      setError(t("profile.regionalNetworkError"));
     } finally {
       setSaving(false);
     }
@@ -175,8 +175,8 @@ export function RegionalPreferencesForm({
             type="search"
             value={countrySearch}
             onChange={(e) => setCountrySearch(e.target.value)}
-            placeholder="Search country by name or ISO code (e.g. India, IN, US, AE)..."
-            aria-label="Search country"
+            placeholder={t("profile.searchCountryPlaceholder")}
+            aria-label={t("profile.searchCountryAria")}
             className="w-full rounded-lg border border-[#D1CCE6] bg-white py-2 pr-3 pl-9 text-xs text-[#111018] placeholder:text-[#717082] focus:border-[#6D28D9] focus:outline-none"
           />
         </div>
@@ -203,7 +203,7 @@ export function RegionalPreferencesForm({
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#4A4958]">
           <span>
-            Suggested for {selectedCountry.name} ({selectedCountry.code}):{" "}
+            {t("profile.suggestedFor")} {selectedCountry.name} ({selectedCountry.code}):{" "}
             {selectedCountry.suggestedLanguage.toUpperCase()} ·{" "}
             {selectedCountry.suggestedCurrency} · {selectedCountry.suggestedTimezone}
           </span>
@@ -212,7 +212,7 @@ export function RegionalPreferencesForm({
             onClick={applySuggestedDefaults}
             className="font-semibold text-[#6D28D9] hover:underline cursor-pointer"
           >
-            Apply suggested defaults
+            {t("profile.applySuggested")}
           </button>
         </div>
       </div>
@@ -230,8 +230,8 @@ export function RegionalPreferencesForm({
             type="search"
             value={languageSearch}
             onChange={(e) => setLanguageSearch(e.target.value)}
-            placeholder="Search language or code (e.g. Japanese, ja, ar)..."
-            aria-label="Search language"
+            placeholder={t("profile.searchLanguagePlaceholder")}
+            aria-label={t("profile.searchLanguageAria")}
             className="w-full rounded-lg border border-[#D1CCE6] bg-white px-3 py-1.5 text-xs text-[#111018] placeholder:text-[#717082] focus:border-[#6D28D9] focus:outline-none"
           />
           <select
@@ -250,7 +250,7 @@ export function RegionalPreferencesForm({
                   {lang.label} — {lang.nativeLabel} ({lang.code})
                   {lang.dir === "rtl" ? " [RTL]" : ""}
                   {lang.translationStatus === "fallback_en"
-                    ? " — English fallback (translation pending)"
+                    ? ` — ${t("profile.englishFallbackPending")}`
                     : ""}
                 </option>
               )
@@ -303,8 +303,8 @@ export function RegionalPreferencesForm({
           type="search"
           value={timezoneSearch}
           onChange={(e) => setTimezoneSearch(e.target.value)}
-          placeholder="Filter timezones (e.g. Asia/Kolkata, Europe/London, America/New_York)..."
-          aria-label="Filter timezones"
+          placeholder={t("profile.filterTimezonesPlaceholder")}
+          aria-label={t("profile.filterTimezonesAria")}
           className="w-full rounded-lg border border-[#D1CCE6] bg-white px-3 py-2 text-xs text-[#111018] placeholder:text-[#717082] focus:border-[#6D28D9] focus:outline-none"
         />
 
@@ -330,7 +330,7 @@ export function RegionalPreferencesForm({
         {saving ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Saving...</span>
+            <span>{t("profile.savingRegional")}</span>
           </>
         ) : (
           <span>{t("profile.saveRegional")}</span>

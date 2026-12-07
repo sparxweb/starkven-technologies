@@ -9,6 +9,7 @@ import {
   getPaymentStatusDisplay,
   getStatusBadgeClasses,
 } from "@/lib/billing/status";
+import { getServerTranslator } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Admin Quotation Detail",
@@ -21,6 +22,7 @@ export default async function AdminQuotationDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const { lang, locale, t } = await getServerTranslator();
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
@@ -57,7 +59,7 @@ export default async function AdminQuotationDetailPage({
   const project = (quote.project_json ?? {}) as Record<string, string>;
   const budget = (quote.budget_json ?? {}) as Record<string, number>;
   const items = Array.isArray(quote.quotation_items) ? quote.quotation_items : [];
-  const statusInfo = getPaymentStatusDisplay(quote.status, quote.payment_status);
+  const statusInfo = getPaymentStatusDisplay(quote.status, quote.payment_status, lang);
 
   return (
     <div className="space-y-6">
@@ -67,7 +69,7 @@ export default async function AdminQuotationDetailPage({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D28D9] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Back to All Quotations</span>
+          <span>{t("admin.backToQuotations")}</span>
         </Link>
         <div className="flex flex-wrap gap-2.5">
           <a
@@ -75,7 +77,7 @@ export default async function AdminQuotationDetailPage({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-white px-4 py-2 text-xs font-semibold text-[#111018] hover:border-[#6D28D9]"
           >
             <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Download Quotation PDF</span>
+            <span>{t("admin.downloadQuotationPdf")}</span>
           </a>
           {invoice ? (
             <a
@@ -83,7 +85,7 @@ export default async function AdminQuotationDetailPage({
               className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
             >
               <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Download Paid Receipt ({invoice.billing_id})</span>
+              <span>{t("admin.downloadPaidReceipt")} ({invoice.billing_id})</span>
             </a>
           ) : null}
         </div>
@@ -94,10 +96,11 @@ export default async function AdminQuotationDetailPage({
           <div>
             <p className="font-mono text-xs font-bold text-[#6D28D9]">{quote.quote_ref}</p>
             <h1 className="mt-1 font-display text-2xl font-bold text-[#111018]">
-              {contact.full_name || "Customer"} — {project.package_name || "Custom Scope"}
+              {contact.full_name || t("admin.customerFallback")} —{" "}
+              {project.package_name || t("admin.customScope")}
             </h1>
             <p className="text-xs text-[#4A4958]">
-              Submitted {new Date(quote.created_at).toLocaleString("en-IN")}
+              {t("admin.submittedLabel")} {new Date(quote.created_at).toLocaleString(locale)}
             </p>
           </div>
           <span
@@ -112,30 +115,30 @@ export default async function AdminQuotationDetailPage({
         <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4 text-xs">
           <div className="space-y-1">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
-              Customer Info
+              {t("admin.customerInfoHeading")}
             </p>
             <p className="font-semibold text-[#111018]">{contact.full_name}</p>
             <p>{contact.email}</p>
-            <p>Business: {business.business_name || "N/A"}</p>
-            <p>WhatsApp/Phone: {contact.phone || "N/A"}</p>
-            {business.website_url ? <p>Website: {business.website_url}</p> : null}
-            {project.notes ? <p className="pt-1">Notes: {project.notes}</p> : null}
+            <p>{t("admin.businessLabel")}: {business.business_name || "N/A"}</p>
+            <p>{t("admin.phoneLabel")}: {contact.phone || "N/A"}</p>
+            {business.website_url ? <p>{t("admin.websiteLabel")}: {business.website_url}</p> : null}
+            {project.notes ? <p className="pt-1">{t("admin.notesLabel")}: {project.notes}</p> : null}
           </div>
           <div className="space-y-1">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
-              Pricing Breakdown
+              {t("admin.pricingBreakdownHeading")}
             </p>
-            <p>Package Setup: {formatInr(quote.one_time_subtotal_inr)}</p>
-            <p>One-Time Add-Ons: {formatInr(quote.extras_one_time_inr)}</p>
-            <p>Package Monthly: {formatInr(quote.monthly_subtotal_inr)}/mo</p>
-            <p>Monthly Add-Ons: {formatInr(quote.extras_monthly_inr)}/mo</p>
+            <p>{t("admin.packageSetup")}: {formatInr(quote.one_time_subtotal_inr, locale)}</p>
+            <p>{t("admin.oneTimeAddons")}: {formatInr(quote.extras_one_time_inr, locale)}</p>
+            <p>{t("admin.packageMonthly")}: {formatInr(quote.monthly_subtotal_inr, locale)}/mo</p>
+            <p>{t("admin.monthlyAddons")}: {formatInr(quote.extras_monthly_inr, locale)}/mo</p>
             <p className="pt-1 font-bold text-[#111018]">
-              First Payment: {formatInr(quote.first_month_total_inr)}
+              {t("admin.firstPaymentLabel")}: {formatInr(quote.first_month_total_inr, locale)}
             </p>
             <p className="font-bold text-[#6D28D9]">
-              Recurring Monthly: {formatInr(quote.ongoing_monthly_total_inr)}/mo
+              {t("admin.recurringMonthlyLabel")}: {formatInr(quote.ongoing_monthly_total_inr, locale)}/mo
             </p>
-            <p>Meta Ad Budget (Separate): {formatInr(budget.ad_budget_inr ?? 0)}/mo</p>
+            <p>{t("admin.adBudgetSeparate")}: {formatInr(budget.ad_budget_inr ?? 0, locale)}/mo</p>
           </div>
         </div>
 
@@ -144,11 +147,11 @@ export default async function AdminQuotationDetailPage({
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#E6E4F0] text-[#4A4958]">
-                  <th className="py-2 pr-3">Add-On</th>
-                  <th className="py-2 px-3">Billing</th>
-                  <th className="py-2 px-3">Qty</th>
-                  <th className="py-2 px-3">Unit Price</th>
-                  <th className="py-2 pl-3 text-right">Subtotal</th>
+                  <th className="py-2 pr-3">{t("admin.addonCol")}</th>
+                  <th className="py-2 px-3">{t("admin.billingCol")}</th>
+                  <th className="py-2 px-3">{t("admin.qtyCol")}</th>
+                  <th className="py-2 px-3">{t("admin.unitPriceCol")}</th>
+                  <th className="py-2 pl-3 text-right">{t("admin.subtotalCol")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -165,9 +168,9 @@ export default async function AdminQuotationDetailPage({
                       <td className="py-2 pr-3 font-medium">{item.service_name}</td>
                       <td className="py-2 px-3">{item.billing_type}</td>
                       <td className="py-2 px-3">{item.quantity}</td>
-                      <td className="py-2 px-3">{formatInr(item.unit_price_inr)}</td>
+                      <td className="py-2 px-3">{formatInr(item.unit_price_inr, locale)}</td>
                       <td className="py-2 pl-3 text-right font-semibold text-[#6D28D9]">
-                        {formatInr(item.line_total_inr)}
+                        {formatInr(item.line_total_inr, locale)}
                       </td>
                     </tr>
                   )
@@ -190,7 +193,7 @@ export default async function AdminQuotationDetailPage({
       {history && history.length > 0 ? (
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-5 space-y-2">
           <h3 className="font-display text-sm font-bold text-[#111018]">
-            Audit History
+            {t("admin.auditHistoryHeading")}
           </h3>
           <ul className="space-y-1 text-xs text-[#4A4958]">
             {history.map((h) => (
@@ -198,7 +201,7 @@ export default async function AdminQuotationDetailPage({
                 <span className="font-mono font-semibold text-[#111018]">
                   [{h.actor_role}] {h.new_status}
                 </span>{" "}
-                — {h.note} ({new Date(h.created_at).toLocaleString("en-IN")})
+                — {h.note} ({new Date(h.created_at).toLocaleString(locale)})
               </li>
             ))}
           </ul>

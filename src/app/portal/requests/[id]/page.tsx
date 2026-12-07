@@ -8,6 +8,7 @@ import {
   getPaymentStatusDisplay,
   getStatusBadgeClasses,
 } from "@/lib/billing/status";
+import { getServerTranslator } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Quotation Details",
@@ -20,6 +21,7 @@ export default async function PortalQuotationDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const { lang, locale, t } = await getServerTranslator();
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
@@ -64,7 +66,7 @@ export default async function PortalQuotationDetailPage({
     deadline?: string | null;
   };
   const items = Array.isArray(quote.quotation_items) ? quote.quotation_items : [];
-  const statusInfo = getPaymentStatusDisplay(quote.status, quote.payment_status);
+  const statusInfo = getPaymentStatusDisplay(quote.status, quote.payment_status, lang);
 
   return (
     <div className="space-y-6">
@@ -74,7 +76,7 @@ export default async function PortalQuotationDetailPage({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D28D9] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Back to My Quotations</span>
+          <span>{t("portal.backToQuotations")}</span>
         </Link>
         <div className="flex flex-wrap gap-2.5">
           <a
@@ -82,14 +84,14 @@ export default async function PortalQuotationDetailPage({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#D1CCE6] bg-white px-4 py-2 text-xs font-semibold text-[#111018] hover:border-[#6D28D9] hover:text-[#6D28D9]"
           >
             <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Download Quotation PDF</span>
+            <span>{t("admin.downloadQuotationPdf")}</span>
           </a>
           {invoice ? (
             <Link
               href={`/portal/invoices/${invoice.id}`}
               className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
             >
-              <span>View Paid Receipt ({invoice.billing_id})</span>
+              <span>{t("portal.viewPaidReceipt")} ({invoice.billing_id})</span>
             </Link>
           ) : null}
         </div>
@@ -100,11 +102,11 @@ export default async function PortalQuotationDetailPage({
           <div>
             <p className="font-mono text-xs font-bold text-[#6D28D9]">{quote.quote_ref}</p>
             <h1 className="mt-1 font-display text-2xl font-bold text-[#111018]">
-              {project.package_name || "Custom Scope"}
+              {project.package_name || t("admin.customScope")}
             </h1>
             <p className="text-xs text-[#4A4958]">
-              Submitted on{" "}
-              {new Date(quote.created_at).toLocaleString("en-IN", {
+              {t("portal.submittedOn")}{" "}
+              {new Date(quote.created_at).toLocaleString(locale, {
                 dateStyle: "medium",
                 timeStyle: "short",
               })}
@@ -122,28 +124,35 @@ export default async function PortalQuotationDetailPage({
         <div className="grid gap-4 sm:grid-cols-2 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4 text-xs">
           <div className="space-y-1">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
-              Client Information
+              {t("portal.clientInfoHeading")}
             </p>
-            <p className="font-semibold text-[#111018]">{contact.full_name || "Customer"}</p>
+            <p className="font-semibold text-[#111018]">
+              {contact.full_name || t("admin.customerFallback")}
+            </p>
             <p className="text-[#4A4958]">{contact.email}</p>
             {business.business_name ? <p className="text-[#4A4958]">{business.business_name}</p> : null}
-            {contact.phone ? <p className="text-[#4A4958]">WhatsApp/Phone: {contact.phone}</p> : null}
+            {contact.phone ? (
+              <p className="text-[#4A4958]">
+                {t("admin.phoneLabel")}: {contact.phone}
+              </p>
+            ) : null}
           </div>
           <div className="space-y-1">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6D28D9]">
-              Billing Summary
+              {t("portal.billingSummaryHeading")}
             </p>
             <p className="text-[#4A4958]">
-              Package Setup: <strong>{formatInr(quote.one_time_subtotal_inr)}</strong>
+              {t("admin.packageSetup")}: <strong>{formatInr(quote.one_time_subtotal_inr, locale)}</strong>
             </p>
             <p className="text-[#4A4958]">
-              One-Time Add-Ons: <strong>{formatInr(quote.extras_one_time_inr)}</strong>
+              {t("admin.oneTimeAddons")}: <strong>{formatInr(quote.extras_one_time_inr, locale)}</strong>
             </p>
             <p className="text-[#4A4958]">
-              Package Monthly: <strong>{formatInr(quote.monthly_subtotal_inr)}/mo</strong>
+              {t("admin.packageMonthly")}: <strong>{formatInr(quote.monthly_subtotal_inr, locale)}/mo</strong>
             </p>
             <p className="text-[#4A4958]">
-              Recurring Monthly Add-Ons: <strong>{formatInr(quote.extras_monthly_inr)}/mo</strong>
+              {t("configurator.recurringAddons")}:{" "}
+              <strong>{formatInr(quote.extras_monthly_inr, locale)}/mo</strong>
             </p>
           </div>
         </div>
@@ -151,11 +160,11 @@ export default async function PortalQuotationDetailPage({
         {instr.instructions ? (
           <div className="rounded-xl border border-[#C4B5FD] bg-[#F4F0FF] p-4 text-xs space-y-1.5">
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#6D28D9]">
-              Payment Instructions ({instr.method || "Manual Payment"})
+              {t("portal.paymentInstructionsHeading")} ({instr.method || t("portal.manualPaymentFallback")})
             </p>
             <p className="font-semibold text-[#111018]">
-              Amount Payable: {formatInr(instr.amount_payable_inr ?? quote.first_month_total_inr)}
-              {instr.deadline ? ` · Deadline: ${instr.deadline}` : ""}
+              {t("portal.amountPayable")}: {formatInr(instr.amount_payable_inr ?? quote.first_month_total_inr, locale)}
+              {instr.deadline ? ` · ${t("portal.deadlineLabel")}: ${instr.deadline}` : ""}
             </p>
             <p className="whitespace-pre-line text-[#111018]">{instr.instructions}</p>
           </div>
@@ -163,26 +172,26 @@ export default async function PortalQuotationDetailPage({
 
         {quote.status === "cancelled" && quote.cancelled_reason ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900">
-            <strong>Cancellation Reason:</strong> {quote.cancelled_reason}
+            <strong>{t("portal.cancellationReasonLabel")}:</strong> {quote.cancelled_reason}
           </div>
         ) : null}
 
         <div>
           <h2 className="font-display text-base font-bold text-[#111018]">
-            Itemized Add-Ons
+            {t("portal.itemizedAddonsHeading")}
           </h2>
           {items.length === 0 ? (
-            <p className="mt-1 text-xs text-[#4A4958]">No extra add-ons selected.</p>
+            <p className="mt-1 text-xs text-[#4A4958]">{t("portal.noExtraAddons")}</p>
           ) : (
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[#E6E4F0] text-[#4A4958]">
-                    <th className="py-2 pr-3">Service</th>
-                    <th className="py-2 px-3">Billing</th>
-                    <th className="py-2 px-3">Qty</th>
-                    <th className="py-2 px-3">Unit Price</th>
-                    <th className="py-2 pl-3 text-right">Line Total</th>
+                    <th className="py-2 pr-3">{t("portal.serviceCol")}</th>
+                    <th className="py-2 px-3">{t("admin.billingCol")}</th>
+                    <th className="py-2 px-3">{t("admin.qtyCol")}</th>
+                    <th className="py-2 px-3">{t("admin.unitPriceCol")}</th>
+                    <th className="py-2 pl-3 text-right">{t("portal.lineTotalCol")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -201,11 +210,11 @@ export default async function PortalQuotationDetailPage({
                         </td>
                         <td className="py-2.5 px-3 text-[#4A4958]">{item.billing_type}</td>
                         <td className="py-2.5 px-3">{item.quantity}</td>
-                        <td className="py-2.5 px-3">{formatInr(item.unit_price_inr)}</td>
+                        <td className="py-2.5 px-3">{formatInr(item.unit_price_inr, locale)}</td>
                         <td className="py-2.5 pl-3 text-right font-semibold text-[#6D28D9]">
                           {item.billing_type === "custom_quote"
-                            ? "As quoted"
-                            : formatInr(item.line_total_inr)}
+                            ? t("portal.asQuoted")
+                            : formatInr(item.line_total_inr, locale)}
                         </td>
                       </tr>
                     )
@@ -218,21 +227,21 @@ export default async function PortalQuotationDetailPage({
 
         <div className="grid gap-3 sm:grid-cols-3 text-sm">
           <div className="rounded-xl bg-[#FAF9FE] p-3.5">
-            <p className="text-xs text-[#4A4958]">First Payment (STARKVEN)</p>
+            <p className="text-xs text-[#4A4958]">{t("portal.firstPaymentStarkven")}</p>
             <p className="mt-1 font-display text-xl font-bold text-[#111018]">
-              {formatInr(quote.first_month_total_inr)}
+              {formatInr(quote.first_month_total_inr, locale)}
             </p>
           </div>
           <div className="rounded-xl bg-[#FAF9FE] p-3.5">
-            <p className="text-xs text-[#4A4958]">Recurring Monthly</p>
+            <p className="text-xs text-[#4A4958]">{t("admin.recurringMonthlyLabel")}</p>
             <p className="mt-1 font-display text-xl font-bold text-[#6D28D9]">
-              {formatInr(quote.ongoing_monthly_total_inr)}/mo
+              {formatInr(quote.ongoing_monthly_total_inr, locale)}/mo
             </p>
           </div>
           <div className="rounded-xl bg-[#FAF9FE] p-3.5">
-            <p className="text-xs text-[#4A4958]">Meta Ad Budget (Separate)</p>
+            <p className="text-xs text-[#4A4958]">{t("admin.adBudgetSeparate")}</p>
             <p className="mt-1 font-display text-xl font-bold text-[#111018]">
-              {formatInr(budget.ad_budget_inr ?? 0)}/mo
+              {formatInr(budget.ad_budget_inr ?? 0, locale)}/mo
             </p>
           </div>
         </div>
@@ -240,7 +249,7 @@ export default async function PortalQuotationDetailPage({
         {history && history.length > 0 ? (
           <div className="border-t border-[#E6E4F0] pt-4">
             <h2 className="font-display text-sm font-bold text-[#111018]">
-              Status History
+              {t("portal.statusHistoryHeading")}
             </h2>
             <ul className="mt-2 space-y-1.5 text-xs text-[#4A4958]">
               {history.map((h) => (
@@ -248,7 +257,7 @@ export default async function PortalQuotationDetailPage({
                   <span className="font-mono font-semibold text-[#111018]">
                     {h.new_status}
                   </span>{" "}
-                  — {h.note} ({new Date(h.created_at).toLocaleString("en-IN")})
+                  — {h.note} ({new Date(h.created_at).toLocaleString(locale)})
                 </li>
               ))}
             </ul>

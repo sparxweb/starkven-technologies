@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSupabasePublicConfig, sanitizeNextPath } from "@/lib/supabase/config";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 
@@ -18,17 +19,26 @@ export default async function VerifyEmailPage({
   const rawNext = typeof params.next === "string" ? params.next : undefined;
   const nextPath = sanitizeNextPath(rawNext, "/portal/request-project");
   const { configured, missing, invalidUrl } = getSupabasePublicConfig();
+  const { lang, t } = await getServerTranslator();
 
   return (
     <AuthShell
-      badge="Email Verification"
-      title="Enter Your 8-Digit OTP"
-      description="Verify your email address using the one-time code sent by STARKVEN Authentication to activate your Customer Workspace."
-      bullets={[
-        "Supports full 8-digit paste from your inbox",
-        "One-time codes expire automatically and cannot be reused",
-        "After verification, future logins use email & password only",
-      ]}
+      badge={t("auth.verifyBadge")}
+      title={t("auth.verifyTitle")}
+      description={t("auth.verifyDesc")}
+      bullets={
+        lang === "fr"
+          ? [
+              "Collez directement le code complet à 8 chiffres depuis votre boîte mail",
+              "Les codes à usage unique expirent automatiquement et ne sont pas réutilisables",
+              "Après vérification, les connexions suivantes utilisent e-mail et mot de passe",
+            ]
+          : [
+              "Supports full 8-digit paste from your inbox",
+              "One-time codes expire automatically and cannot be reused",
+              "After verification, future logins use email & password only",
+            ]
+      }
       configured={configured}
       missingVars={missing}
       invalidUrl={invalidUrl}

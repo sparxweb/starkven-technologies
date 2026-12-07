@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { InsightsSection } from "@/components/marketing/InsightsSection";
+import { getServerTranslator } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Insights & Editorial",
@@ -8,13 +9,15 @@ export const metadata: Metadata = {
     "Editorial previews from STARKVEN Technologies covering web engineering, organic vs paid Instagram strategy, enquiry automation, and BI.",
 };
 
-export default function InsightsPage() {
+export default async function InsightsPage() {
+  const { t } = await getServerTranslator();
+
   return (
     <>
       <PageHeader
-        eyebrow="Editorial Publication"
-        title="Insights on digital foundations, automation & clarity."
-        description="Preview articles written for business owners and operators—honestly labelled as editorial previews without fabricated research statistics."
+        eyebrow={t("insights.eyebrow")}
+        title={t("insights.title")}
+        description={t("insights.desc")}
       />
       <InsightsSection />
     </>

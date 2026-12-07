@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 
 export function FooterPortalLinks() {
   const { isAuthenticated } = useAuth();
+  const { t } = usePreferences();
 
   if (isAuthenticated) {
     return (
       <>
         <li>
           <Link href="/portal" className="transition-colors hover:text-[#6D28D9]">
-            Dashboard
+            {t("nav.dashboard")}
           </Link>
         </li>
         <li>
@@ -19,7 +21,7 @@ export function FooterPortalLinks() {
             href="/portal/profile"
             className="transition-colors hover:text-[#6D28D9]"
           >
-            Profile
+            {t("nav.profile")}
           </Link>
         </li>
         <li>
@@ -27,7 +29,7 @@ export function FooterPortalLinks() {
             href="/portal/settings"
             className="transition-colors hover:text-[#6D28D9]"
           >
-            Settings
+            {t("nav.settings")}
           </Link>
         </li>
       </>
@@ -42,7 +44,7 @@ export function FooterPortalLinks() {
           prefetch={false}
           className="transition-colors hover:text-[#6D28D9]"
         >
-          Client Login
+          {t("packages.clientLogin")}
         </Link>
       </li>
       <li>
@@ -51,7 +53,7 @@ export function FooterPortalLinks() {
           prefetch={false}
           className="transition-colors hover:text-[#6D28D9]"
         >
-          Create Account
+          {t("nav.createAccount")}
         </Link>
       </li>
     </>

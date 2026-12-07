@@ -1,28 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, KeyRound, LogOut } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { KeyRound, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Button } from "@/components/ui/Button";
 
 export function SettingsPanel({ email }: { email: string }) {
   const { signOut: handleAuthSignOut } = useAuth();
-  const [resetSent, setResetSent] = useState(false);
-  const [statusMessage, setStatusMessage] = useState("");
-
-  async function sendResetEmail() {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-    });
-    if (error) {
-      setStatusMessage(error.message);
-      return;
-    }
-    setResetSent(true);
-  }
+  const { t } = usePreferences();
 
   async function signOut() {
     await handleAuthSignOut();
@@ -33,24 +18,14 @@ export function SettingsPanel({ email }: { email: string }) {
       <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-5">
         <div className="flex items-center gap-2 font-display text-base font-bold text-[#111018]">
           <KeyRound className="h-4 w-4 text-[#6D28D9]" aria-hidden="true" />
-          <span>Password &amp; Recovery</span>
+          <span>{t("portal.passwordRecoveryCardTitle")}</span>
         </div>
         <p className="mt-1.5 text-sm text-[#4A4958]">
-          Send a password reset link to <strong>{email}</strong> to update your portal
-          credentials.
+          {t("portal.passwordRecoveryCardDesc")} (<strong>{email}</strong>)
         </p>
-        {resetSent ? (
-          <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            <span>Password reset email sent.</span>
-          </p>
-        ) : null}
-        {statusMessage ? (
-          <p className="mt-2 text-xs text-red-700">{statusMessage}</p>
-        ) : null}
         <div className="mt-4">
-          <Button type="button" variant="outline" size="sm" onClick={sendResetEmail}>
-            Send Password Reset Link
+          <Button href="/forgot-password" variant="outline" size="sm">
+            {t("portal.openPasswordRecovery")}
           </Button>
         </div>
       </div>
@@ -58,14 +33,14 @@ export function SettingsPanel({ email }: { email: string }) {
       <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-5">
         <div className="flex items-center gap-2 font-display text-base font-bold text-[#111018]">
           <LogOut className="h-4 w-4 text-[#6D28D9]" aria-hidden="true" />
-          <span>Session Control</span>
+          <span>{t("portal.sessionControlTitle")}</span>
         </div>
         <p className="mt-1.5 text-sm text-[#4A4958]">
-          Sign out of your active STARKVEN Client Portal session on this device.
+          {t("portal.sessionControlDesc")}
         </p>
         <div className="mt-4">
           <Button type="button" variant="outline" size="sm" onClick={signOut}>
-            Sign Out Now
+            {t("portal.signOutNow")}
           </Button>
         </div>
       </div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Check, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getSupabaseDiagnosticMessage } from "@/lib/supabase/config";
 import {
   mapSupabaseAuthError,
@@ -17,6 +18,9 @@ import { Button } from "@/components/ui/Button";
 
 export function ResetPasswordForm({ configured }: { configured: boolean }) {
   const router = useRouter();
+  const { language, t } = usePreferences();
+  const isFr = language === "fr";
+
   const [checkingSession, setCheckingSession] = useState(true);
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [password, setPassword] = useState("");
@@ -62,21 +66,27 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
 
     if (!configured) {
       setErrorMessage(
-        "Authentication backend is not configured yet. Please add Supabase credentials in .env.local."
+        isFr
+          ? "L'authentification n'est pas encore configurée dans .env.local."
+          : "Authentication backend is not configured yet. Please add Supabase credentials in .env.local."
       );
       return;
     }
 
     if (!sessionEmail) {
-      setErrorMessage(
-        "Your password recovery session is missing or expired. Please request a new recovery OTP."
-      );
+      setErrorMessage(t("auth.recoveryMissingBody"));
       return;
     }
 
     const validation = validatePasswordResetInput({ password, confirmPassword });
     if (!validation.valid) {
-      setErrorMessage(validation.error ?? "Please choose a stronger password.");
+      setErrorMessage(
+        isFr
+          ? validation.error === "Passwords do not match."
+            ? "Les mots de passe ne correspondent pas."
+            : "Veuillez choisir un mot de passe robuste (12+ caractères, majuscule, minuscule, chiffre et caractère spécial)."
+          : validation.error ?? "Please choose a stronger password."
+      );
       return;
     }
 
@@ -90,7 +100,7 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
-        const mapped = mapSupabaseAuthError(error.message, "password_update");
+        const mapped = mapSupabaseAuthError(error.message, "password_update", language);
         setErrorMessage(mapped.message);
         return;
       }
@@ -101,7 +111,11 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
         router.refresh();
       }, 1500);
     } catch {
-      setErrorMessage("Network error while updating password. Please try again.");
+      setErrorMessage(
+        isFr
+          ? "Erreur réseau lors de la mise à jour du mot de passe."
+          : "Network error while updating password. Please try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -111,7 +125,7 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
     return (
       <div className="flex items-center gap-2 py-6 text-xs text-[#4A4958]">
         <Loader2 className="h-4 w-4 animate-spin text-[#6D28D9]" aria-hidden="true" />
-        <span>Verifying recovery session...</span>
+        <span>{t("auth.verifyingRecoverySession")}</span>
       </div>
     );
   }
@@ -121,13 +135,11 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
       <div className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-950">
         <div className="flex items-center gap-2 font-display text-lg font-bold">
           <CheckCircle2 className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-          <span>Password Updated Successfully</span>
+          <span>{t("auth.passwordUpdatedTitle")}</span>
         </div>
-        <p className="text-emerald-900">
-          Your password has been updated. Sign in with your new password.
-        </p>
+        <p className="text-emerald-900">{t("auth.passwordUpdatedBody")}</p>
         <Button type="button" size="md" onClick={() => router.push("/login")}>
-          Continue to Login
+          {t("auth.continueToLogin")}
         </Button>
       </div>
     );
@@ -136,34 +148,31 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
   if (!sessionEmail) {
     return (
       <div className="space-y-4 rounded-xl border border-amber-200 bg-amber-50 p-5 text-xs text-amber-950">
-        <p className="font-semibold">
-          Active recovery session not found or expired.
-        </p>
-        <p className="text-amber-900">
-          Request and verify a 6-digit recovery OTP first before setting a new password.
-        </p>
+        <p className="font-semibold">{t("auth.recoveryMissingTitle")}</p>
+        <p className="text-amber-900">{t("auth.recoveryMissingBody")}</p>
         <Link
           href="/forgot-password"
           className="inline-flex items-center rounded-full bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6]"
         >
-          Go to Password Recovery
+          {t("auth.goToRecovery")}
         </Link>
       </div>
     );
   }
 
   const requirementRows = [
-    { label: "Minimum 12 characters", met: passwordState.checks.minLength },
-    { label: "Uppercase letter (A-Z)", met: passwordState.checks.hasUppercase },
-    { label: "Lowercase letter (a-z)", met: passwordState.checks.hasLowercase },
-    { label: "Number (0-9)", met: passwordState.checks.hasNumber },
-    { label: "Special character (!@#$...)", met: passwordState.checks.hasSpecial },
+    { label: t("auth.pwMin12"), met: passwordState.checks.minLength },
+    { label: t("auth.pwUpper"), met: passwordState.checks.hasUppercase },
+    { label: t("auth.pwLower"), met: passwordState.checks.hasLowercase },
+    { label: t("auth.pwNumber"), met: passwordState.checks.hasNumber },
+    { label: t("auth.pwSpecial"), met: passwordState.checks.hasSpecial },
   ];
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-4 py-2.5 text-xs text-[#4A4958]">
-        Resetting password for <strong className="text-[#111018]">{maskEmail(sessionEmail)}</strong>
+        {t("auth.resettingFor")}{" "}
+        <strong className="text-[#111018]">{maskEmail(sessionEmail)}</strong>
       </div>
 
       {errorMessage ? (
@@ -178,11 +187,11 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
 
       <div className="relative">
         <Input
-          label="New Password (12+ chars, A-Z, a-z, 0-9, symbol)"
+          label={t("auth.newPasswordLabel")}
           name="password"
           type={showPassword ? "text" : "password"}
           autoComplete="new-password"
-          placeholder="Minimum 12 characters"
+          placeholder={t("auth.pwMin12")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="pr-11"
@@ -221,11 +230,11 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
 
       <div className="relative">
         <Input
-          label="Confirm New Password"
+          label={t("auth.confirmNewPasswordLabel")}
           name="confirmPassword"
           type={showConfirmPassword ? "text" : "password"}
           autoComplete="new-password"
-          placeholder="Repeat new password"
+          placeholder={t("auth.confirmNewPasswordLabel")}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           className="pr-11"
@@ -249,10 +258,10 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Updating Password...</span>
+            <span>{t("auth.updatingPassword")}</span>
           </>
         ) : (
-          <span>Save New Password</span>
+          <span>{t("auth.saveNewPassword")}</span>
         )}
       </Button>
     </form>

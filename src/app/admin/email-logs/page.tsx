@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { EmailRetryButton } from "@/components/admin/EmailRetryButton";
 
 export const metadata: Metadata = {
@@ -21,11 +22,14 @@ export default async function AdminEmailLogsPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const { data: logs } = await supabase
-    .from("email_delivery_logs")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const [{ locale, t }, { data: logs }] = await Promise.all([
+    getServerTranslator(),
+    supabase
+      .from("email_delivery_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100),
+  ]);
 
   const filtered = (logs ?? []).filter((log) => {
     if (statusFilter !== "all" && String(log.status).toLowerCase() !== statusFilter) {
@@ -50,11 +54,9 @@ export default async function AdminEmailLogsPage({
     <div className="space-y-6">
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6">
         <h1 className="font-display text-2xl font-bold text-[#111018]">
-          Transactional Email Delivery Logs
+          {t("admin.emailLogsHeading")}
         </h1>
-        <p className="text-xs text-[#4A4958]">
-          Persistent audit trail of sent, failed, and unconfigured Resend deliveries.
-        </p>
+        <p className="text-xs text-[#4A4958]">{t("admin.emailLogsSubtitle")}</p>
       </div>
 
       <form className="grid gap-3 rounded-2xl border border-[#E6E4F0] bg-white p-5 sm:grid-cols-3">
@@ -62,7 +64,7 @@ export default async function AdminEmailLogsPage({
           type="search"
           name="q"
           defaultValue={typeof params.q === "string" ? params.q : ""}
-          placeholder="Recipient, email type, or error..."
+          placeholder={t("admin.emailLogsSearchPlaceholder")}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         />
         <select
@@ -70,7 +72,7 @@ export default async function AdminEmailLogsPage({
           defaultValue={statusFilter}
           className="rounded-xl border border-[#D1CCE6] px-3 py-2 text-xs"
         >
-          <option value="all">All Statuses</option>
+          <option value="all">{t("admin.allStatuses")}</option>
           <option value="sent">sent</option>
           <option value="failed">failed</option>
           <option value="skipped_unconfigured">skipped_unconfigured</option>
@@ -79,7 +81,7 @@ export default async function AdminEmailLogsPage({
           type="submit"
           className="rounded-xl bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] cursor-pointer"
         >
-          Filter
+          {t("common.filter")}
         </button>
       </form>
 
@@ -88,20 +90,20 @@ export default async function AdminEmailLogsPage({
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-[#E6E4F0] text-[#4A4958]">
-                <th className="py-2 pr-3">Time</th>
-                <th className="py-2 px-3">Type</th>
-                <th className="py-2 px-3">Recipient</th>
-                <th className="py-2 px-3">Status</th>
-                <th className="py-2 px-3">Details / Error</th>
-                <th className="py-2 px-3">Quotation</th>
-                <th className="py-2 pl-3 text-right">Action</th>
+                <th className="py-2 pr-3">{t("admin.thTime")}</th>
+                <th className="py-2 px-3">{t("admin.thType")}</th>
+                <th className="py-2 px-3">{t("admin.thRecipient")}</th>
+                <th className="py-2 px-3">{t("admin.thStatus")}</th>
+                <th className="py-2 px-3">{t("admin.thDetailsError")}</th>
+                <th className="py-2 px-3">{t("admin.thQuotation")}</th>
+                <th className="py-2 pl-3 text-right">{t("admin.thActions")}</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((log) => (
                 <tr key={log.id} className="border-b border-[#E6E4F0]/60">
                   <td className="py-2.5 pr-3 whitespace-nowrap">
-                    {new Date(log.created_at).toLocaleString("en-IN")}
+                    {new Date(log.created_at).toLocaleString(locale)}
                   </td>
                   <td className="py-2.5 px-3 font-mono">{log.email_type}</td>
                   <td className="py-2.5 px-3">{log.recipient_email}</td>
@@ -115,7 +117,7 @@ export default async function AdminEmailLogsPage({
                         href={`/admin/quotations/${log.quotation_id}`}
                         className="font-semibold text-[#6D28D9] hover:underline"
                       >
-                        Open
+                        {t("common.open")}
                       </Link>
                     ) : (
                       "—"
@@ -136,7 +138,7 @@ export default async function AdminEmailLogsPage({
         </div>
       ) : (
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-8 text-center text-sm text-[#4A4958]">
-          No email logs match the selected filters.
+          {t("admin.noEmailLogsMatch")}
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RotateCw } from "lucide-react";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 
 interface EmailRetryButtonProps {
   logId: string;
@@ -18,6 +19,8 @@ export function EmailRetryButton({
   hasQuotation,
 }: EmailRetryButtonProps) {
   const router = useRouter();
+  const { language, t } = usePreferences();
+  const isFr = language === "fr";
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<{
     tone: "success" | "error";
@@ -33,10 +36,10 @@ export function EmailRetryButton({
     return (
       <span className="text-[11px] text-[#4A4958]">
         {status === "sent"
-          ? "Delivered"
+          ? t("admin.deliveredLabel")
           : retryCount >= 5
-            ? "Max retries (5)"
-            : "Not eligible"}
+            ? t("admin.maxRetriesLabel")
+            : t("admin.notEligibleLabel")}
       </span>
     );
   }
@@ -59,22 +62,27 @@ export function EmailRetryButton({
       if (!res.ok || !data.ok) {
         setFeedback({
           tone: "error",
-          text: data.message || `Retry failed (${res.status})`,
+          text: data.message || `${isFr ? "Échec" : "Retry failed"} (${res.status})`,
         });
         return;
       }
 
       if (data.outcome?.status === "sent") {
-        setFeedback({ tone: "success", text: "Email resent" });
+        setFeedback({ tone: "success", text: t("admin.emailResent") });
       } else {
         setFeedback({
           tone: "error",
-          text: data.outcome?.error || `Status: ${data.outcome?.status || "failed"}`,
+          text:
+            data.outcome?.error ||
+            `${isFr ? "Statut" : "Status"}: ${data.outcome?.status || "failed"}`,
         });
       }
       router.refresh();
     } catch {
-      setFeedback({ tone: "error", text: "Network error while retrying." });
+      setFeedback({
+        tone: "error",
+        text: isFr ? "Erreur réseau lors du renvoi." : "Network error while retrying.",
+      });
     } finally {
       setLoading(false);
     }
@@ -89,7 +97,9 @@ export function EmailRetryButton({
         className="inline-flex items-center gap-1 rounded-full border border-[#D1CCE6] bg-white px-3 py-1 text-[11px] font-semibold text-[#6D28D9] transition hover:border-[#6D28D9] hover:bg-[#FAF9FE] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
       >
         <RotateCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
-        <span>{loading ? "Retrying..." : `Retry (${retryCount}/5)`}</span>
+        <span>
+          {loading ? t("admin.retryingAction") : `${t("admin.retryAction")} (${retryCount}/5)`}
+        </span>
       </button>
       {feedback ? (
         <span

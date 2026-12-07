@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, Mail, RefreshCw } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { getSupabaseDiagnosticMessage } from "@/lib/supabase/config";
 import {
   isValidEmail,
@@ -19,10 +20,12 @@ import { OtpInput } from "./OtpInput";
 type RecoveryStep = "email" | "verify_otp";
 
 const RESEND_COOLDOWN_SECONDS = 60;
-const RECOVERY_OTP_LENGTH = 6;
+const RECOVERY_OTP_LENGTH = 8;
 
 export function ForgotPasswordForm({ configured }: { configured: boolean }) {
   const router = useRouter();
+  const { language, t } = usePreferences();
+  const isFr = language === "fr";
 
   const [step, setStep] = useState<RecoveryStep>("email");
   const [email, setEmail] = useState("");
@@ -40,20 +43,24 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
     return () => window.clearInterval(timer);
   }, [cooldown]);
 
-  async function requestRecoveryOtp(targetEmail: string, isResend: boolean) {
+  async function requestRecoveryOtp(targetEmail: string) {
     if (submitting) return;
     setErrorMessage("");
     setInfoMessage("");
 
     if (!configured) {
       setErrorMessage(
-        "Authentication backend is not configured yet. Please add Supabase credentials in .env.local."
+        isFr
+          ? "L'authentification n'est pas encore configurée dans .env.local."
+          : "Authentication backend is not configured yet. Please add Supabase credentials in .env.local."
       );
       return;
     }
 
     if (!isValidEmail(targetEmail)) {
-      setErrorMessage("Please enter a valid email address.");
+      setErrorMessage(
+        isFr ? "Veuillez saisir une adresse e-mail valide." : "Please enter a valid email address."
+      );
       return;
     }
 
@@ -68,7 +75,7 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
       const { error } = await supabase.auth.resetPasswordForEmail(targetEmail);
 
       if (error) {
-        const mapped = mapSupabaseAuthError(error.message, "recovery");
+        const mapped = mapSupabaseAuthError(error.message, "recovery", language);
         setErrorMessage(mapped.message);
         return;
       }
@@ -76,13 +83,13 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
       setCooldown(RESEND_COOLDOWN_SECONDS);
       setOtp("");
       setStep("verify_otp");
-      setInfoMessage(
-        isResend
-          ? "If an account exists for that email, a new 6-digit recovery OTP has been sent."
-          : "If an account exists for that email, a 6-digit recovery OTP has been sent."
-      );
+      setInfoMessage(t("auth.otpSentBody"));
     } catch {
-      setErrorMessage("Network error while requesting recovery OTP. Please try again.");
+      setErrorMessage(
+        isFr
+          ? "Erreur réseau lors de l'envoi du code OTP. Veuillez réessayer."
+          : "Network error while requesting recovery OTP. Please try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -90,12 +97,12 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
 
   async function handleRequestOtp(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await requestRecoveryOtp(email.trim(), false);
+    await requestRecoveryOtp(email.trim());
   }
 
   async function handleResendOtp() {
     if (cooldown > 0 || submitting) return;
-    await requestRecoveryOtp(email.trim(), true);
+    await requestRecoveryOtp(email.trim());
   }
 
   async function handleVerifyOtp(event: FormEvent<HTMLFormElement>) {
@@ -105,13 +112,19 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
     setInfoMessage("");
 
     if (!configured) {
-      setErrorMessage("Authentication backend is not configured yet.");
+      setErrorMessage(
+        isFr
+          ? "L'authentification n'est pas encore configurée."
+          : "Authentication backend is not configured yet."
+      );
       return;
     }
 
     const trimmedEmail = email.trim();
     if (!isValidEmail(trimmedEmail)) {
-      setErrorMessage("Please enter a valid email address.");
+      setErrorMessage(
+        isFr ? "Veuillez saisir une adresse e-mail valide." : "Please enter a valid email address."
+      );
       setStep("email");
       return;
     }
@@ -119,7 +132,9 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
     const tokenCheck = validateOtpToken(otp, RECOVERY_OTP_LENGTH);
     if (!tokenCheck.valid) {
       setErrorMessage(
-        tokenCheck.message ?? "Please enter the complete 6-digit verification code."
+        isFr
+          ? "Veuillez saisir le code de vérification complet à 8 chiffres."
+          : tokenCheck.message ?? "Please enter the complete 8-digit verification code."
       );
       return;
     }
@@ -141,7 +156,8 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
       if (error || !data.session) {
         const mapped = mapSupabaseAuthError(
           error?.message ?? "Invalid recovery OTP.",
-          "recovery"
+          "recovery",
+          language
         );
         setErrorMessage(mapped.message);
         return;
@@ -150,7 +166,11 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
       router.push("/reset-password");
       router.refresh();
     } catch {
-      setErrorMessage("Network error while verifying recovery OTP. Please try again.");
+      setErrorMessage(
+        isFr
+          ? "Erreur réseau lors de la vérification du code OTP."
+          : "Network error while verifying recovery OTP. Please try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -163,7 +183,7 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
           <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-950">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
             <div>
-              <p className="font-semibold">Verification Code Sent</p>
+              <p className="font-semibold">{t("auth.otpSentTitle")}</p>
               <p className="mt-0.5 text-emerald-900">
                 {infoMessage} ({maskEmail(email.trim())})
               </p>
@@ -186,17 +206,17 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
           onChange={setOtp}
           disabled={submitting}
           length={RECOVERY_OTP_LENGTH}
-          label="6-Digit Recovery Code"
+          label={t("auth.recoveryOtpLabel")}
         />
 
         <Button type="submit" size="md" disabled={submitting}>
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Verifying OTP...</span>
+              <span>{t("auth.verifyingOtp")}</span>
             </>
           ) : (
-            <span>Submit OTP</span>
+            <span>{t("auth.submitOtp")}</span>
           )}
         </Button>
 
@@ -209,7 +229,9 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
           >
             <RefreshCw className={`h-3.5 w-3.5 ${submitting ? "animate-spin" : ""}`} aria-hidden="true" />
             <span>
-              {cooldown > 0 ? `Resend OTP in ${cooldown}s` : "Resend OTP"}
+              {cooldown > 0
+                ? t("auth.resendOtpCountdown").replace("{seconds}", String(cooldown))
+                : t("auth.resendOtp")}
             </span>
           </button>
 
@@ -224,7 +246,7 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
             }}
             className="text-xs font-semibold text-[#4A4958] hover:text-[#111018] disabled:opacity-50"
           >
-            Use a different email
+            {t("auth.useDifferentEmail")}
           </button>
         </div>
       </form>
@@ -244,11 +266,11 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
       ) : null}
 
       <Input
-        label="Registered Email Address"
+        label={t("auth.registeredEmailLabel")}
         name="email"
         type="email"
         autoComplete="email"
-        placeholder="you@company.com"
+        placeholder={t("auth.emailPlaceholder")}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
@@ -258,20 +280,20 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Sending OTP...</span>
+            <span>{t("auth.sendingOtp")}</span>
           </>
         ) : (
           <>
             <Mail className="h-4 w-4" aria-hidden="true" />
-            <span>Send OTP</span>
+            <span>{t("auth.sendOtp")}</span>
           </>
         )}
       </Button>
 
       <div className="pt-2 text-center text-xs text-[#4A4958]">
-        Remembered your password?{" "}
+        {t("auth.rememberedPassword")}{" "}
         <Link href="/login" className="font-semibold text-[#6D28D9] hover:underline">
-          Back to Login
+          {t("auth.backToLogin")}
         </Link>
       </div>
     </form>

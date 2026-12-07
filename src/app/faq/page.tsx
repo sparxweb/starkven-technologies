@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GrowthSection } from "@/components/marketing/GrowthSection";
+import { getServerTranslator } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
@@ -8,13 +9,15 @@ export const metadata: Metadata = {
     "Answers about STARKVEN pricing, Instagram ad budgets, domain ownership, hosting, revisions, delivery timelines, and automation limits.",
 };
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const { t } = await getServerTranslator();
+
   return (
     <>
       <PageHeader
-        eyebrow="FAQ"
-        title="Everything you need to know before starting."
-        description="Transparent answers on pricing, third-party advertising budgets, domains, hosting, revisions, and automation execution limits."
+        eyebrow={t("faq.eyebrow")}
+        title={t("faq.title")}
+        description={t("faq.desc")}
       />
       <GrowthSection showAllFaqs />
     </>

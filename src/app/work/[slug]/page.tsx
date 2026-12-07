@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { CONCEPT_PROJECTS } from "@/config/homepage";
+import { getLocalizedProjects } from "@/lib/i18n/catalog";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -53,35 +55,34 @@ export default async function WorkDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const currentIdx = CONCEPT_PROJECTS.findIndex((p) => p.slug === slug);
-  const project = CONCEPT_PROJECTS[currentIdx];
+  const { lang, t } = await getServerTranslator();
+  const projects = getLocalizedProjects(lang);
+  const currentIdx = projects.findIndex((p) => p.slug === slug);
+  const project = projects[currentIdx];
   if (!project) notFound();
 
-  const prevProject =
-    CONCEPT_PROJECTS[
-    (currentIdx - 1 + CONCEPT_PROJECTS.length) % CONCEPT_PROJECTS.length
-    ];
-  const nextProject =
-    CONCEPT_PROJECTS[(currentIdx + 1) % CONCEPT_PROJECTS.length];
-  const relatedProjects = CONCEPT_PROJECTS.filter((p) => p.slug !== project.slug).slice(
-    0,
-    3
-  );
+  const prevProject = projects[(currentIdx - 1 + projects.length) % projects.length];
+  const nextProject = projects[(currentIdx + 1) % projects.length];
+  const relatedProjects = projects.filter((p) => p.slug !== project.slug).slice(0, 3);
   const mappedImage = PROJECT_IMAGE_MAP[project.slug];
+
+  const localizedStatus =
+    project.statusLabel === "Internal Project"
+      ? t("work.statusInternalProject")
+      : t("work.statusConceptDemo");
 
   return (
     <>
       <PageHeader
-        eyebrow={`${project.statusLabel} · ${project.category}`}
+        eyebrow={`${localizedStatus} · ${project.category}`}
         title={project.title}
         description={project.description}
         backHref="/work"
-        backLabel="Back to Work"
+        backLabel={t("work.backToWork")}
       />
 
       <section className="bg-surface py-16 sm:py-24">
         <Container size="wide">
-          {/* Project-Specific Visual Preview */}
           <div className="mb-10 overflow-hidden rounded-3xl border border-border bg-bg shadow-[0_12px_36px_rgba(17,16,24,0.06)]">
             {project.slug === "restaurant-digital-presence" ? (
               <div className="min-h-[300px] sm:h-[380px]">
@@ -112,9 +113,9 @@ export default async function WorkDetailPage({
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-7">
               <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8">
-                <Badge variant="accent">{project.statusLabel}</Badge>
+                <Badge variant="accent">{localizedStatus}</Badge>
                 <p className="mt-4 font-mono text-xs uppercase tracking-wider text-text-muted">
-                  Target Business
+                  {t("work.targetBusiness")}
                 </p>
                 <p className="mt-1 font-heading text-base font-bold text-text-primary">
                   {project.targetBusiness}
@@ -123,7 +124,7 @@ export default async function WorkDetailPage({
 
               <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                  Problem
+                  {t("work.challenge")}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-text-secondary sm:text-base">
                   {project.problem}
@@ -132,7 +133,7 @@ export default async function WorkDetailPage({
 
               <div className="rounded-2xl border border-border bg-bg p-6 sm:p-8">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-text-primary">
-                  Strategy &amp; Implementation
+                  {t("work.strategy")} &amp; {t("work.implementation")}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-text-secondary sm:text-base">
                   {project.strategy} {project.implementation}
@@ -144,7 +145,7 @@ export default async function WorkDetailPage({
               <div className="space-y-6">
                 <div>
                   <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                    Key Features
+                    {t("work.keyFeatures")}
                   </p>
                   <ul className="mt-3 space-y-2.5">
                     {project.features.map((feat) => (
@@ -164,7 +165,7 @@ export default async function WorkDetailPage({
 
                 <div className="border-t border-border pt-5">
                   <p className="font-mono text-xs font-semibold uppercase tracking-wider text-text-muted">
-                    Technology Stack
+                    {t("work.techStack")}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {project.techApproach.map((tech) => (
@@ -181,14 +182,13 @@ export default async function WorkDetailPage({
 
               <div className="mt-8 border-t border-border pt-6">
                 <Button href="/contact" size="lg" className="w-full justify-center">
-                  <span>Discuss a Similar Project</span>
+                  <span>{t("work.requestSimilar")}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             </div>
           </div>
 
-          {/* Sequential Project-to-Project Navigation */}
           <div className="mt-12 grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
             <Link
               href={`/work/${prevProject.slug}`}
@@ -197,7 +197,7 @@ export default async function WorkDetailPage({
               <div>
                 <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-text-muted">
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Previous Project</span>
+                  <span>{t("common.previous")}</span>
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-text-primary group-hover:text-accent">
                   {prevProject.index} · {prevProject.title}
@@ -211,7 +211,7 @@ export default async function WorkDetailPage({
             >
               <div>
                 <p className="inline-flex items-center justify-end gap-1.5 font-mono text-[11px] uppercase tracking-wider text-text-muted">
-                  <span>Next Project</span>
+                  <span>{t("common.next")}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </p>
                 <p className="mt-1 font-display text-base font-bold text-text-primary group-hover:text-accent">
@@ -221,29 +221,34 @@ export default async function WorkDetailPage({
             </Link>
           </div>
 
-          {/* Related Projects */}
           <div className="mt-12 border-t border-border pt-10">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-              Related Concept &amp; Internal Projects
+              {t("work.eyebrow")}
             </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
-              {relatedProjects.map((rel) => (
-                <Link
-                  key={rel.slug}
-                  href={`/work/${rel.slug}`}
-                  className="group rounded-2xl border border-border bg-bg p-5 transition-colors hover:border-accent"
-                >
-                  <span className="font-mono text-xs font-bold text-accent">
-                    {rel.index} · {rel.statusLabel}
-                  </span>
-                  <h2 className="mt-2 font-display text-base font-bold text-text-primary group-hover:text-accent">
-                    {rel.title}
-                  </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                    {rel.description}
-                  </p>
-                </Link>
-              ))}
+              {relatedProjects.map((rel) => {
+                const relStatus =
+                  rel.statusLabel === "Internal Project"
+                    ? t("work.statusInternalProject")
+                    : t("work.statusConceptDemo");
+                return (
+                  <Link
+                    key={rel.slug}
+                    href={`/work/${rel.slug}`}
+                    className="group rounded-2xl border border-border bg-bg p-5 transition-colors hover:border-accent"
+                  >
+                    <span className="font-mono text-xs font-bold text-accent">
+                      {rel.index} · {relStatus}
+                    </span>
+                    <h2 className="mt-2 font-display text-base font-bold text-text-primary group-hover:text-accent">
+                      {rel.title}
+                    </h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                      {rel.description}
+                    </p>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </Container>

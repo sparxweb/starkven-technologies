@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ShieldCheck } from "lucide-react";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { Container } from "@/components/ui/Container";
 
 interface AuthShellProps {
@@ -14,7 +15,7 @@ interface AuthShellProps {
   children: ReactNode;
 }
 
-export function AuthShell({
+export async function AuthShell({
   badge,
   title,
   description,
@@ -24,6 +25,8 @@ export function AuthShell({
   invalidUrl = false,
   children,
 }: AuthShellProps) {
+  const { t } = await getServerTranslator();
+
   return (
     <section className="bg-[#FAF9FE] py-16 sm:py-24">
       <Container size="narrow">
@@ -33,7 +36,7 @@ export function AuthShell({
             className="inline-flex items-center gap-2 text-sm font-medium text-[#4A4958] transition-colors hover:text-[#111018]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to STARKVEN Website</span>
+            <span>{t("auth.backToWebsite")}</span>
           </Link>
         </div>
 

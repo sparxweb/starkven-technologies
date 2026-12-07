@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerTranslator } from "@/lib/i18n/server";
 import {
   isSupportedCountry,
   isSupportedCurrency,
@@ -24,13 +25,16 @@ export default async function PortalProfilePage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select(
-      "id, email, full_name, business_name, phone, website_url, country_code, country_name, preferred_language, preferred_currency, timezone, role"
-    )
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ t }, { data: profile, error: profileError }] = await Promise.all([
+    getServerTranslator(),
+    supabase
+      .from("profiles")
+      .select(
+        "id, email, full_name, business_name, phone, website_url, country_code, country_name, preferred_language, preferred_currency, timezone, role"
+      )
+      .eq("id", user.id)
+      .maybeSingle(),
+  ]);
 
   const initialCountry = isSupportedCountry(profile?.country_code)
     ? profile.country_code.toUpperCase()
@@ -64,13 +68,13 @@ export default async function PortalProfilePage() {
 
       <section className="rounded-2xl border border-[#E6E4F0] bg-white p-6 sm:p-8">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-          Account Details
+          {t("profile.accountEyebrow")}
         </p>
         <h1 className="mt-1 font-display text-2xl font-bold text-[#111018]">
-          Customer Profile
+          {t("profile.title")}
         </h1>
         <p className="mt-1 mb-6 text-sm text-[#4A4958]">
-          Keep your business details updated to pre-fill future project requests.
+          {t("profile.subtitle")}
         </p>
 
         <ProfileForm
@@ -87,14 +91,13 @@ export default async function PortalProfilePage() {
         className="rounded-2xl border border-[#E6E4F0] bg-white p-6 sm:p-8"
       >
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
-          Internationalisation
+          {t("profile.regionalEyebrow")}
         </p>
         <h2 className="mt-1 font-display text-xl font-bold text-[#111018] sm:text-2xl">
-          Regional &amp; Display Preferences
+          {t("profile.regionalTitle")}
         </h2>
         <p className="mt-1 mb-6 text-sm text-[#4A4958]">
-          Choose your country, website language, preferred quotation currency, and
-          timezone. Canonical STARKVEN prices remain stored in INR.
+          {t("profile.regionalSubtitle")}
         </p>
 
         <RegionalPreferencesForm
