@@ -13,11 +13,15 @@ import {
   lookupCustomerPreferredLanguage,
   sendProjectMilestoneNotificationEmail,
 } from "@/lib/email/quotations";
+import { isValidUuid, verifySameOriginRequest } from "@/lib/security/api-guards";
 
 export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const auth = await requireAdminContext();
   if (!auth.ok) {
     return NextResponse.json(
@@ -27,6 +31,9 @@ export async function POST(
   }
 
   const { id: projectId } = await context.params;
+  if (!isValidUuid(projectId)) {
+    return NextResponse.json({ ok: false, message: "Invalid project identifier." }, { status: 400 });
+  }
   const body = (await request.json().catch(() => ({}))) as {
     title?: string;
     description?: string;
@@ -114,7 +121,7 @@ export async function POST(
 
   if (msErr || !milestone) {
     return NextResponse.json(
-      { ok: false, message: msErr?.message || "Failed to create milestone." },
+      { ok: false, message: "Failed to create milestone." },
       { status: 500 }
     );
   }
@@ -128,7 +135,7 @@ export async function POST(
 
   let createdItems = [];
   if (cleanChecklist.length > 0) {
-    const { data: itemsData } = await auth.supabase
+    const { data: itemsData, error: itemsErr } = await auth.supabase
       .from("project_milestone_items")
       .insert(
         cleanChecklist.map((label, idx) => ({
@@ -141,6 +148,12 @@ export async function POST(
         }))
       )
       .select("*");
+    if (itemsErr) {
+      return NextResponse.json(
+        { ok: false, message: "Milestone saved, but failed adding checklist items." },
+        { status: 500 }
+      );
+    }
     createdItems = itemsData ?? [];
   }
 

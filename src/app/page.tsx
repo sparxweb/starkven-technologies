@@ -14,10 +14,11 @@ import { ContactSection } from "@/components/marketing/ContactSection";
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getServerLanguage();
   return buildPageMetadata({
-    title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
+    title: SITE_CONFIG.name,
     description: SITE_CONFIG.description,
     path: "/",
     lang,
+    absoluteTitle: true,
   });
 }
 

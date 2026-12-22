@@ -1,5 +1,15 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import fs from "node:fs";
+import path from "node:path";
+import QRCode from "qrcode";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import {
+  amountInrToWords,
+  buildReceiptVerificationPageUrl,
+  getCanonicalVerificationBaseUrl,
+} from "@/lib/payments/receipt-authenticity";
 import { SITE_CONFIG, STARKVEN_CONTACT_EMAIL } from "@/config/site";
+import type { SupportedLanguage } from "@/config/locale";
+import { maskPaymentReference } from "@/lib/payments/state-machine";
 
 export interface PdfLineItem {
   name: string;
@@ -32,11 +42,23 @@ export interface QuotationPdfInput {
   domainFeeInr?: number;
   hostingMonthlyInr?: number;
   items: PdfLineItem[];
+  lang?: SupportedLanguage;
   paymentInstructions?: {
     method?: string;
     instructions?: string;
     amountPayableInr?: number;
     deadline?: string | null;
+    version?: number;
+    details?: {
+      upiId?: string | null;
+      upiPayeeName?: string | null;
+      bankAccountName?: string | null;
+      bankAccountNumber?: string | null;
+      bankIfscCode?: string | null;
+      bankName?: string | null;
+      bankBranch?: string | null;
+      referenceNote?: string | null;
+    } | null;
   } | null;
 }
 
@@ -57,6 +79,9 @@ export interface InvoiceReceiptPdfInput {
   recurringMonthlyInr: number;
   taxInr: number;
   items: PdfLineItem[];
+  lang?: SupportedLanguage;
+  isPartial?: boolean;
+  remainingBalanceInr?: number;
 }
 
 const A4_WIDTH = 595.28;
@@ -86,7 +111,7 @@ function safeAscii(value: string | null | undefined): string {
     .replace(/[—–]/g, "-")
     .replace(/[“”]/g, '"')
     .replace(/[‘’]/g, "'")
-    .replace(/[^\x20-\x7E\n]/g, " ")
+    .replace(/[^\x20-\x7E\xA0-\xFF\n]/g, " ")
     .trim();
 }
 
@@ -114,18 +139,30 @@ function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): 
   return lines;
 }
 
-function formatBillingLabel(billingType: string): string {
+function formatBillingLabel(billingType: string, lang: SupportedLanguage = "en"): string {
+  const isFr = lang === "fr";
   switch (billingType) {
     case "monthly":
-      return "Monthly";
+      return isFr ? "Mensuel" : "Monthly";
     case "one_time":
-      return "One-time";
+      return isFr ? "Unique" : "One-time";
     case "per_item":
-      return "Per item";
+      return isFr ? "Unitaire" : "Per item";
     case "custom_quote":
-      return "Custom quote";
+      return isFr ? "Sur devis" : "Custom quote";
     default:
       return billingType;
+  }
+}
+
+async function embedBrandLogo(doc: PDFDocument): Promise<PDFImage | null> {
+  try {
+    const logoPath = path.join(process.cwd(), "public", "brand", "starkven-logo.png");
+    if (!fs.existsSync(logoPath)) return null;
+    const bytes = fs.readFileSync(logoPath);
+    return await doc.embedPng(bytes);
+  } catch {
+    return null;
   }
 }
 
@@ -133,14 +170,24 @@ class PdfWriter {
   doc: PDFDocument;
   fontRegular: PDFFont;
   fontBold: PDFFont;
+  lang: SupportedLanguage;
+  brandLogo: PDFImage | null;
   pages: PDFPage[] = [];
   page!: PDFPage;
   y = A4_HEIGHT - MARGIN;
 
-  constructor(doc: PDFDocument, fontRegular: PDFFont, fontBold: PDFFont) {
+  constructor(
+    doc: PDFDocument,
+    fontRegular: PDFFont,
+    fontBold: PDFFont,
+    lang: SupportedLanguage = "en",
+    brandLogo: PDFImage | null = null
+  ) {
     this.doc = doc;
     this.fontRegular = fontRegular;
     this.fontBold = fontBold;
+    this.lang = lang;
+    this.brandLogo = brandLogo;
     this.addPage();
   }
 
@@ -166,21 +213,50 @@ class PdfWriter {
       color: COLOR_DARK,
     });
 
-    this.page.drawText("STARKVEN TECHNOLOGIES", {
-      x: MARGIN + 16,
-      y: this.y - 20,
-      size: 14,
-      font: this.fontBold,
-      color: rgb(1, 1, 1),
-    });
-
-    this.page.drawText(`${SITE_CONFIG.tagline} | ${STARKVEN_CONTACT_EMAIL}`, {
-      x: MARGIN + 16,
-      y: this.y - 36,
-      size: 8.5,
-      font: this.fontRegular,
-      color: rgb(0.8, 0.76, 0.95),
-    });
+    if (this.brandLogo) {
+      this.page.drawRectangle({
+        x: MARGIN + 10,
+        y: this.y - 44,
+        width: 104,
+        height: 40,
+        color: rgb(1, 1, 1),
+      });
+      this.page.drawImage(this.brandLogo, {
+        x: MARGIN + 14,
+        y: this.y - 40,
+        width: 96,
+        height: 32,
+      });
+      this.page.drawText("STARKVEN TECHNOLOGIES", {
+        x: MARGIN + 124,
+        y: this.y - 20,
+        size: 11,
+        font: this.fontBold,
+        color: rgb(1, 1, 1),
+      });
+      this.page.drawText(`${SITE_CONFIG.tagline} | ${STARKVEN_CONTACT_EMAIL}`, {
+        x: MARGIN + 124,
+        y: this.y - 34,
+        size: 7.5,
+        font: this.fontRegular,
+        color: rgb(0.8, 0.76, 0.95),
+      });
+    } else {
+      this.page.drawText("STARKVEN TECHNOLOGIES", {
+        x: MARGIN + 16,
+        y: this.y - 20,
+        size: 14,
+        font: this.fontBold,
+        color: rgb(1, 1, 1),
+      });
+      this.page.drawText(`${SITE_CONFIG.tagline} | ${STARKVEN_CONTACT_EMAIL}`, {
+        x: MARGIN + 16,
+        y: this.y - 36,
+        size: 8.5,
+        font: this.fontRegular,
+        color: rgb(0.8, 0.76, 0.95),
+      });
+    }
 
     const titleWidth = this.fontBold.widthOfTextAtSize(title, 12);
     this.page.drawText(title, {
@@ -212,6 +288,7 @@ class PdfWriter {
   }
 
   drawTableHeader() {
+    const isFr = this.lang === "fr";
     this.page.drawRectangle({
       x: MARGIN,
       y: this.y - 20,
@@ -222,28 +299,28 @@ class PdfWriter {
       borderWidth: 0.75,
     });
 
-    this.page.drawText("SERVICE / ADD-ON", {
+    this.page.drawText(isFr ? "SERVICE / OPTION" : "SERVICE / ADD-ON", {
       x: MARGIN + 10,
       y: this.y - 13,
       size: 8,
       font: this.fontBold,
       color: COLOR_ACCENT,
     });
-    this.page.drawText("BILLING", {
+    this.page.drawText(isFr ? "TYPE" : "BILLING", {
       x: MARGIN + 265,
       y: this.y - 13,
       size: 8,
       font: this.fontBold,
       color: COLOR_ACCENT,
     });
-    this.page.drawText("QTY", {
+    this.page.drawText(isFr ? "QTÉ" : "QTY", {
       x: MARGIN + 345,
       y: this.y - 13,
       size: 8,
       font: this.fontBold,
       color: COLOR_ACCENT,
     });
-    this.page.drawText("UNIT", {
+    this.page.drawText(isFr ? "UNITAIRE" : "UNIT", {
       x: MARGIN + 390,
       y: this.y - 13,
       size: 8,
@@ -294,14 +371,17 @@ class PdfWriter {
 
     const rowMidY = this.y - 13;
     const isCustom = item.billingType === "custom_quote";
+    const isFr = this.lang === "fr";
+    const moLabel = isFr ? "/mois" : "/mo";
+    const quotedLabel = isFr ? "Sur devis" : "As quoted";
     const unitText = isCustom
-      ? "As quoted"
-      : `${fmtRs(item.unitPriceInr)}${item.billingType === "monthly" ? "/mo" : ""}`;
+      ? quotedLabel
+      : `${fmtRs(item.unitPriceInr)}${item.billingType === "monthly" ? moLabel : ""}`;
     const totalText = isCustom
-      ? "As quoted"
-      : `${fmtRs(item.lineTotalInr)}${item.billingType === "monthly" ? "/mo" : ""}`;
+      ? quotedLabel
+      : `${fmtRs(item.lineTotalInr)}${item.billingType === "monthly" ? moLabel : ""}`;
 
-    this.page.drawText(formatBillingLabel(item.billingType), {
+    this.page.drawText(formatBillingLabel(item.billingType, this.lang), {
       x: MARGIN + 265,
       y: rowMidY,
       size: 8.5,
@@ -355,7 +435,10 @@ class PdfWriter {
         font: this.fontRegular,
         color: COLOR_MUTED,
       });
-      const pageLabel = `Page ${idx + 1} of ${totalPages}`;
+      const pageLabel =
+        this.lang === "fr"
+          ? `Page ${idx + 1} sur ${totalPages}`
+          : `Page ${idx + 1} of ${totalPages}`;
       const w = this.fontRegular.widthOfTextAtSize(pageLabel, 8);
       p.drawText(pageLabel, {
         x: MARGIN + CONTENT_WIDTH - w,
@@ -374,7 +457,8 @@ export async function buildQuotationPdfBuffer(
   const doc = await PDFDocument.create();
   const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const w = new PdfWriter(doc, fontRegular, fontBold);
+  const brandLogo = await embedBrandLogo(doc);
+  const w = new PdfWriter(doc, fontRegular, fontBold, input.lang === "fr" ? "fr" : "en", brandLogo);
 
   const badge = `STATUS: ${safeAscii(input.paymentStatusLabel.toUpperCase())}`;
   w.drawHeader("QUOTATION", badge, false);
@@ -526,11 +610,14 @@ export async function buildQuotationPdfBuffer(
   }
 
   if (input.paymentInstructions?.instructions) {
-    const instrLines = wrapText(
-      `Payment Instructions (${input.paymentInstructions.method || "Manual Payment"}): ${input.paymentInstructions.instructions}`,
-      fontRegular,
-      8.5,
-      CONTENT_WIDTH
+    const pi = input.paymentInstructions;
+    const detailLines: string[] = [
+      "Payment Request (Google Form + Manual Verification):",
+      pi.instructions || "",
+      "Payments are subject to manual verification by STARKVEN Technologies before project start.",
+    ];
+    const instrLines = detailLines.flatMap((block) =>
+      wrapText(block, fontRegular, 8.5, CONTENT_WIDTH)
     );
     w.ensureSpace(instrLines.length * 12 + 18);
     for (const line of instrLines) {
@@ -540,7 +627,7 @@ export async function buildQuotationPdfBuffer(
   } else {
     w.ensureSpace(36);
     w.page.drawText(
-      "Notice: This is an UNPAID quotation, not a payment receipt. STARKVEN will send payment instructions separately.",
+      "Notice: This is an UNPAID quotation, not a payment receipt. STARKVEN will send Google Form payment instructions separately.",
       { x: MARGIN, y: w.y, size: 8.5, font: fontBold, color: COLOR_UNPAID }
     );
     w.y -= 14;
@@ -561,19 +648,26 @@ export async function buildInvoiceReceiptPdfBuffer(
   const doc = await PDFDocument.create();
   const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const w = new PdfWriter(doc, fontRegular, fontBold);
+  const brandLogo = await embedBrandLogo(doc);
+  const w = new PdfWriter(doc, fontRegular, fontBold, input.lang === "fr" ? "fr" : "en", brandLogo);
+  const isFr = input.lang === "fr";
+  const maskedRef = maskPaymentReference(input.paymentReference);
 
-  w.drawHeader("PAYMENT RECEIPT", "STATUS: PAID", true);
+  w.drawHeader(
+    isFr ? "RECU DE PAIEMENT" : "PAYMENT RECEIPT",
+    isFr ? "STATUT : PAYE" : "STATUS: PAID",
+    true
+  );
 
   const colRightX = MARGIN + 270;
-  w.page.drawText("RECEIVED FROM", {
+  w.page.drawText(isFr ? "RECU DE" : "RECEIVED FROM", {
     x: MARGIN,
     y: w.y,
     size: 8,
     font: fontBold,
     color: COLOR_ACCENT,
   });
-  w.page.drawText("RECEIPT DETAILS", {
+  w.page.drawText(isFr ? "DETAILS DU RECU" : "RECEIPT DETAILS", {
     x: colRightX,
     y: w.y,
     size: 8,
@@ -583,18 +677,18 @@ export async function buildInvoiceReceiptPdfBuffer(
   w.y -= 14;
 
   const leftLines = [
-    safeAscii(input.customerName || "Customer"),
+    safeAscii(input.customerName || (isFr ? "Client" : "Customer")),
     safeAscii(input.customerEmail),
-    input.businessName ? `Business: ${safeAscii(input.businessName)}` : "",
-    input.phone ? `Phone/WhatsApp: ${safeAscii(input.phone)}` : "",
+    input.businessName ? `${isFr ? "Entreprise" : "Business"}: ${safeAscii(input.businessName)}` : "",
+    input.phone ? `${isFr ? "Telephone/WhatsApp" : "Phone/WhatsApp"}: ${safeAscii(input.phone)}` : "",
   ].filter(Boolean);
 
   const rightLines = [
-    `Billing ID: ${safeAscii(input.billingId)}`,
-    `Quotation Ref: ${safeAscii(input.quoteRef)}`,
-    `Payment Date: ${safeAscii(input.paymentDate)}`,
-    `Method: ${safeAscii(input.paymentMethod || "Manual Transfer")}`,
-    input.paymentReference ? `Reference: ${safeAscii(input.paymentReference)}` : "",
+    `${isFr ? "ID Facturation" : "Billing ID"}: ${safeAscii(input.billingId)}`,
+    `${isFr ? "Ref. Devis" : "Quotation Ref"}: ${safeAscii(input.quoteRef)}`,
+    `${isFr ? "Date de paiement" : "Payment Date"}: ${safeAscii(input.paymentDate)}`,
+    `${isFr ? "Methode" : "Method"}: ${safeAscii(input.paymentMethod || "Manual Transfer")}`,
+    maskedRef ? `${isFr ? "Reference (masquee)" : "Reference (masked)"}: ${safeAscii(maskedRef)}` : "",
   ].filter(Boolean);
 
   const blockRows = Math.max(leftLines.length, rightLines.length);
@@ -640,9 +734,25 @@ export async function buildInvoiceReceiptPdfBuffer(
   });
 
   const pairs: Array<[string, string, boolean]> = [
-    ["VERIFIED AMOUNT RECEIVED", fmtRs(input.amountReceivedInr), true],
-    ["Future Recurring Monthly Service Charge (billed separately)", `${fmtRs(input.recurringMonthlyInr)}/mo`, false],
-    ["Payment Status", "PAID (Manually Verified by STARKVEN)", true],
+    [
+      isFr ? "MONTANT VERIFIE RECU (INR)" : "VERIFIED AMOUNT RECEIVED (INR)",
+      fmtRs(input.amountReceivedInr),
+      true,
+    ],
+    [
+      isFr
+        ? "Mensualite recurrente future (facturee separement)"
+        : "Future Recurring Monthly Charge (billed separately)",
+      `${fmtRs(input.recurringMonthlyInr)}/mo`,
+      false,
+    ],
+    [
+      isFr ? "Statut du paiement" : "Payment Status",
+      isFr
+        ? "PAYE (Verifie manuellement par STARKVEN)"
+        : "PAID (Independently Verified by STARKVEN)",
+      true,
+    ],
   ];
 
   let sy = w.y - 18;
@@ -667,10 +777,287 @@ export async function buildInvoiceReceiptPdfBuffer(
 
   w.y -= 88;
   w.page.drawText(
-    "This receipt confirms the verified amount received above. Future monthly retainers are billed separately and not automatically charged.",
+    safeAscii(
+      isFr
+        ? "Ce recu confirme uniquement le montant verifie ci-dessus. Les mensualites futures restent en attente et ne sont pas prelevees automatiquement."
+        : "This receipt confirms the verified payment amount above. Future monthly retainers remain separate and are not automatically charged."
+    ),
     { x: MARGIN, y: w.y, size: 8, font: fontRegular, color: COLOR_MUTED }
   );
 
   w.finalizeFooters(`STARKVEN Receipt ${safeAscii(input.billingId)} (${safeAscii(input.quoteRef)})`);
+  return doc.save();
+}
+
+export interface VerifiedPaymentReceiptPdfInput {
+  receiptNumber: string;
+  verificationId: string;
+  secretVerificationToken?: string | null;
+  verificationUrl?: string;
+  quoteRef: string;
+  packageName?: string | null;
+  generatedAtIso: string;
+  verifiedAtIso?: string | null;
+  customerName: string;
+  businessName?: string | null;
+  customerEmail?: string | null;
+  customerPhone?: string | null;
+  amountReceivedInr: number;
+  setupChargeInr?: number;
+  monthlyRecurringInr?: number;
+  oneTimeAddonsInr?: number;
+  previouslyVerifiedInr?: number;
+  totalQuotationInr?: number;
+  totalVerifiedToDateInr?: number;
+  outstandingBalanceInr?: number;
+  paymentStatusLabel?: string;
+  paymentDate: string;
+  paymentMethod: string;
+  paymentReference?: string | null;
+  payerName?: string | null;
+}
+
+export async function buildVerifiedPaymentReceiptPdfBuffer(
+  input: VerifiedPaymentReceiptPdfInput
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const brandLogo = await embedBrandLogo(doc);
+  const w = new PdfWriter(doc, fontRegular, fontBold, "en", brandLogo);
+
+  w.drawHeader("STARKVEN TECHNOLOGIES — PAYMENT RECEIPT", "STATUS: VERIFIED", true);
+
+  const canonicalSite = getCanonicalVerificationBaseUrl();
+  const generatedFormatted = new Date(input.generatedAtIso).toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  });
+
+  // Business + Receipt Metadata
+  const colRightX = MARGIN + 265;
+  w.page.drawText("ISSUED BY", { x: MARGIN, y: w.y, size: 8, font: fontBold, color: COLOR_ACCENT });
+  w.page.drawText("RECEIPT DETAILS", { x: colRightX, y: w.y, size: 8, font: fontBold, color: COLOR_ACCENT });
+  w.y -= 13;
+
+  const businessLines = [
+    SITE_CONFIG.name,
+    safeAscii(SITE_CONFIG.location),
+    `Email: ${STARKVEN_CONTACT_EMAIL}`,
+    `Website: ${canonicalSite}`,
+  ];
+  const receiptLines = [
+    `Receipt Number: ${safeAscii(input.receiptNumber)}`,
+    `Verification ID: ${safeAscii(input.verificationId)}`,
+    `Quotation Ref: ${safeAscii(input.quoteRef)}`,
+    `Generated: ${safeAscii(generatedFormatted)}`,
+    "Verification Status: VERIFIED",
+  ];
+
+  const topRows = Math.max(businessLines.length, receiptLines.length);
+  for (let i = 0; i < topRows; i++) {
+    if (businessLines[i]) {
+      w.page.drawText(businessLines[i], {
+        x: MARGIN,
+        y: w.y,
+        size: 8.5,
+        font: i === 0 ? fontBold : fontRegular,
+        color: COLOR_DARK,
+      });
+    }
+    if (receiptLines[i]) {
+      w.page.drawText(receiptLines[i], {
+        x: colRightX,
+        y: w.y,
+        size: 8.5,
+        font: i <= 1 ? fontBold : fontRegular,
+        color: i === 4 ? COLOR_PAID : COLOR_DARK,
+      });
+    }
+    w.y -= 12;
+  }
+
+  w.y -= 12;
+
+  // Customer + Payment Details Box
+  w.page.drawRectangle({
+    x: MARGIN,
+    y: w.y - 118,
+    width: CONTENT_WIDTH,
+    height: 124,
+    color: COLOR_BG_SOFT,
+    borderColor: COLOR_BORDER,
+    borderWidth: 0.75,
+  });
+
+  let boxY = w.y - 14;
+  w.page.drawText("CUSTOMER DETAILS", { x: MARGIN + 12, y: boxY, size: 8, font: fontBold, color: COLOR_ACCENT });
+  w.page.drawText("PAYMENT DETAILS", { x: colRightX, y: boxY, size: 8, font: fontBold, color: COLOR_ACCENT });
+  boxY -= 14;
+
+  const customerLines = [
+    `Name: ${safeAscii(input.customerName || "Customer")}`,
+    input.businessName ? `Business: ${safeAscii(input.businessName)}` : "",
+    input.customerEmail ? `Email: ${safeAscii(input.customerEmail)}` : "",
+    input.customerPhone ? `Phone: ${safeAscii(input.customerPhone)}` : "",
+    input.packageName ? `Package/Scope: ${safeAscii(input.packageName)}` : "",
+  ].filter(Boolean);
+
+  const maskedRef = maskPaymentReference(input.paymentReference);
+  const paymentLines = [
+    `Current Verified Payment: ${fmtRs(input.amountReceivedInr)}`,
+    `In Words: ${safeAscii(amountInrToWords(input.amountReceivedInr))}`,
+    `Payment Date: ${safeAscii(input.paymentDate)}`,
+    `Method / App: ${safeAscii(input.paymentMethod)}`,
+    maskedRef ? `Transaction Ref (masked): ${safeAscii(maskedRef)}` : "",
+    input.payerName ? `Payer Name: ${safeAscii(input.payerName)}` : "",
+  ].filter(Boolean);
+
+  const midRows = Math.max(customerLines.length, paymentLines.length);
+  for (let i = 0; i < midRows; i++) {
+    if (customerLines[i]) {
+      w.page.drawText(customerLines[i], { x: MARGIN + 12, y: boxY, size: 8.5, font: fontRegular, color: COLOR_DARK });
+    }
+    if (paymentLines[i]) {
+      w.page.drawText(paymentLines[i], {
+        x: colRightX,
+        y: boxY,
+        size: 8.5,
+        font: i === 0 ? fontBold : fontRegular,
+        color: i === 0 ? COLOR_PAID : COLOR_DARK,
+      });
+    }
+    boxY -= 14;
+  }
+
+  w.y -= 130;
+
+  // Financial Summary (Partial & Cumulative Balance Breakdown)
+  const totalQuote = Math.max(0, Number(input.totalQuotationInr ?? input.amountReceivedInr));
+  const prevVerified = Math.max(0, Number(input.previouslyVerifiedInr ?? 0));
+  const totalToDate = Math.max(
+    input.amountReceivedInr,
+    Number(input.totalVerifiedToDateInr ?? prevVerified + input.amountReceivedInr)
+  );
+  const outstanding = Math.max(0, Number(input.outstandingBalanceInr ?? Math.max(0, totalQuote - totalToDate)));
+  const statusLabel =
+    input.paymentStatusLabel || (outstanding > 0 ? "PARTIALLY PAID" : "FULLY PAID");
+
+  w.page.drawRectangle({
+    x: MARGIN,
+    y: w.y - 102,
+    width: CONTENT_WIDTH,
+    height: 106,
+    color: rgb(1, 1, 1),
+    borderColor: COLOR_BORDER,
+    borderWidth: 0.75,
+  });
+
+  const summaryRows: Array<[string, string, boolean]> = [
+    ["Total Quotation Amount (INR)", fmtRs(totalQuote), false],
+    ["Previously Verified", fmtRs(prevVerified), false],
+    ["Current Verified Payment", fmtRs(input.amountReceivedInr), true],
+    ["Total Amount Verified to Date", fmtRs(totalToDate), false],
+    ["Outstanding Balance", fmtRs(outstanding), true],
+    ["Payment Status", safeAscii(statusLabel), true],
+  ];
+  let sumY = w.y - 14;
+  for (const [label, val, bold] of summaryRows) {
+    w.page.drawText(label, {
+      x: MARGIN + 12,
+      y: sumY,
+      size: 8.5,
+      font: bold ? fontBold : fontRegular,
+      color: COLOR_DARK,
+    });
+    const vw = (bold ? fontBold : fontRegular).widthOfTextAtSize(val, 8.5);
+    w.page.drawText(val, {
+      x: MARGIN + CONTENT_WIDTH - vw - 12,
+      y: sumY,
+      size: 8.5,
+      font: bold ? fontBold : fontRegular,
+      color: label === "Payment Status" ? (outstanding > 0 ? COLOR_ACCENT : COLOR_PAID) : COLOR_DARK,
+    });
+    sumY -= 15;
+  }
+
+  w.y -= 114;
+
+  const nonSecretQrUrl =
+    input.verificationUrl || buildReceiptVerificationPageUrl(input.receiptNumber);
+  // Verification Section with embedded scannable QR code (non-secret URL only)
+  const qrBuffer = await QRCode.toBuffer(nonSecretQrUrl, {
+    errorCorrectionLevel: "M",
+    margin: 1,
+    width: 180,
+    color: { dark: "#111018", light: "#FFFFFF" },
+  });
+  const qrImage = await doc.embedPng(qrBuffer);
+
+  w.page.drawRectangle({
+    x: MARGIN,
+    y: w.y - 122,
+    width: CONTENT_WIDTH,
+    height: 126,
+    color: rgb(1, 1, 1),
+    borderColor: COLOR_ACCENT,
+    borderWidth: 1,
+  });
+
+  w.page.drawImage(qrImage, {
+    x: MARGIN + 14,
+    y: w.y - 108,
+    width: 92,
+    height: 92,
+  });
+
+  const vTextX = MARGIN + 120;
+  w.page.drawText("DOCUMENT AUTHENTICITY & VERIFICATION", {
+    x: vTextX,
+    y: w.y - 18,
+    size: 9,
+    font: fontBold,
+    color: COLOR_ACCENT,
+  });
+  w.page.drawText(
+    input.secretVerificationToken
+      ? `Secret Verification Token: ${safeAscii(input.secretVerificationToken)}`
+      : `Verification Ref: ${safeAscii(input.receiptNumber)}`,
+    {
+      x: vTextX,
+      y: w.y - 34,
+      size: 8.5,
+      font: fontBold,
+      color: COLOR_DARK,
+    }
+  );
+  w.page.drawText("Verify this receipt at /verify-receipt on the official STARKVEN website.", {
+    x: vTextX,
+    y: w.y - 50,
+    size: 8.5,
+    font: fontRegular,
+    color: COLOR_DARK,
+  });
+  w.page.drawText(safeAscii(nonSecretQrUrl), {
+    x: vTextX,
+    y: w.y - 64,
+    size: 7.5,
+    font: fontRegular,
+    color: COLOR_MUTED,
+  });
+  w.page.drawText(
+    "This document confirms the payment recorded by STARKVEN Technologies. It is not a tax invoice unless explicitly issued as one.",
+    {
+      x: vTextX,
+      y: w.y - 84,
+      size: 7.5,
+      font: fontRegular,
+      color: COLOR_PAID,
+    }
+  );
+
+  w.y -= 134;
+  w.finalizeFooters("Computer-generated payment receipt issued by STARKVEN Technologies.");
   return doc.save();
 }

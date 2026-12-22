@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, ShieldCheck } from "lucide-react";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { SITE_CONFIG } from "@/config/site";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Container } from "@/components/ui/Container";
 
 interface AuthShellProps {
@@ -30,7 +32,14 @@ export async function AuthShell({
   return (
     <section className="bg-[#FAF9FE] py-16 sm:py-24">
       <Container size="narrow">
-        <div className="mb-8">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <Link
+            href="/"
+            aria-label={SITE_CONFIG.name}
+            className="inline-flex items-center transition-opacity hover:opacity-85"
+          >
+            <BrandLogo size="sm" priority />
+          </Link>
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm font-medium text-[#4A4958] transition-colors hover:text-[#111018]"

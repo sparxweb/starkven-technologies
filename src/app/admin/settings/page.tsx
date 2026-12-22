@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { STARKVEN_CONTACT_EMAIL } from "@/config/site";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { AdminDomainVerificationCard } from "@/components/admin/AdminDomainVerificationCard";
+import { AdminEmailSettingsCard } from "@/components/admin/AdminEmailSettingsCard";
 import { AdminTranslationsPanel } from "@/components/admin/AdminTranslationsPanel";
+import { validateResendSenderConfig } from "@/lib/email/config-validator";
+import { resolveGooglePaymentFormUrl } from "@/lib/payments/google-form";
 
 export const metadata: Metadata = {
   title: "Admin Settings",
@@ -10,7 +14,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminSettingsPage() {
-  const { lang, t } = await getServerTranslator();
+  const [{ lang, t }, supabase] = await Promise.all([
+    getServerTranslator(),
+    createSupabaseServerClient(),
+  ]);
   const isFr = lang === "fr";
 
   const hasResendKey = Boolean(process.env.RESEND_API_KEY?.trim());
@@ -21,6 +28,28 @@ export default async function AdminSettingsPage() {
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
       process.env.SUPABASE_SECRET_KEY?.trim()
   );
+  const emailDiag = validateResendSenderConfig();
+
+  const [successRes, failureRes] = await Promise.all([
+    supabase
+      ? supabase
+          .from("email_delivery_logs")
+          .select("id, status, email_type, recipient_email, error_message, created_at")
+          .in("status", ["sent", "delivered"])
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    supabase
+      ? supabase
+          .from("email_delivery_logs")
+          .select("id, status, email_type, recipient_email, error_message, created_at")
+          .in("status", ["failed", "bounced", "skipped_unconfigured"])
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -50,6 +79,33 @@ export default async function AdminSettingsPage() {
           </p>
           <p>
             <strong>EMAIL_FROM:</strong> {emailFrom}
+          </p>
+          <p>
+            <strong>Resend Sender Readiness:</strong>{" "}
+            <span className={emailDiag.canSendToExternalCustomers ? "text-emerald-700 font-semibold" : "text-amber-800 font-semibold"}>
+              {emailDiag.summary}
+            </span>
+          </p>
+          <p>
+            <strong>RESEND_WEBHOOK_SECRET:</strong>{" "}
+            {emailDiag.webhookSecretConfigured
+              ? isFr ? "Configuré (Svix vérifié)" : "Configured (Svix HMAC verified)"
+              : isFr ? "Non configuré" : "Not configured"}
+          </p>
+          <p>
+            <strong>GOOGLE_PAYMENT_FORM_URL:</strong>{" "}
+            {(() => {
+              const gForm = resolveGooglePaymentFormUrl({ quoteRef: "" });
+              return gForm.configured ? (
+                <span className="text-emerald-700 font-semibold">
+                  Configured ({gForm.baseUrl})
+                </span>
+              ) : (
+                <span className="text-amber-800 font-semibold">
+                  Not configured — admins can supply the Google Form URL directly per quotation or set GOOGLE_PAYMENT_FORM_URL
+                </span>
+              );
+            })()}
           </p>
           <p>
             <strong>MANAGER_NOTIFICATION_EMAIL:</strong> {managerEmail}
@@ -105,6 +161,12 @@ export default async function AdminSettingsPage() {
           </ul>
         </div>
       </div>
+
+      <AdminEmailSettingsCard
+        diagnostics={emailDiag}
+        lastSuccess={successRes.data ?? null}
+        lastFailure={failureRes.data ?? null}
+      />
 
       <AdminDomainVerificationCard />
 

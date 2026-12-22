@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminContext } from "@/lib/auth/admin";
 import { verifyConfiguredDomains } from "@/lib/admin/domain-verification";
+import { verifySameOriginRequest } from "@/lib/security/api-guards";
 
 async function handleDomainCheck() {
   const auth = await requireAdminContext();
@@ -19,6 +20,9 @@ export async function GET() {
   return handleDomainCheck();
 }
 
-export async function POST() {
+export async function POST(request: Request) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   return handleDomainCheck();
 }

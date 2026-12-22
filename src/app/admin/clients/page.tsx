@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { formatInr } from "@/lib/billing/status";
 import { matchesSearchTerms, paginateItems } from "@/lib/admin/filters";
+import { sanitizeApiErrorMessage } from "@/lib/security/api-guards";
 
 export const metadata: Metadata = {
   title: "Admin Clients",
@@ -28,23 +30,27 @@ export default async function AdminClientsPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ lang, locale, t }, { data: profiles }, { data: quotations }, { data: invoices }] =
-    await Promise.all([
-      getServerTranslator(),
-      supabase
-        .from("profiles")
-        .select("id, email, full_name, business_name, role, created_at")
-        .order("created_at", { ascending: false })
-        .limit(500),
-      supabase
-        .from("quotation_requests")
-        .select("id, customer_id, status, payment_status, first_month_total_inr"),
-      supabase.from("invoices").select("customer_id, amount_received_inr"),
-    ]);
+  const [{ lang, locale, t }, profRes, quoteRes, invRes] = await Promise.all([
+    getServerTranslator(),
+    supabase
+      .from("profiles")
+      .select("id, email, full_name, business_name, role, created_at")
+      .order("created_at", { ascending: false })
+      .limit(500),
+    supabase
+      .from("quotation_requests")
+      .select("id, customer_id, status, payment_status, first_month_total_inr, total_verified_paid_inr"),
+    supabase.from("invoices").select("customer_id, amount_received_inr, status"),
+  ]);
+
+  const queryError = profRes.error || quoteRes.error || invRes.error;
+  const profiles = profRes.data ?? [];
+  const quotations = quoteRes.data ?? [];
+  const invoices = invRes.data ?? [];
 
   const isFr = lang === "fr";
   const quotesByCustomer = new Map<string, typeof quotations>();
-  for (const q of quotations ?? []) {
+  for (const q of quotations) {
     if (!q.customer_id) continue;
     const list = quotesByCustomer.get(q.customer_id) ?? [];
     list.push(q);
@@ -52,26 +58,35 @@ export default async function AdminClientsPage({
   }
 
   const paidByCustomer = new Map<string, number>();
-  for (const inv of invoices ?? []) {
+  for (const inv of invoices) {
     if (!inv.customer_id) continue;
+    if ((inv as { status?: string }).status === "refunded") continue;
     paidByCustomer.set(
       inv.customer_id,
       (paidByCustomer.get(inv.customer_id) ?? 0) + Number(inv.amount_received_inr || 0)
     );
   }
 
-  const filtered = (profiles ?? []).filter((p) => {
+  const filtered = profiles.filter((p) => {
     if (roleFilter !== "all" && String(p.role || "").toLowerCase() !== roleFilter) {
       return false;
     }
 
     const custQuotes = quotesByCustomer.get(p.id) ?? [];
     const activeCount = custQuotes.filter(
-      (q) => q.payment_status === "paid" || q.payment_status === "verified_paid" || q.status === "paid"
+      (q) =>
+        q.payment_status === "paid" ||
+        q.payment_status === "verified_paid" ||
+        q.payment_status === "partially_paid" ||
+        q.status === "paid"
     ).length;
     const unpaidCount = custQuotes.filter(
       (q) =>
         q.status !== "cancelled" &&
+        q.payment_status !== "cancelled" &&
+        q.payment_status !== "refunded" &&
+        q.status !== "REJECTED" &&
+        q.status !== "EXPIRED" &&
         q.payment_status !== "paid" &&
         q.payment_status !== "verified_paid" &&
         q.status !== "paid"
@@ -145,6 +160,25 @@ export default async function AdminClientsPage({
         </button>
       </form>
 
+      {queryError ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-5 text-xs text-red-900"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">
+              {isFr
+                ? "Impossible de charger la liste des clients depuis Supabase."
+                : "Unable to load client records from Supabase."}
+            </p>
+            <p className="mt-0.5 text-[11px]">
+              {sanitizeApiErrorMessage(queryError, "Verify table permissions and migrations.")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-5 overflow-x-auto">
         {pageItems.length === 0 ? (
           <p className="py-8 text-center text-sm text-[#4A4958]">
@@ -177,11 +211,18 @@ export default async function AdminClientsPage({
                   .filter(
                     (q) =>
                       q.status !== "cancelled" &&
+                      q.payment_status !== "cancelled" &&
+                      q.payment_status !== "refunded" &&
+                      q.status !== "REJECTED" &&
+                      q.status !== "EXPIRED" &&
                       q.payment_status !== "paid" &&
                       q.payment_status !== "verified_paid" &&
                       q.status !== "paid"
                   )
-                  .reduce((s, q) => s + Number(q.first_month_total_inr || 0), 0);
+                  .reduce((s, q) => {
+                    const verified = Number((q as { total_verified_paid_inr?: number }).total_verified_paid_inr || 0);
+                    return s + Math.max(0, Number(q.first_month_total_inr || 0) - verified);
+                  }, 0);
                 const paidSum = paidByCustomer.get(p.id) ?? 0;
 
                 return (

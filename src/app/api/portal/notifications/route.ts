@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
+import { verifySameOriginRequest } from "@/lib/security/api-guards";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -67,6 +68,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return NextResponse.json(

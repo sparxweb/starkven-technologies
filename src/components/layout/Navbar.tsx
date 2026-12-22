@@ -14,9 +14,8 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 import { AUTH_NAV_ITEMS, PRIMARY_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
 import {
-  COMPLETE_REVIEWED_LANGUAGES,
+  ACTIVE_UI_LANGUAGES,
   SUPPORTED_CURRENCIES,
-  SUPPORTED_LANGUAGES,
   type SupportedCurrency,
   type SupportedLanguage,
 } from "@/config/locale";
@@ -24,25 +23,9 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { Container } from "@/components/ui/Container";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { cn } from "@/lib/cn";
 import { MobileNavigation } from "./MobileNavigation";
-
-export function BrandMark() {
-  return (
-    <svg
-      width="26"
-      height="26"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect width="28" height="28" rx="7" fill="#F4F0FF" stroke="#D1CCE6" />
-      <path d="M7.5 19L13.2 9H19.4L13.7 19H7.5Z" fill="#6D28D9" />
-      <rect x="16.2" y="15.5" width="4.3" height="3.5" fill="#111018" />
-    </svg>
-  );
-}
 
 function getInitials(fullName: string, email: string): string {
   const source = fullName.trim() || email.trim();
@@ -120,12 +103,10 @@ export function Navbar() {
           <div className="flex h-16 items-center justify-between gap-2 sm:h-[74px]">
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2 text-[#111018] transition-opacity hover:opacity-80"
+              aria-label={SITE_CONFIG.name}
+              className="flex shrink-0 items-center transition-opacity hover:opacity-85"
             >
-              <BrandMark />
-              <span className="font-display text-sm font-bold tracking-[0.1em] uppercase">
-                {SITE_CONFIG.shortName}
-              </span>
+              <BrandLogo size="sm" priority />
             </Link>
 
             <nav aria-label="Primary navigation" className="hidden lg:block">
@@ -180,14 +161,7 @@ export function Navbar() {
                   onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
                   className="rounded-full border border-[#E6E4F0] bg-[#FAF9FE] px-2 py-1 font-mono text-[10px] font-semibold uppercase text-[#4A4958] focus:border-[#6D28D9] focus:outline-none cursor-pointer"
                 >
-                  {COMPLETE_REVIEWED_LANGUAGES.map((l) => (
-                    <option key={l.code} value={l.code}>
-                      {l.code.toUpperCase()} — {l.nativeLabel}
-                    </option>
-                  ))}
-                  {SUPPORTED_LANGUAGES.filter(
-                    (l) => l.translationStatus !== "complete_reviewed"
-                  ).map((l) => (
+                  {ACTIVE_UI_LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
                       {l.code.toUpperCase()} — {l.nativeLabel}
                       {l.dir === "rtl" ? " [RTL]" : ""}

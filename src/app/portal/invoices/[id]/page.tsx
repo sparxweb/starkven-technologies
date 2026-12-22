@@ -5,6 +5,8 @@ import { ArrowLeft, FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatInr } from "@/lib/billing/status";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { maskPaymentReference } from "@/lib/payments/state-machine";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 export const metadata: Metadata = {
   title: "Paid Receipt",
@@ -64,7 +66,8 @@ export default async function PortalInvoiceDetailPage({
 
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E6E4F0] pb-4">
-          <div>
+          <div className="space-y-2">
+            <BrandLogo size="xs" />
             <p className="font-mono text-xs font-bold text-emerald-700">
               {t("portal.billingIdPrefix")}: {inv.billing_id}
             </p>
@@ -104,7 +107,9 @@ export default async function PortalInvoiceDetailPage({
             </p>
             <p className="text-[#4A4958]">{t("portal.methodLabel")}: {inv.payment_method}</p>
             {inv.payment_reference ? (
-              <p className="text-[#4A4958]">{t("portal.referenceLabel")}: {inv.payment_reference}</p>
+              <p className="text-[#4A4958]">
+                {t("portal.referenceLabel")}: {maskPaymentReference(inv.payment_reference)}
+              </p>
             ) : null}
             <p className="text-[#4A4958]">
               {t("portal.futureRecurringMonthly")}:{" "}

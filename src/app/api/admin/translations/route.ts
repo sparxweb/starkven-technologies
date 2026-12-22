@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdminContext } from "@/lib/auth/admin";
 import { isSupportedLanguage } from "@/config/locale";
 import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
+import { verifySameOriginRequest } from "@/lib/security/api-guards";
 
 const VALID_STATUSES = new Set([
   "complete_reviewed",
@@ -50,6 +51,9 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const auth = await requireAdminContext();
   if (!auth.ok) {
     return NextResponse.json(

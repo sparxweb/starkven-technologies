@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import { buildInvoiceReceiptPdfBuffer } from "@/lib/pdf/documents";
 import { evaluateInvoicePdfAccess } from "@/lib/billing/invoice-access";
+import { lookupCustomerPreferredLanguage } from "@/lib/email/quotations";
 
 export const runtime = "nodejs";
 
@@ -78,8 +79,18 @@ export async function GET(
     project?: Record<string, string>;
   };
 
+  const url = new URL(_request.url);
+  const queryLang = url.searchParams.get("lang");
+  const resolvedLang =
+    queryLang === "fr"
+      ? "fr"
+      : queryLang === "en"
+        ? "en"
+        : await lookupCustomerPreferredLanguage(supabase, invoice.customer_id);
+
   const rawItems = Array.isArray(invoice.invoice_items) ? invoice.invoice_items : [];
   const pdfBytes = await buildInvoiceReceiptPdfBuffer({
+    lang: resolvedLang,
     billingId: invoice.billing_id,
     quoteRef: invoice.quote_ref,
     issuedAt: invoice.issued_at,

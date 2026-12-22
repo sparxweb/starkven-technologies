@@ -30,6 +30,8 @@ import {
   CONFIGURATOR_CATEGORIES,
   type ConfiguratorCategoryId,
 } from "@/config/configurator";
+import * as arCat from "./catalog-ar";
+import * as urCat from "./catalog-ur";
 
 const FR_SERVICES: Record<string, Partial<ServiceDivisionDetail>> = {
   "web-development": {
@@ -670,46 +672,53 @@ const FR_FAQS: FaqItem[] = [
 ];
 
 export function getLocalizedServices(lang: SupportedLanguage): ServiceDivisionDetail[] {
-  if (lang !== "fr") return SERVICE_DIVISIONS;
+  const map = lang === "fr" ? FR_SERVICES : lang === "ar" ? arCat.AR_SERVICES : lang === "ur" ? urCat.UR_SERVICES : null;
+  if (!map) return SERVICE_DIVISIONS;
   return SERVICE_DIVISIONS.map((s) => ({
     ...s,
-    ...(FR_SERVICES[s.id] ?? {}),
+    ...(map[s.id] ?? {}),
   }));
 }
 
 export function getLocalizedProjects(lang: SupportedLanguage): ConceptProject[] {
-  if (lang !== "fr") return CONCEPT_PROJECTS;
+  const map = lang === "fr" ? FR_PROJECTS : lang === "ar" ? arCat.AR_PROJECTS : lang === "ur" ? urCat.UR_PROJECTS : null;
+  if (!map) return CONCEPT_PROJECTS;
   return CONCEPT_PROJECTS.map((p) => ({
     ...p,
-    ...(FR_PROJECTS[p.slug] ?? {}),
+    ...(map[p.slug] ?? {}),
   }));
 }
 
 export function getLocalizedInsights(lang: SupportedLanguage): InsightArticle[] {
-  if (lang !== "fr") return INSIGHT_ARTICLES;
+  const map = lang === "fr" ? FR_INSIGHTS : lang === "ar" ? arCat.AR_INSIGHTS : lang === "ur" ? urCat.UR_INSIGHTS : null;
+  if (!map) return INSIGHT_ARTICLES;
   return INSIGHT_ARTICLES.map((a) => ({
     ...a,
-    ...(FR_INSIGHTS[a.slug] ?? {}),
+    ...(map[a.slug] ?? {}),
   }));
 }
 
 export function getLocalizedPackages(lang: SupportedLanguage): AgencyPackage[] {
-  if (lang !== "fr") return AGENCY_PACKAGES;
+  const map = lang === "fr" ? FR_PACKAGES : lang === "ar" ? arCat.AR_PACKAGES : lang === "ur" ? urCat.UR_PACKAGES : null;
+  if (!map) return AGENCY_PACKAGES;
   return AGENCY_PACKAGES.map((pkg) => ({
     ...pkg,
-    ...(FR_PACKAGES[pkg.id] ?? {}),
+    ...(map[pkg.id] ?? {}),
   }));
 }
 
 export function getLocalizedAddons(lang: SupportedLanguage): CustomAddonOption[] {
-  if (lang !== "fr") return [...CUSTOM_ADDONS];
+  const map = lang === "fr" ? FR_ADDONS : lang === "ar" ? arCat.AR_ADDONS : lang === "ur" ? urCat.UR_ADDONS : null;
+  if (!map) return [...CUSTOM_ADDONS];
   return CUSTOM_ADDONS.map((addon) => ({
     ...addon,
-    ...(FR_ADDONS[addon.key] ?? {}),
+    ...(map[addon.key] ?? {}),
   }));
 }
 
 export function getLocalizedDisclosures(lang: SupportedLanguage): string[] {
+  if (lang === "ar") return arCat.AR_DISCLOSURES;
+  if (lang === "ur") return urCat.UR_DISCLOSURES;
   if (lang !== "fr") return PRICING_DISCLOSURES;
   return [
     "Les frais de mise en place sont réglés une seule fois ; les frais mensuels de service sont récurrents chaque mois.",
@@ -723,6 +732,8 @@ export function getLocalizedDisclosures(lang: SupportedLanguage): string[] {
 }
 
 export function getLocalizedContentPolicy(lang: SupportedLanguage) {
+  if (lang === "ar") return { ...CONTENT_POLICY_NOTES, ...arCat.AR_CONTENT_POLICY };
+  if (lang === "ur") return { ...CONTENT_POLICY_NOTES, ...urCat.UR_CONTENT_POLICY };
   if (lang !== "fr") return CONTENT_POLICY_NOTES;
   return {
     ...CONTENT_POLICY_NOTES,
@@ -736,19 +747,31 @@ export function getLocalizedContentPolicy(lang: SupportedLanguage) {
 }
 
 export function getLocalizedGrowthBenefits(lang: SupportedLanguage): GrowthBenefit[] {
-  return lang === "fr" ? FR_GROWTH_BENEFITS : GROWTH_BENEFITS;
+  if (lang === "fr") return FR_GROWTH_BENEFITS;
+  if (lang === "ar") return arCat.AR_GROWTH_BENEFITS;
+  if (lang === "ur") return urCat.UR_GROWTH_BENEFITS;
+  return GROWTH_BENEFITS;
 }
 
 export function getLocalizedIndustries(lang: SupportedLanguage): IndustryCase[] {
-  return lang === "fr" ? FR_INDUSTRIES : INDUSTRIES_SERVED;
+  if (lang === "fr") return FR_INDUSTRIES;
+  if (lang === "ar") return arCat.AR_INDUSTRIES;
+  if (lang === "ur") return urCat.UR_INDUSTRIES;
+  return INDUSTRIES_SERVED;
 }
 
 export function getLocalizedHowWeWorkSteps(lang: SupportedLanguage): ProcessStage[] {
-  return lang === "fr" ? FR_STEPS : HOW_WE_WORK_STEPS;
+  if (lang === "fr") return FR_STEPS;
+  if (lang === "ar") return arCat.AR_STEPS;
+  if (lang === "ur") return urCat.UR_STEPS;
+  return HOW_WE_WORK_STEPS;
 }
 
 export function getLocalizedFaqs(lang: SupportedLanguage): FaqItem[] {
-  return lang === "fr" ? FR_FAQS : AGENCY_FAQS;
+  if (lang === "fr") return FR_FAQS;
+  if (lang === "ar") return arCat.AR_FAQS;
+  if (lang === "ur") return urCat.UR_FAQS;
+  return AGENCY_FAQS;
 }
 
 export function getLocalizedConfiguratorCategories(lang: SupportedLanguage): ReadonlyArray<{
@@ -756,6 +779,8 @@ export function getLocalizedConfiguratorCategories(lang: SupportedLanguage): Rea
   label: string;
   description: string;
 }> {
+  if (lang === "ar") return arCat.AR_CONFIGURATOR_CATEGORIES;
+  if (lang === "ur") return urCat.UR_CONFIGURATOR_CATEGORIES;
   if (lang !== "fr") return CONFIGURATOR_CATEGORIES;
   return [
     {
@@ -780,6 +805,8 @@ export function getLocalizedConfiguratorCategories(lang: SupportedLanguage): Rea
 }
 
 export function getLocalizedAdBudgetTiers(lang: SupportedLanguage) {
+  if (lang === "ar") return arCat.AR_AD_TIERS;
+  if (lang === "ur") return urCat.UR_AD_TIERS;
   if (lang !== "fr") return AD_BUDGET_TIERS;
   return [
     { label: "Aucun budget pub pour l'instant", amountInr: 0, note: "Organique & fondations uniquement" },

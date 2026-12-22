@@ -61,8 +61,7 @@ export default async function PortalProfilePage() {
           role="alert"
           className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-900"
         >
-          Unable to load profile from Supabase ({profileError.code ?? "ERROR"}:{" "}
-          {profileError.message}).
+          Unable to load profile details right now. Refresh or contact STARKVEN support if this persists.
         </div>
       ) : null}
 

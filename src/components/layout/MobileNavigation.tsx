@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ArrowUpRight, LayoutDashboard, LogOut, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  ACTIVE_UI_LANGUAGES,
   SUPPORTED_CURRENCIES,
-  SUPPORTED_LANGUAGES,
   type SupportedCurrency,
   type SupportedLanguage,
 } from "@/config/locale";
@@ -15,6 +15,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/Button";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { cn } from "@/lib/cn";
 
 const MOBILE_NAV_KEY_MAP: Record<string, TranslationKey> = {
@@ -80,9 +81,14 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
             className="relative z-10 mx-4 mt-4 max-h-[90vh] overflow-y-auto rounded-2xl border border-[#E6E4F0] bg-white p-6 text-[#111018] shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-[#E6E4F0] pb-4">
-              <span className="font-display text-sm font-bold tracking-[0.12em] uppercase">
-                {SITE_CONFIG.shortName}
-              </span>
+              <Link
+                href="/"
+                onClick={onClose}
+                aria-label={SITE_CONFIG.name}
+                className="inline-flex items-center transition-opacity hover:opacity-85"
+              >
+                <BrandLogo size="sm" />
+              </Link>
               <button
                 type="button"
                 onClick={onClose}
@@ -124,7 +130,7 @@ export function MobileNavigation({ open, pathname, onClose }: MobileNavigationPr
                 onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
                 className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-3 py-2 font-mono text-xs font-semibold uppercase text-[#111018]"
               >
-                {SUPPORTED_LANGUAGES.map((l) => (
+                {ACTIVE_UI_LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
                     {l.code.toUpperCase()} · {l.nativeLabel}
                     {l.dir === "rtl" ? " [RTL]" : ""}

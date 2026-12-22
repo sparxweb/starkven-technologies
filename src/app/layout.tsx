@@ -24,6 +24,7 @@ import {
 } from "@/lib/seo";
 import { getInrExchangeRates } from "@/lib/currency/exchange-rates";
 import { translate } from "@/lib/i18n/dictionaries";
+import { getServerLanguage } from "@/lib/i18n/server";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { AuthProvider, type AuthUserSummary } from "@/components/auth/AuthProvider";
 import {
@@ -34,29 +35,40 @@ import { IntroPreloader } from "@/components/layout/IntroPreloader";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { TranslationCoverageBanner } from "@/components/i18n/TranslationCoverageBanner";
+import { RootChrome } from "@/components/layout/RootChrome";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
-    template: `%s | ${SITE_CONFIG.name}`,
-  },
-  description: SITE_CONFIG.description,
-  alternates: {
-    canonical: getSiteUrl(),
-  },
-  openGraph: {
-    title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
-    description: SITE_CONFIG.description,
-    url: getSiteUrl(),
-    siteName: SITE_CONFIG.name,
-    locale: "en_IN",
-    type: "website",
-  },
+const OG_LOCALE_BY_LANG: Record<string, string> = {
+  fr: "fr_FR",
+  ar: "ar_AE",
+  ur: "ur_PK",
+  en: "en_IN",
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getServerLanguage();
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: {
+      default: SITE_CONFIG.name,
+      template: `%s | ${SITE_CONFIG.name}`,
+    },
+    description: SITE_CONFIG.description,
+    alternates: {
+      canonical: getSiteUrl(),
+    },
+    openGraph: {
+      title: SITE_CONFIG.name,
+      description: SITE_CONFIG.description,
+      url: getSiteUrl(),
+      siteName: SITE_CONFIG.name,
+      locale: OG_LOCALE_BY_LANG[lang] ?? "en_IN",
+      type: "website",
+    },
+  };
+}
 
 const THEME_INIT_SCRIPT = `
 (function() {
@@ -178,13 +190,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               initialPreferences={initialPreferences}
               initialRates={initialRates}
             >
-              <IntroPreloader />
-              <Navbar />
-              <TranslationCoverageBanner />
-              <main id="main-content" className="flex-1">
+              <RootChrome
+                preloader={<IntroPreloader />}
+                navbar={<Navbar />}
+                banner={<TranslationCoverageBanner />}
+                footer={<Footer />}
+              >
                 {children}
-              </main>
-              <Footer />
+              </RootChrome>
             </PreferencesProvider>
           </AuthProvider>
         </ThemeProvider>

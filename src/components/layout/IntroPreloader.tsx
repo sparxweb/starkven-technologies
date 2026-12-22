@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { SITE_CONFIG } from "@/config/site";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 const emptySubscribe = () => () => { };
 
@@ -49,19 +49,16 @@ export function IntroPreloader() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22 }}
-            className="flex items-center gap-3"
+            className="flex items-center justify-center"
           >
-            <span className="h-3 w-3 rounded-xs bg-[#F04432]" />
-            <span className="font-display text-xl font-bold tracking-[0.18em] uppercase">
-              {SITE_CONFIG.shortName}
-            </span>
+            <BrandLogo size="md" priority />
           </motion.div>
-          <div className="mt-4 h-0.5 w-36 overflow-hidden rounded-full bg-[#2A2A2A]">
+          <div className="mt-4 h-0.5 w-36 overflow-hidden rounded-full bg-[#E6E4F0]">
             <motion.div
               initial={{ x: "-100%" }}
               animate={{ x: "0%" }}
               transition={{ duration: 0.48, ease: "easeInOut" }}
-              className="h-full w-full bg-[#F04432]"
+              className="h-full w-full bg-[#6D28D9]"
             />
           </div>
         </motion.div>

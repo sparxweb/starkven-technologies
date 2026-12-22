@@ -102,6 +102,18 @@ export function AdminMilestonesManager({
   const [projSummary, setProjSummary] = useState(initialProject?.customer_summary ?? "");
   const [internalNoteDraft, setInternalNoteDraft] = useState("");
 
+  const projectSyncKey = initialProject
+    ? `${initialProject.id}:${initialProject.status}:${initialProject.start_date ?? ""}:${initialProject.target_end_date ?? ""}:${initialProject.customer_summary ?? ""}`
+    : "none";
+  const [prevProjectSyncKey, setPrevProjectSyncKey] = useState(projectSyncKey);
+  if (projectSyncKey !== prevProjectSyncKey) {
+    setPrevProjectSyncKey(projectSyncKey);
+    setProjStatus(initialProject?.status ?? "not_started");
+    setProjStart(initialProject?.start_date ?? "");
+    setProjTargetEnd(initialProject?.target_end_date ?? "");
+    setProjSummary(initialProject?.customer_summary ?? "");
+  }
+
   // Add Milestone form state
   const [msTitle, setMsTitle] = useState("");
   const [msDesc, setMsDesc] = useState("");

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileDown } from "lucide-react";
+import { AlertTriangle, FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { formatInr } from "@/lib/billing/status";
 import { matchesSearchTerms, paginateItems } from "@/lib/admin/filters";
+import { matchesPaymentMethodFilter } from "@/lib/admin/queries";
+import { maskPaymentReference } from "@/lib/payments/state-machine";
+import { sanitizeApiErrorMessage } from "@/lib/security/api-guards";
 import { AdminResendReceiptButton } from "@/components/admin/AdminResendReceiptButton";
 
 export const metadata: Metadata = {
@@ -29,7 +32,7 @@ export default async function AdminInvoicesPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ lang, locale, t }, { data: invoices }] = await Promise.all([
+  const [{ lang, locale, t }, invRes] = await Promise.all([
     getServerTranslator(),
     supabase
       .from("invoices")
@@ -39,16 +42,14 @@ export default async function AdminInvoicesPage({
   ]);
 
   const isFr = lang === "fr";
+  const invoices = invRes.data ?? [];
 
-  const filtered = (invoices ?? []).filter((inv) => {
+  const filtered = invoices.filter((inv) => {
     const snap = (inv.client_snapshot_json ?? {}) as {
       contact?: { full_name?: string; email?: string };
     };
 
-    if (
-      methodFilter !== "all" &&
-      String(inv.payment_method || "").toLowerCase() !== methodFilter
-    ) {
+    if (!matchesPaymentMethodFilter(inv.payment_method, methodFilter)) {
       return false;
     }
 
@@ -125,21 +126,54 @@ export default async function AdminInvoicesPage({
         </button>
       </form>
 
+      {invRes.error ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-5 text-xs text-red-900"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">
+              {isFr
+                ? "Impossible de charger les factures depuis Supabase."
+                : "Unable to load invoices from Supabase."}
+            </p>
+            <p className="mt-0.5 text-[11px]">
+              {sanitizeApiErrorMessage(invRes.error, "Verify table permissions and migrations.")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {pageItems.length > 0 ? (
         <div className="space-y-3">
           {pageItems.map((inv) => {
             const snap = (inv.client_snapshot_json ?? {}) as {
               contact?: { full_name?: string; email?: string };
             };
+            const invStatus = String(inv.status || "paid").toLowerCase();
             return (
               <article
                 key={inv.id}
                 className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E6E4F0] bg-white p-5"
               >
                 <div className="space-y-1">
-                  <p className="font-mono text-xs font-bold text-emerald-700">
-                    {inv.billing_id} · {inv.quote_ref}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p
+                      className={`font-mono text-xs font-bold ${
+                        invStatus === "refunded" || invStatus === "cancelled"
+                          ? "text-slate-700"
+                          : "text-emerald-700"
+                      }`}
+                    >
+                      {inv.billing_id} · {inv.quote_ref}
+                    </p>
+                    {invStatus !== "paid" ? (
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-slate-800">
+                        {invStatus}
+                      </span>
+                    ) : null}
+                  </div>
                   <p className="font-semibold text-sm text-[#111018]">
                     {snap.contact?.full_name || (isFr ? "Client" : "Customer")} ({snap.contact?.email || "—"})
                   </p>
@@ -148,7 +182,9 @@ export default async function AdminInvoicesPage({
                     <strong>{formatInr(inv.amount_received_inr, locale)}</strong> · Date:{" "}
                     {new Date(inv.payment_date).toLocaleDateString(locale)} · {t("admin.thMethod")}:{" "}
                     {inv.payment_method}
-                    {inv.payment_reference ? ` · ${t("admin.thReference")}: ${inv.payment_reference}` : ""}
+                    {inv.payment_reference
+                      ? ` · ${t("admin.thReference")}: ${maskPaymentReference(inv.payment_reference)}`
+                      : ""}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-start gap-2">

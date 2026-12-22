@@ -1,3 +1,5 @@
+import { maskPaymentReference } from "@/lib/payments/state-machine";
+
 export interface PaymentCsvRowInput {
   paymentReference: string;
   billingId: string;
@@ -49,7 +51,7 @@ export function buildPaymentsCsv(rows: ReadonlyArray<PaymentCsvRowInput>): strin
   for (const row of rows) {
     lines.push(
       [
-        row.paymentReference || "",
+        maskPaymentReference(row.paymentReference) || "",
         row.billingId || "",
         row.quotationRef || "",
         row.customerName || "",

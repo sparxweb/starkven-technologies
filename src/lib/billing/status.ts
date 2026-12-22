@@ -20,13 +20,51 @@ export function getPaymentStatusDisplay(
   const st = (status || "").toLowerCase();
   const ps = (paymentStatus || "").toLowerCase();
 
+  if (ps === "refunded" || st === "refunded") {
+    return {
+      label:
+        lang === "fr"
+          ? "REMBOURSÉ"
+          : lang === "ar"
+            ? "مسترد"
+            : lang === "ur"
+              ? "واپس شدہ"
+              : "REFUNDED",
+      tone: "cancelled",
+    };
+  }
   if (ps === "paid" || ps === "verified_paid" || st === "paid") {
     return { label: translate(lang, "portal.statusPaid"), tone: "paid" };
+  }
+  if (ps === "partially_paid") {
+    return {
+      label:
+        lang === "fr"
+          ? "PARTIELLEMENT PAYÉ"
+          : lang === "ar"
+            ? "مدفوع جزئياً"
+            : lang === "ur"
+              ? "جزوی ادا شدہ"
+              : "PARTIALLY PAID",
+      tone: "instructions",
+    };
+  }
+  if (ps === "payment_reported" || ps === "awaiting_admin_verification") {
+    return {
+      label: translate(lang, "payment.statusAwaitingVerification"),
+      tone: "instructions",
+    };
+  }
+  if (ps === "payment_rejected") {
+    return {
+      label: translate(lang, "payment.statusRejected"),
+      tone: "cancelled",
+    };
   }
   if (ps === "cancelled" || st === "cancelled" || st === "rejected") {
     return { label: translate(lang, "portal.statusCancelled"), tone: "cancelled" };
   }
-  if (st === "payment_instructions_sent") {
+  if (ps === "instructions_sent" || st === "payment_instructions_sent") {
     return { label: translate(lang, "portal.statusInstructionsSent"), tone: "instructions" };
   }
   return { label: translate(lang, "portal.statusUnpaid"), tone: "unpaid" };

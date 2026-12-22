@@ -36,11 +36,13 @@ export async function updateSession(request: NextRequest) {
 
   let supabaseResponse = createBaseResponse();
   const isPortalRoute = effectivePath.startsWith("/portal");
+  const isAdminRoute = effectivePath.startsWith("/admin");
+  const isProtectedRoute = isPortalRoute || isAdminRoute;
 
   const { url, anonKey, configured } = getSupabasePublicConfig();
 
   if (!configured) {
-    if (isPortalRoute) {
+    if (isProtectedRoute) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
       loginUrl.search = "";
@@ -83,7 +85,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(targetUrl);
   }
 
-  if (isPortalRoute && !user) {
+  if (isProtectedRoute && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
@@ -94,7 +96,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isPortalRoute && user && !isEmailVerifiedUser(user)) {
+  if (isProtectedRoute && user && !isEmailVerifiedUser(user)) {
     const verifyUrl = request.nextUrl.clone();
     verifyUrl.pathname = "/verify-email";
     verifyUrl.search = "";

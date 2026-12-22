@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getServerTranslator } from "@/lib/i18n/server";
 import {
@@ -7,6 +8,7 @@ import {
   getPaymentStatusDisplay,
   getStatusBadgeClasses,
 } from "@/lib/billing/status";
+import { sanitizeApiErrorMessage } from "@/lib/security/api-guards";
 
 export const metadata: Metadata = {
   title: "Admin Overview",
@@ -17,7 +19,7 @@ export default async function AdminOverviewPage() {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ lang, locale, t }, { data: quotations }, { data: payments }, { data: invoices }] =
+  const [{ lang, locale, t }, quotesRes, totalCountRes, paymentsRes, invoicesRes] =
     await Promise.all([
       getServerTranslator(),
       supabase
@@ -26,45 +28,75 @@ export default async function AdminOverviewPage() {
         .order("created_at", { ascending: false })
         .limit(500),
       supabase
+        .from("quotation_requests")
+        .select("id", { count: "exact", head: true }),
+      supabase
         .from("payment_records")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(50),
+        .limit(500),
       supabase.from("invoices").select("id, quotation_id, billing_id, amount_received_inr"),
     ]);
 
+  const queryError = quotesRes.error || totalCountRes.error || paymentsRes.error || invoicesRes.error;
   const isFr = lang === "fr";
-  const allQuotes = quotations ?? [];
-  const allPayments = payments ?? [];
-  const invoiceByQuote = new Map((invoices ?? []).map((i) => [i.quotation_id, i]));
+  const allQuotes = quotesRes.data ?? [];
+  const allPayments = paymentsRes.data ?? [];
+  const invoiceByQuote = new Map((invoicesRes.data ?? []).map((i) => [i.quotation_id, i]));
 
-  const totalQuotations = allQuotes.length;
+  const totalQuotations = totalCountRes.count ?? allQuotes.length;
   const paidProjects = allQuotes.filter(
-    (q) => q.payment_status === "paid" || q.payment_status === "verified_paid" || q.status === "paid"
+    (q) =>
+      q.payment_status === "paid" ||
+      q.payment_status === "verified_paid" ||
+      q.status === "paid"
   ).length;
-  const cancelledProjects = allQuotes.filter((q) => q.status === "cancelled").length;
+  const cancelledProjects = allQuotes.filter(
+    (q) => q.status === "cancelled" || q.payment_status === "cancelled"
+  ).length;
   const unpaidProjects = allQuotes.filter(
     (q) =>
       q.status !== "cancelled" &&
+      q.payment_status !== "cancelled" &&
+      q.payment_status !== "refunded" &&
+      q.status !== "REJECTED" &&
+      q.status !== "EXPIRED" &&
       q.payment_status !== "paid" &&
       q.payment_status !== "verified_paid" &&
       q.status !== "paid"
   ).length;
-  const activeProjects = paidProjects;
+  const activeProjects = allQuotes.filter(
+    (q) =>
+      q.payment_status === "paid" ||
+      q.payment_status === "verified_paid" ||
+      q.payment_status === "partially_paid" ||
+      q.status === "paid"
+  ).length;
 
-  const totalConfirmedPaymentsInr = allPayments.reduce(
-    (sum, p) => sum + Number(p.amount_received_inr || 0),
-    0
-  );
+  const totalVerifiedIn = allPayments
+    .filter((p) => (p as { record_type?: string }).record_type !== "refund")
+    .reduce((sum, p) => sum + Number(p.amount_received_inr || 0), 0);
+  const totalRefundsOut = allPayments
+    .filter((p) => (p as { record_type?: string }).record_type === "refund")
+    .reduce((sum, p) => sum + Number(p.amount_received_inr || 0), 0);
+  const totalConfirmedPaymentsInr = Math.max(0, totalVerifiedIn - totalRefundsOut);
+
   const outstandingUnpaidInr = allQuotes
     .filter(
       (q) =>
         q.status !== "cancelled" &&
+        q.payment_status !== "cancelled" &&
+        q.payment_status !== "refunded" &&
+        q.status !== "REJECTED" &&
+        q.status !== "EXPIRED" &&
         q.payment_status !== "paid" &&
         q.payment_status !== "verified_paid" &&
         q.status !== "paid"
     )
-    .reduce((sum, q) => sum + Number(q.first_month_total_inr || 0), 0);
+    .reduce((sum, q) => {
+      const verified = Number((q as { total_verified_paid_inr?: number }).total_verified_paid_inr || 0);
+      return sum + Math.max(0, Number(q.first_month_total_inr || 0) - verified);
+    }, 0);
 
   const cards = [
     { label: t("admin.kpiTotalQuotes"), value: String(totalQuotations), accent: "text-[#111018]" },
@@ -99,6 +131,25 @@ export default async function AdminOverviewPage() {
       </div>
 
       {/* 7 Real-Database KPI Cards */}
+      {queryError ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-5 text-xs text-red-900"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">
+              {isFr
+                ? "Impossible de charger toutes les statistiques depuis Supabase."
+                : "Unable to load complete dashboard statistics from Supabase."}
+            </p>
+            <p className="mt-0.5 text-[11px]">
+              {sanitizeApiErrorMessage(queryError, "Verify table permissions and migrations.")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
           <div
@@ -218,27 +269,31 @@ export default async function AdminOverviewPage() {
             </p>
           ) : (
             <ul className="mt-3 space-y-2.5 text-xs">
-              {recentPayments.map((p) => (
-                <li
-                  key={p.id}
-                  className="flex items-center justify-between rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-3.5 py-2.5"
-                >
-                  <div>
-                    <p className="font-semibold text-emerald-700">
-                      {formatInr(p.amount_received_inr, locale)}
-                    </p>
-                    <p className="text-[11px] text-[#4A4958]">
-                      {p.payment_method} · {new Date(p.payment_date).toLocaleDateString(locale)}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/admin/projects/${p.quotation_id}`}
-                    className="font-semibold text-[#6D28D9] hover:underline"
+              {recentPayments.map((p) => {
+                const isRefund = (p as { record_type?: string }).record_type === "refund";
+                return (
+                  <li
+                    key={p.id}
+                    className="flex items-center justify-between rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-3.5 py-2.5"
                   >
-                    {t("admin.navProjects")}
-                  </Link>
-                </li>
-              ))}
+                    <div>
+                      <p className={`font-semibold ${isRefund ? "text-slate-700" : "text-emerald-700"}`}>
+                        {isRefund ? `-${formatInr(p.amount_received_inr, locale)}` : formatInr(p.amount_received_inr, locale)}
+                      </p>
+                      <p className="text-[11px] text-[#4A4958]">
+                        {isRefund ? "REFUND · " : ""}
+                        {p.payment_method} · {new Date(p.payment_date).toLocaleDateString(locale)}
+                      </p>
+                    </div>
+                    <Link
+                      href={`/admin/projects/${p.quotation_id}`}
+                      className="font-semibold text-[#6D28D9] hover:underline"
+                    >
+                      {t("admin.navProjects")}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

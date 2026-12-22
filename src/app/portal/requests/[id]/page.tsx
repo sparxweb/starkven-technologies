@@ -10,6 +10,10 @@ import {
 } from "@/lib/billing/status";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { QuotationDecisionPanel } from "@/components/portal/QuotationDecisionPanel";
+import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
+import { resolveGooglePaymentFormUrl } from "@/lib/payments/google-form";
+import { maskPaymentReference } from "@/lib/payments/state-machine";
+import { PortalPaymentInstructionsCard } from "@/components/portal/PortalPaymentInstructionsCard";
 
 export const metadata: Metadata = {
   title: "Quotation Details",
@@ -31,7 +35,7 @@ export default async function PortalQuotationDetailPage({
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [{ data: quote }, { data: history }, { data: invoice }] = await Promise.all([
+  const [{ data: quote }, { data: history }, { data: invoice }, subRes] = await Promise.all([
     supabase
       .from("quotation_requests")
       .select("*, quotation_items(*)")
@@ -50,7 +54,28 @@ export default async function PortalQuotationDetailPage({
       .eq("quotation_id", id)
       .eq("customer_id", user.id)
       .maybeSingle(),
+    supabase
+      .from("payment_submissions")
+      .select("*")
+      .eq("quotation_id", id)
+      .eq("customer_id", user.id)
+      .order("created_at", { ascending: false }),
   ]);
+
+  interface HistoricalSubmissionRow {
+    id: string;
+    reported_amount_inr: number;
+    payment_method: string;
+    payment_date: string;
+    utr_reference: string;
+    verification_status: string;
+    rejection_reason: string;
+    created_at: string;
+  }
+
+  const submissions: HistoricalSubmissionRow[] = isMissingSchemaError(subRes.error)
+    ? []
+    : ((subRes.data ?? []) as HistoricalSubmissionRow[]);
 
   if (!quote) {
     notFound();
@@ -61,11 +86,57 @@ export default async function PortalQuotationDetailPage({
   const project = (quote.project_json ?? {}) as Record<string, string>;
   const budget = (quote.budget_json ?? {}) as Record<string, number>;
   const instr = (quote.payment_instructions_json ?? {}) as {
+    version?: number;
     method?: string;
     instructions?: string;
     amount_payable_inr?: number;
+    agreed_initial_payment_inr?: number;
+    google_form_url?: string | null;
+    qr_image_url?: string | null;
     deadline?: string | null;
+    sent_at?: string | null;
+    details?: import("@/lib/email/quotations").StructuredPaymentDetails | null;
   };
+  const resolvedAmountPayable = Number(
+    (quote as { agreed_initial_payment_inr?: number | null }).agreed_initial_payment_inr ??
+      instr.agreed_initial_payment_inr ??
+      instr.amount_payable_inr ??
+      Math.max(
+        0,
+        Number(quote.first_month_total_inr || 0) -
+          Number((quote as { total_verified_paid_inr?: number }).total_verified_paid_inr || 0)
+      )
+  );
+  const portalQrSrc =
+    ((quote as { payment_qr_image_url?: string | null }).payment_qr_image_url ||
+      instr.qr_image_url ||
+      null) as string | null;
+  const isApprovedOrIssued =
+    Boolean(instr.instructions) ||
+    Boolean((quote as { google_form_url?: string | null }).google_form_url) ||
+    quote.status === "APPROVED" ||
+    (quote as { customer_decision?: string | null }).customer_decision === "approved" ||
+    quote.status === "payment_instructions_sent";
+  const isLockedOrPaid =
+    quote.status === "cancelled" ||
+    quote.status === "REJECTED" ||
+    quote.status === "EXPIRED" ||
+    quote.payment_status === "paid" ||
+    quote.payment_status === "verified_paid" ||
+    quote.payment_status === "refunded";
+  const mergedPaymentDetails = instr.details ?? null;
+  const googleForm = resolveGooglePaymentFormUrl(
+    {
+      quoteRef: quote.quote_ref,
+      customerName: contact.full_name,
+      customerEmail: contact.email,
+      businessName: business.business_name,
+      amountDueInr: resolvedAmountPayable,
+    },
+    ((quote as { google_form_url?: string | null }).google_form_url ||
+      instr.google_form_url ||
+      null) as string | null
+  );
   const items = Array.isArray(quote.quotation_items) ? quote.quotation_items : [];
   const statusInfo = getPaymentStatusDisplay(quote.status, quote.payment_status, lang);
 
@@ -158,17 +229,35 @@ export default async function PortalQuotationDetailPage({
           </div>
         </div>
 
-        {instr.instructions ? (
-          <div className="rounded-xl border border-[#C4B5FD] bg-[#F4F0FF] p-4 text-xs space-y-1.5">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#6D28D9]">
-              {t("portal.paymentInstructionsHeading")} ({instr.method || t("portal.manualPaymentFallback")})
-            </p>
-            <p className="font-semibold text-[#111018]">
-              {t("portal.amountPayable")}: {formatInr(instr.amount_payable_inr ?? quote.first_month_total_inr, locale)}
-              {instr.deadline ? ` · ${t("portal.deadlineLabel")}: ${instr.deadline}` : ""}
-            </p>
-            <p className="whitespace-pre-line text-[#111018]">{instr.instructions}</p>
-          </div>
+        {isApprovedOrIssued && !isLockedOrPaid ? (
+          <PortalPaymentInstructionsCard
+            heading={t("portal.paymentInstructionsHeading")}
+            amountLabel={t("portal.amountPayable")}
+            deadlineLabel={t("portal.deadlineLabel")}
+            fallbackMethodLabel={t("portal.manualPaymentFallback")}
+            locale={locale}
+            quoteRef={quote.quote_ref}
+            customerName={contact.full_name || t("admin.customerFallback")}
+            businessName={business.business_name}
+            packageName={project.package_name || t("admin.customScope")}
+            totalQuotationInr={Number(quote.first_month_total_inr || 0)}
+            amountPayableInr={resolvedAmountPayable}
+            method={instr.method || "Google Form + Manual Verification"}
+            deadline={instr.deadline}
+            version={instr.version}
+            sentAt={instr.sent_at}
+            instructions={
+              instr.instructions ||
+              `Complete your payment of ₹${resolvedAmountPayable.toLocaleString("en-IN")} using the STARKVEN instructions above and submit your transaction reference using the Submit Payment Details button below.`
+            }
+            details={mergedPaymentDetails}
+            qrImageSrc={portalQrSrc}
+            qrLabel={null}
+            googleFormUrl={googleForm.prefilledUrl}
+            googleFormConfigured={googleForm.configured}
+            googleFormWarning={googleForm.reason}
+            isPaid={Boolean(invoice)}
+          />
         ) : null}
 
         {quote.status === "cancelled" && quote.cancelled_reason ? (
@@ -265,6 +354,36 @@ export default async function PortalQuotationDetailPage({
           </div>
         ) : null}
       </div>
+
+      {submissions.length > 0 ? (
+        <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6 space-y-3">
+          <h2 className="font-display text-sm font-bold text-[#111018]">
+            Historical Payment Submissions ({submissions.length})
+          </h2>
+          <div className="space-y-2 text-xs">
+            {submissions.map((sub) => (
+              <div
+                key={sub.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] px-3.5 py-2.5"
+              >
+                <div>
+                  <span className="font-semibold text-[#111018]">
+                    {formatInr(sub.reported_amount_inr, locale)}
+                  </span>{" "}
+                  · {sub.payment_method} · {sub.payment_date} ·{" "}
+                  <span className="font-mono">{maskPaymentReference(sub.utr_reference)}</span>
+                  {sub.rejection_reason ? (
+                    <p className="mt-1 text-rose-700">{sub.rejection_reason}</p>
+                  ) : null}
+                </div>
+                <span className="rounded-full border border-[#D1CCE6] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111018]">
+                  {sub.verification_status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <QuotationDecisionPanel
         quotationId={quote.id}

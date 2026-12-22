@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireAdminContext } from "@/lib/auth/admin";
-import { matchesSearchTerms } from "@/lib/admin/filters";
 import { buildPaymentsCsv, getSafePaymentsCsvFilename } from "@/lib/admin/csv";
-import { getPaymentStatusDisplay } from "@/lib/billing/status";
+import { filterPaymentLedgerRows } from "@/lib/admin/queries";
+import {
+  getCanonicalPaymentStateLabel,
+  normalizePaymentState,
+} from "@/lib/payments/state-machine";
 
 export async function GET(request: Request) {
   const auth = await requireAdminContext();
@@ -19,71 +22,55 @@ export async function GET(request: Request) {
   const methodFilter = (searchParams.get("method") ?? "all").trim().toLowerCase();
   const dateFilter = (searchParams.get("date") ?? "").trim();
 
-  const [{ data: payments, error: payErr }, { data: quotations }, { data: invoices }] =
-    await Promise.all([
-      auth.supabase
-        .from("payment_records")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(2000),
-      auth.supabase
-        .from("quotation_requests")
-        .select("id, quote_ref, status, payment_status, currency_code, contact_json"),
-      auth.supabase.from("invoices").select("id, quotation_id, billing_id, status"),
-    ]);
+  const [payRes, quoteRes, invRes] = await Promise.all([
+    auth.supabase
+      .from("payment_records")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(2000),
+    auth.supabase
+      .from("quotation_requests")
+      .select("id, quote_ref, status, payment_status, first_month_total_inr, total_verified_paid_inr, currency_code, contact_json"),
+    auth.supabase.from("invoices").select("id, quotation_id, billing_id, status"),
+  ]);
 
-  if (payErr) {
+  if (payRes.error || quoteRes.error || invRes.error) {
     return NextResponse.json(
       { ok: false, message: "Unable to query payment records for export." },
       { status: 500 }
     );
   }
 
-  const quoteById = new Map((quotations ?? []).map((q) => [q.id, q]));
-  const invoiceByQuoteId = new Map((invoices ?? []).map((i) => [i.quotation_id, i]));
+  const quoteById = new Map((quoteRes.data ?? []).map((q) => [q.id, q]));
+  const invoiceByQuoteId = new Map((invRes.data ?? []).map((i) => [i.quotation_id, i]));
 
-  const filtered = (payments ?? []).filter((p) => {
-    const quote = quoteById.get(p.quotation_id);
-    const inv = invoiceByQuoteId.get(p.quotation_id);
-    const contact = (quote?.contact_json ?? {}) as { full_name?: string; email?: string };
-    const statusInfo = quote
-      ? getPaymentStatusDisplay(quote.status, quote.payment_status, "en")
-      : { label: "PAID", tone: "paid" as const };
-
-    if (statusFilter !== "all" && statusInfo.tone !== statusFilter) {
-      return false;
-    }
-
-    if (
-      methodFilter !== "all" &&
-      String(p.payment_method || "").toLowerCase() !== methodFilter
-    ) {
-      return false;
-    }
-
-    if (dateFilter && !String(p.payment_date || "").startsWith(dateFilter)) {
-      return false;
-    }
-
-    return matchesSearchTerms(
-      [
-        contact.full_name,
-        contact.email,
-        quote?.quote_ref,
-        inv?.billing_id,
-        p.payment_reference,
-      ],
-      qSearch
-    );
+  const filtered = filterPaymentLedgerRows({
+    payments: payRes.data ?? [],
+    quoteById,
+    invoiceByQuoteId,
+    qSearch,
+    statusFilter,
+    methodFilter,
+    dateFilter,
   });
 
   const csvRows = filtered.map((p) => {
     const quote = quoteById.get(p.quotation_id);
     const inv = invoiceByQuoteId.get(p.quotation_id);
     const contact = (quote?.contact_json ?? {}) as { full_name?: string; email?: string };
-    const statusInfo = quote
-      ? getPaymentStatusDisplay(quote.status, quote.payment_status, "en")
-      : { label: "PAID", tone: "paid" as const };
+    const isRefund = (p as { record_type?: string }).record_type === "refund";
+    const canonicalState = isRefund
+      ? "refunded"
+      : quote
+        ? normalizePaymentState({
+            quotationStatus: quote.status,
+            paymentStatus: quote.payment_status,
+            totalVerifiedPaidInr: Number(quote.total_verified_paid_inr || 0),
+            firstMonthTotalInr: Number(quote.first_month_total_inr || 0),
+          })
+        : "paid";
+    const statusLabel = getCanonicalPaymentStateLabel(canonicalState, "en").label;
+    const rawAmount = Number(p.amount_received_inr || 0);
 
     return {
       paymentReference: p.payment_reference || "",
@@ -91,10 +78,10 @@ export async function GET(request: Request) {
       quotationRef: quote?.quote_ref || "",
       customerName: contact.full_name || "Customer",
       customerEmail: contact.email || "",
-      amountInr: Number(p.amount_received_inr || 0),
+      amountInr: isRefund ? -Math.abs(rawAmount) : rawAmount,
       currency: quote?.currency_code || "INR",
       paymentMethod: p.payment_method || "",
-      paymentStatus: statusInfo.label,
+      paymentStatus: statusLabel,
       paymentDate: String(p.payment_date || "").slice(0, 10),
     };
   });

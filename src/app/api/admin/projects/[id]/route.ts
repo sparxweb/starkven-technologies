@@ -3,11 +3,15 @@ import { requireAdminContext } from "@/lib/auth/admin";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/projects/milestones";
 import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
 import { createCustomerNotification } from "@/lib/notifications/service";
+import { isValidUuid, verifySameOriginRequest } from "@/lib/security/api-guards";
 
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const auth = await requireAdminContext();
   if (!auth.ok) {
     return NextResponse.json(
@@ -17,6 +21,9 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ ok: false, message: "Invalid project identifier." }, { status: 400 });
+  }
   const body = (await request.json().catch(() => ({}))) as {
     status?: string;
     title?: string;
@@ -115,11 +122,17 @@ export async function PATCH(
 
   const trimmedNote = typeof body.internalNote === "string" ? body.internalNote.trim().slice(0, 2000) : "";
   if (trimmedNote) {
-    await auth.supabase.from("project_internal_notes").insert({
+    const { error: noteErr } = await auth.supabase.from("project_internal_notes").insert({
       project_id: id,
       author_id: auth.user.id,
       note: trimmedNote,
     });
+    if (noteErr) {
+      return NextResponse.json(
+        { ok: false, message: "Unable to save internal administrative note." },
+        { status: 500 }
+      );
+    }
     await auth.supabase.from("project_activity_logs").insert({
       project_id: id,
       customer_id: existing.customer_id,

@@ -77,10 +77,24 @@ export function sanitizeNextPath(
 ): string {
   if (!rawNext) return fallback;
   const trimmed = rawNext.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\") ||
+    trimmed.includes("\\") ||
+    /[\r\n\t\0]/.test(trimmed)
+  ) {
     return fallback;
   }
-  return trimmed;
+  try {
+    const parsed = new URL(trimmed, "https://starkven.internal");
+    if (parsed.origin !== "https://starkven.internal") {
+      return fallback;
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
 }
 
 export function isEmailVerifiedUser(

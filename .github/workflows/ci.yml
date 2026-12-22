@@ -1,0 +1,54 @@
+name: CI Validation
+
+on:
+  pull_request:
+    branches: [main, develop, release/staging]
+  push:
+    branches: [main, develop, release/staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Typecheck, Lint & Production Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Automated unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Secret pattern scan
+        run: node -e "const fs=require('fs'),p=require('path');function walk(d){let r=[];for(const f of fs.readdirSync(d,{withFileTypes:true})){const fp=p.join(d,f.name);if(f.isDirectory()&&!['node_modules','.next','.git','playwright-report','test-results'].includes(f.name))r.push(...walk(fp));else if(/\.(ts|tsx|js|mjs|json|yml|yaml|toml|sql)$/.test(f.name)&&f.name!=='package-lock.json'&&!fp.endsWith('ci.yml'))r.push(fp);}return r;}const hits=[];const re=new RegExp('('+'eyJhbGci'+'OiJIUzI1NiIs|re_[A-Za-z0-9]{20,}|sk_'+'live_[A-Za-z0-9]+|sb_'+'secret_[A-Za-z0-9_-]{10,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----)');for(const f of walk('.')){const lines=fs.readFileSync(f,'utf8').split(/\r?\n/);lines.forEach((l,i)=>{if(re.test(l))hits.push(f+':'+(i+1));});}if(hits.length){console.error('Potential secrets found:\n'+hits.join('\n'));process.exit(1);}console.log('Secret scan clean (0 hits).');"
+
+      - name: Dependency security audit (advisory)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true

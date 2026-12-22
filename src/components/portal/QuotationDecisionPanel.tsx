@@ -1,15 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, CreditCard, ShieldAlert, XCircle } from "lucide-react";
+import { CheckCircle2, ShieldAlert, XCircle } from "lucide-react";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
-
-interface GatewayStatusView {
-  configured: boolean;
-  provider: string;
-  message: string;
-}
 
 export function QuotationDecisionPanel({
   quotationId,
@@ -32,24 +26,16 @@ export function QuotationDecisionPanel({
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
-  const [gateway, setGateway] = useState<GatewayStatusView | null>(null);
 
   const isPaid =
     paymentStatus === "paid" || paymentStatus === "verified_paid" || currentStatus === "paid";
   const isCancelled = currentStatus === "cancelled" || currentStatus === "REJECTED";
   const isExpired =
     currentStatus === "EXPIRED" ||
-    Boolean(quoteValidUntil && String(quoteValidUntil).slice(0, 10) < new Date().toISOString().slice(0, 10));
-
-  useEffect(() => {
-    if (isPaid || isCancelled || isExpired) return;
-    fetch("/api/portal/payments/initiate")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: { gateway?: GatewayStatusView } | null) => {
-        if (json?.gateway) setGateway(json.gateway);
-      })
-      .catch(() => {});
-  }, [isPaid, isCancelled, isExpired]);
+    Boolean(
+      quoteValidUntil &&
+        String(quoteValidUntil).slice(0, 10) < new Date().toISOString().slice(0, 10)
+    );
 
   async function submitDecision(decision: "approved" | "rejected") {
     setBusy(true);
@@ -79,38 +65,6 @@ export function QuotationDecisionPanel({
       }
     } catch {
       setMsg({ type: "err", text: "Network error submitting quotation decision." });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function initiateGatewayCheckout() {
-    setBusy(true);
-    setMsg(null);
-    try {
-      const res = await fetch("/api/portal/payments/initiate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quotationId }),
-      });
-      const json = (await res.json()) as {
-        ok: boolean;
-        provider?: string;
-        checkoutUrl?: string | null;
-        message?: string;
-      };
-      if (!res.ok || !json.ok) {
-        setMsg({ type: "err", text: json.message || t("gateway.unconfiguredNotice") });
-      } else if (json.checkoutUrl) {
-        window.location.href = json.checkoutUrl;
-      } else {
-        setMsg({
-          type: "ok",
-          text: `Payment session initiated cleanly via ${json.provider}.`,
-        });
-      }
-    } catch {
-      setMsg({ type: "err", text: "Network error initiating online checkout." });
     } finally {
       setBusy(false);
     }
@@ -174,34 +128,6 @@ export function QuotationDecisionPanel({
               <span>{t("quoteDecision.rejectBtn")}</span>
             </button>
           </div>
-        </div>
-      ) : null}
-
-      {!isCancelled && !isExpired ? (
-        <div className="rounded-xl border border-[#E6E4F0] bg-[#FAF9FE] p-4 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold text-[#111018] flex items-center gap-1.5">
-              <CreditCard className="h-4 w-4 text-[#6D28D9]" aria-hidden="true" />
-              <span>{t("gateway.statusHeading")}</span>
-            </p>
-            <span className="font-mono text-[10px] uppercase text-[#4A4958]">
-              {gateway?.configured ? gateway.provider : "manual verified fallback"}
-            </span>
-          </div>
-          {gateway?.configured ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={initiateGatewayCheckout}
-              className="rounded-full bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
-            >
-              {t("gateway.payOnlineBtn")}
-            </button>
-          ) : (
-            <p className="text-[#4A4958]">
-              {gateway?.message || t("gateway.unconfiguredNotice")}
-            </p>
-          )}
         </div>
       ) : null}
 

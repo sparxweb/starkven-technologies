@@ -13,11 +13,15 @@ import {
   lookupCustomerPreferredLanguage,
   sendProjectMilestoneNotificationEmail,
 } from "@/lib/email/quotations";
+import { isValidUuid, verifySameOriginRequest } from "@/lib/security/api-guards";
 
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const auth = await requireAdminContext();
   if (!auth.ok) {
     return NextResponse.json(
@@ -27,6 +31,9 @@ export async function PATCH(
   }
 
   const { id: milestoneId } = await context.params;
+  if (!isValidUuid(milestoneId)) {
+    return NextResponse.json({ ok: false, message: "Invalid milestone identifier." }, { status: 400 });
+  }
   const body = (await request.json().catch(() => ({}))) as {
     title?: string;
     description?: string;
@@ -113,19 +120,24 @@ export async function PATCH(
     updated = saved;
   }
 
-  // Handle checklist mutations
+  // Handle checklist mutations with explicit error validation & activity logging
+  let checklistMutated = false;
   if (typeof body.addChecklistLabel === "string" && body.addChecklistLabel.trim()) {
-    await auth.supabase.from("project_milestone_items").insert({
+    const { error: chkAddErr } = await auth.supabase.from("project_milestone_items").insert({
       milestone_id: milestoneId,
       project_id: existing.project_id,
       customer_id: existing.customer_id,
       label: body.addChecklistLabel.trim().slice(0, 200),
       is_completed: false,
     });
+    if (chkAddErr) {
+      return NextResponse.json({ ok: false, message: "Failed to add checklist item." }, { status: 500 });
+    }
+    checklistMutated = true;
   }
   if (typeof body.toggleChecklistItemId === "string" && body.toggleChecklistItemId.trim()) {
     const isCompleted = Boolean(body.toggleChecklistCompleted);
-    await auth.supabase
+    const { error: chkTogErr } = await auth.supabase
       .from("project_milestone_items")
       .update({
         is_completed: isCompleted,
@@ -133,13 +145,21 @@ export async function PATCH(
       })
       .eq("id", body.toggleChecklistItemId.trim())
       .eq("milestone_id", milestoneId);
+    if (chkTogErr) {
+      return NextResponse.json({ ok: false, message: "Failed to update checklist item." }, { status: 500 });
+    }
+    checklistMutated = true;
   }
   if (typeof body.deleteChecklistItemId === "string" && body.deleteChecklistItemId.trim()) {
-    await auth.supabase
+    const { error: chkDelErr } = await auth.supabase
       .from("project_milestone_items")
       .delete()
       .eq("id", body.deleteChecklistItemId.trim())
       .eq("milestone_id", milestoneId);
+    if (chkDelErr) {
+      return NextResponse.json({ ok: false, message: "Failed to delete checklist item." }, { status: 500 });
+    }
+    checklistMutated = true;
   }
 
   const { data: project } = await auth.supabase
@@ -148,32 +168,43 @@ export async function PATCH(
     .eq("id", existing.project_id)
     .maybeSingle();
 
-  const statusChanged = updates.status && updates.status !== existing.status;
-  if (statusChanged || body.customerVisibleUpdate !== undefined) {
-    await Promise.all([
-      auth.supabase.from("project_activity_logs").insert({
-        project_id: existing.project_id,
-        milestone_id: milestoneId,
-        customer_id: existing.customer_id,
-        actor_id: auth.user.id,
-        actor_role: "admin",
-        event_type: statusChanged ? "milestone_status_changed" : "milestone_updated",
-        summary: statusChanged
-          ? `Milestone "${updated.title}" changed from ${existing.status} to ${updated.status}.`
-          : `Milestone "${updated.title}" updated.`,
-        is_internal: false,
-      }),
-      createCustomerNotification(
-        {
-          customerId: existing.customer_id,
-          eventType: "milestone_updated",
-          title: `Milestone Update: ${updated.title}`,
-          body: `${project?.project_ref ?? "Project"} · Status: ${updated.status}${updated.customer_visible_update ? ` — ${updated.customer_visible_update}` : ""}`,
-          href: `/portal/milestones`,
-        },
-        auth.supabase
-      ),
-    ]);
+  const statusChanged = Boolean(updates.status && updates.status !== existing.status);
+  const visibleUpdateChanged =
+    typeof updates.customer_visible_update === "string" &&
+    updates.customer_visible_update !== (existing.customer_visible_update || "");
+
+  if (statusChanged || visibleUpdateChanged || checklistMutated) {
+    await auth.supabase.from("project_activity_logs").insert({
+      project_id: existing.project_id,
+      milestone_id: milestoneId,
+      customer_id: existing.customer_id,
+      actor_id: auth.user.id,
+      actor_role: "admin",
+      event_type: statusChanged
+        ? "milestone_status_changed"
+        : checklistMutated
+          ? "milestone_checklist_updated"
+          : "milestone_updated",
+      summary: statusChanged
+        ? `Milestone "${updated.title}" changed from ${existing.status} to ${updated.status}.`
+        : checklistMutated
+          ? `Checklist updated on milestone "${updated.title}".`
+          : `Customer-visible update posted on milestone "${updated.title}".`,
+      is_internal: false,
+    });
+  }
+
+  if (statusChanged || visibleUpdateChanged) {
+    await createCustomerNotification(
+      {
+        customerId: existing.customer_id,
+        eventType: "milestone_updated",
+        title: `Milestone Update: ${updated.title}`,
+        body: `${project?.project_ref ?? "Project"} · Status: ${updated.status}${updated.customer_visible_update ? ` — ${updated.customer_visible_update}` : ""}`,
+        href: `/portal/milestones`,
+      },
+      auth.supabase
+    );
 
     if (body.notifyCustomerEmail) {
       const { data: profile } = await auth.supabase

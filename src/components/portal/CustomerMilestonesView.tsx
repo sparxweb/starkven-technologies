@@ -33,16 +33,34 @@ export interface CustomerProjectCardData {
 export function CustomerMilestonesView({
   projects,
   migrationRequired,
+  errorMessage,
 }: {
   projects: CustomerProjectCardData[];
   migrationRequired?: boolean;
+  errorMessage?: string | null;
 }) {
   const { language, locale, t } = usePreferences();
+  const isFr = language === "fr";
 
   if (migrationRequired) {
     return (
-      <div className="rounded-2xl border border-[#E6E4F0] bg-white p-8 text-center text-sm text-[#4A4958]">
-        {t("milestones.empty")}
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-xs text-amber-950">
+        {isFr
+          ? "Le suivi détaillé des jalons de livraison est en cours d’activation sur ce workspace."
+          : "Detailed milestone tracking is currently being provisioned for your workspace."}
+      </div>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <div
+        role="alert"
+        className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-xs text-red-900"
+      >
+        {isFr
+          ? "Impossible de charger vos jalons pour le moment. Réessayez plus tard."
+          : errorMessage}
       </div>
     );
   }

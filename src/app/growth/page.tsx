@@ -40,12 +40,10 @@ export default async function GrowthPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                {lang === "fr" ? "Processus concret" : "Practical Process"}
+                {t("growth.processEyebrow")}
               </p>
               <h2 className="text-section-title mt-3 text-text-primary">
-                {lang === "fr"
-                  ? "Six étapes mesurées de la découverte à l'amélioration continue."
-                  : "Six measured steps from discovery to improvement."}
+                {t("growth.processHeading")}
               </h2>
             </div>
             <Button href="/contact" size="md">

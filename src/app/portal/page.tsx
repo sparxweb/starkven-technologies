@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Bell, FileText, PlusCircle } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Bell, FileText, PlusCircle } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { sanitizeApiErrorMessage } from "@/lib/security/api-guards";
 import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
@@ -18,11 +19,11 @@ export default async function PortalOverviewPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [{ lang, t }, { data: requests }, { data: notifications }] = await Promise.all([
+  const [{ lang, t }, requestsRes, notificationsRes] = await Promise.all([
     getServerTranslator(),
     supabase
       .from("project_requests")
-      .select("id, package_name, status, created_at")
+      .select("id, package_name, status, created_at", { count: "exact" })
       .eq("customer_id", user.id)
       .order("created_at", { ascending: false })
       .limit(5),
@@ -35,10 +36,32 @@ export default async function PortalOverviewPage() {
   ]);
 
   const isFr = lang === "fr";
-  const totalCount = requests?.length ?? 0;
+  const requests = requestsRes.data ?? [];
+  const notifications = notificationsRes.data ?? [];
+  const totalCount = requestsRes.count ?? requests.length;
+  const queryError = requestsRes.error || notificationsRes.error;
 
   return (
     <div className="space-y-6">
+      {queryError ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-5 text-xs text-red-900"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">
+              {isFr
+                ? "Impossible de charger certaines données du portail."
+                : "Unable to load some workspace records."}
+            </p>
+            <p className="mt-0.5 text-[11px]">
+              {sanitizeApiErrorMessage(queryError, "Please refresh the page in a moment.")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-6 sm:p-8">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6D28D9]">
           {t("portal.overview")}

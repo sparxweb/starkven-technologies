@@ -11,6 +11,7 @@ import {
   createCustomerNotification,
 } from "@/lib/notifications/service";
 import { validatePortalProjectRequest } from "@/lib/validation/portal-request";
+import { verifySameOriginRequest } from "@/lib/security/api-guards";
 
 function formatRequestDbError(error: {
   code?: string;
@@ -125,6 +126,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return NextResponse.json(

@@ -13,17 +13,25 @@ Configure environment variables strictly inside your local `.env.local` (never c
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public | Supabase publishable/anon key (or legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server-Only** | Privileged key (or `SUPABASE_SECRET_KEY`) used only server-side for enquiry deduplication/persistence and signed webhook fulfillment; **never** expose with `NEXT_PUBLIC_` |
 | `RESEND_API_KEY` | **Server-Only** | Resend REST API key for quotations, instructions, receipts, receipt resends, contact notifications, milestone emails, and DNS verification checks |
-| `EMAIL_FROM` | **Server-Only** | Verified sender address in Resend (e.g. `STARKVEN Technologies <billing@yourdomain.com>`) |
+| `EMAIL_PROVIDER` | **Server-Only** | Active outbound mail mode: `resend` (default), `relay` (Mode C HTTPS relay adapter), or `disabled` (Mode D — disables outbound sending without breaking quotes/payments) |
+| `EMAIL_FROM` | **Server-Only** | Verified sender address in Resend (must use your verified production domain such as `STARKVEN Technologies <billing@yourdomain.com>`, NOT `onboarding@resend.dev`) |
+| `EMAIL_REPLY_TO` | **Server-Only** | Reply-To mailbox shown on transactional emails (defaults to `MANAGER_NOTIFICATION_EMAIL` when omitted) |
+| `EMAIL_TEST_MODE` | **Server-Only** | Set `true` to enforce Mode A (restricts delivery strictly to `MANAGER_NOTIFICATION_EMAIL` and `EMAIL_TEST_ALLOWLIST` before external provider dispatch); set `false` for production |
+| `EMAIL_TEST_ALLOWLIST` | **Server-Only** | Optional comma-separated list of permitted test recipients when Mode A is active |
+| `EMAIL_MAX_RETRIES` | **Server-Only** | Maximum retry attempts allowed from `/admin/email-logs` (`1`–`10`, default `5`) with exponential backoff |
+| `RESEND_WEBHOOK_SECRET` | **Server-Only** | Resend webhook signing secret (`whsec_...`) used by `POST /api/webhooks/resend` to verify Svix `v1,` HMAC-SHA256 signatures and deduplicate `svix-id` events |
 | `MANAGER_NOTIFICATION_EMAIL` | **Server-Only** | Internal recipient for new quotations & enquiries (`starkventech@gmail.com`) |
 
 ---
 
-## 2. Optional Variables (Online Payment Gateways & Translation API)
+## 2. Optional Variables (Alternative Email Relay, Payment Gateways & Translation API)
 
-All gateway & translation secrets are optional until activated in production:
+All relay, gateway & translation secrets are optional until activated in production:
 
 | Variable | Visibility | Purpose |
 | :--- | :--- | :--- |
+| `EMAIL_RELAY_URL` | **Server-Only** | HTTPS relay endpoint used when `EMAIL_PROVIDER=relay` (Mode C) |
+| `EMAIL_RELAY_TOKEN` | **Server-Only** | Optional Bearer token sent server-side to `EMAIL_RELAY_URL` |
 | `RAZORPAY_KEY_ID` | Public Key ID (Server reads & returns during order init) | Razorpay public key identifier |
 | `RAZORPAY_KEY_SECRET` | **Server-Only** | Used server-side to create orders via `https://api.razorpay.com/v1/orders` |
 | `RAZORPAY_WEBHOOK_SECRET` | **Server-Only** | Verifies `x-razorpay-signature` HMAC-SHA256 in `POST /api/webhooks/payments` |

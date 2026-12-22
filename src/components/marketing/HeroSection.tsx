@@ -38,7 +38,7 @@ export function HeroSection() {
       alt: isFr
         ? "Site professionnel réactif affiché sur ordinateur et mobile"
         : "Responsive business website displayed on desktop and mobile screens",
-      label: isFr ? "Web & Présence Digitale" : "Web & Digital Presence",
+      label: t("hero.badgeWebDigital"),
     },
     {
       kind: "image" as const,
@@ -46,7 +46,7 @@ export function HeroSection() {
       alt: isFr
         ? "Studio de création de contenu social et montage vidéo court"
         : "Social media content creation and short-form video editing desk",
-      label: isFr ? "Studio Contenu & Reels" : "Content & Reels Studio",
+      label: t("hero.badgeContentReels"),
     },
     {
       kind: "image" as const,
@@ -54,11 +54,11 @@ export function HeroSection() {
       alt: isFr
         ? "Flux d'automatisation connectés et routage automatique des prospects"
         : "Connected automation workflow nodes and automated lead routing paths",
-      label: isFr ? "Automatisation & Prospects" : "AI & Lead Automation",
+      label: t("hero.badgeAiAutomation"),
     },
     {
       kind: "bi" as const,
-      label: isFr ? "Intelligence Décisionnelle" : "Business Intelligence",
+      label: t("hero.badgeBi"),
     },
     {
       kind: "image" as const,
@@ -66,14 +66,14 @@ export function HeroSection() {
       alt: isFr
         ? "Calendrier éditorial de croissance Instagram et grille analytique"
         : "Instagram growth campaign content calendar and analytics grid",
-      label: isFr ? "Croissance Instagram" : "Instagram Growth",
+      label: t("hero.badgeInstagramGrowth"),
     },
   ];
 
   const GALLERY_ROW_TWO = [
     {
       kind: "powerbi" as const,
-      label: isFr ? "Reporting Mensuel" : "Monthly Campaign Reporting",
+      label: t("hero.badgeMonthlyReporting"),
     },
     {
       kind: "image" as const,
@@ -81,7 +81,7 @@ export function HeroSection() {
       alt: isFr
         ? "Canevas d'orchestration de workflows par nœuds et conditions"
         : "Node-based workflow orchestration canvas with triggers and conditional actions",
-      label: isFr ? "Orchestration de Flux" : "Workflow Orchestration",
+      label: t("hero.badgeWorkflow"),
     },
     {
       kind: "image" as const,
@@ -89,7 +89,7 @@ export function HeroSection() {
       alt: isFr
         ? "Architecture résidentielle moderne pour vitrine immobilière"
         : "Modern residential property architecture for real estate web showcase",
-      label: isFr ? "Vitrine Immobilière" : "Real Estate Showcase",
+      label: t("hero.badgeRealEstate"),
     },
     {
       kind: "image" as const,
@@ -97,7 +97,7 @@ export function HeroSection() {
       alt: isFr
         ? "Campus universitaire contemporain lumineux et espace d'apprentissage"
         : "Bright contemporary educational campus and student learning space",
-      label: isFr ? "Portails Éducation" : "Education Portals",
+      label: t("hero.badgeEducation"),
     },
     {
       kind: "aisupport" as const,

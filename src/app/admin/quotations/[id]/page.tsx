@@ -4,7 +4,12 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
-import { AdminQuotationActions } from "@/components/admin/AdminQuotationActions";
+import { getConfiguredGooglePaymentFormUrl } from "@/lib/payments/google-form";
+import {
+  AdminQuotationActions,
+  type PaymentLedgerRecordView,
+  type PaymentSubmissionAdminView,
+} from "@/components/admin/AdminQuotationActions";
 import {
   AdminMilestonesManager,
   type ActivityLogRecordView,
@@ -34,7 +39,7 @@ export default async function AdminQuotationDetailPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ data: quote }, { data: history }, { data: invoice }, { data: emailLogs }] =
+  const [{ data: quote, error: quoteErr }, histRes, invRes, logRes] =
     await Promise.all([
       supabase
         .from("quotation_requests")
@@ -58,9 +63,24 @@ export default async function AdminQuotationDetailPage({
         .order("created_at", { ascending: false }),
     ]);
 
+  if (quoteErr) {
+    return (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-900">
+        Unable to load quotation record from database. Please refresh or verify Supabase connectivity.
+      </div>
+    );
+  }
+
   if (!quote) {
     notFound();
   }
+
+  const history = histRes.data ?? [];
+  const invoice = invRes.data ?? null;
+  const emailLogs = logRes.data ?? [];
+  const nonSchemaErrors = [histRes.error, invRes.error, logRes.error].filter(
+    (e) => e && !isMissingSchemaError(e)
+  );
 
   // Load Delivery Project, Milestones, Internal Notes, and Activity Logs cleanly (pre-010 tolerant)
   const { data: projectRow, error: projErr } = await supabase
@@ -116,6 +136,59 @@ export default async function AdminQuotationDetailPage({
     initialInternalNotes = (noteRows ?? []) as InternalNoteRecordView[];
     initialActivityLogs = (logRows ?? []) as ActivityLogRecordView[];
   }
+
+  // Load historical payment submissions, verified payment ledger, and verified payment receipts
+  const [subRes, recRes, receiptRes] = await Promise.all([
+    supabase
+      .from("payment_submissions")
+      .select("*")
+      .eq("quotation_id", quote.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("payment_records")
+      .select("*")
+      .eq("quotation_id", quote.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("payment_receipts")
+      .select("id, receipt_number, verification_id, amount_received_inr, payment_date, payment_method, payment_reference, pdf_status, pdf_error, receipt_status, revoked_reason, generated_at, created_at")
+      .eq("quotation_id", quote.id)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  if (subRes.error && !isMissingSchemaError(subRes.error)) nonSchemaErrors.push(subRes.error);
+  if (recRes.error && !isMissingSchemaError(recRes.error)) nonSchemaErrors.push(recRes.error);
+  if (receiptRes.error && !isMissingSchemaError(receiptRes.error)) nonSchemaErrors.push(receiptRes.error);
+  const hasSecondaryQueryErrors = nonSchemaErrors.length > 0;
+
+  const paymentSubmissions: PaymentSubmissionAdminView[] = isMissingSchemaError(subRes.error)
+    ? []
+    : ((subRes.data ?? []) as PaymentSubmissionAdminView[]);
+  const paymentRecords: PaymentLedgerRecordView[] = isMissingSchemaError(recRes.error)
+    ? []
+    : ((recRes.data ?? []) as PaymentLedgerRecordView[]);
+  const paymentReceipts = isMissingSchemaError(receiptRes.error)
+    ? []
+    : (receiptRes.data ?? []);
+
+  const initialInstrObj =
+    quote.payment_instructions_json && typeof quote.payment_instructions_json === "object"
+      ? (quote.payment_instructions_json as Record<string, unknown>)
+      : null;
+  const defaultGoogleFormUrl =
+    ((quote as { google_form_url?: string | null }).google_form_url ||
+      (initialInstrObj?.google_form_url as string | null) ||
+      getConfiguredGooglePaymentFormUrl()) as string;
+  const manualFormSentAt =
+    ((quote as { manual_form_sent_at?: string | null }).manual_form_sent_at ||
+      (initialInstrObj?.manual_sent_at as string | null) ||
+      null) as string | null;
+  const agreedInitialPaymentInr = Number(
+    (quote as { agreed_initial_payment_inr?: number | null }).agreed_initial_payment_inr ??
+      initialInstrObj?.agreed_initial_payment_inr ??
+      quote.first_month_total_inr ??
+      0
+  );
 
   const contact = (quote.contact_json ?? {}) as Record<string, string>;
   const business = (quote.business_json ?? {}) as Record<string, string>;
@@ -246,11 +319,34 @@ export default async function AdminQuotationDetailPage({
 
       <AdminQuotationActions
         quotationId={quote.id}
+        quoteRef={quote.quote_ref}
+        customerName={contact.full_name || "Customer"}
+        customerEmail={contact.email || ""}
         defaultAmountInr={quote.first_month_total_inr}
+        agreedInitialPaymentInr={agreedInitialPaymentInr}
+        totalVerifiedPaidInr={Number((quote as { total_verified_paid_inr?: number }).total_verified_paid_inr || 0)}
         currentStatus={quote.status}
         currentPaymentStatus={quote.payment_status}
-        existingInstructions={quote.payment_instructions_json}
+        defaultGoogleFormUrl={defaultGoogleFormUrl}
+        manualFormSentAt={manualFormSentAt}
+        existingInstructionsText={
+          typeof initialInstrObj?.instructions === "string" ? initialInstrObj.instructions : ""
+        }
+        projectStatus={initialProject?.status ?? null}
+        projectStartDate={
+          typeof (initialProject as { start_date?: string | null } | null)?.start_date === "string"
+            ? (initialProject as { start_date?: string | null }).start_date ?? null
+            : null
+        }
         emailLogs={emailLogs ?? []}
+        paymentSubmissions={paymentSubmissions}
+        paymentRecords={paymentRecords}
+        paymentReceipts={paymentReceipts}
+        loadWarning={
+          hasSecondaryQueryErrors
+            ? "One or more secondary quotation queries failed to load cleanly. Verify database permissions/connectivity."
+            : null
+        }
       />
 
       <AdminMilestonesManager

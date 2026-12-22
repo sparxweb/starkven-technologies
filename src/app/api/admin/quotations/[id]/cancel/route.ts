@@ -1,15 +1,24 @@
 import { NextResponse } from "next/server";
 import { requireAdminContext } from "@/lib/auth/admin";
 import {
+  isValidUuid,
+  sanitizeApiErrorMessage,
+  verifySameOriginRequest,
+} from "@/lib/security/api-guards";
+import {
   lookupCustomerPreferredLanguage,
   sendCancellationEmail,
 } from "@/lib/email/quotations";
 import { createCustomerNotification } from "@/lib/notifications/service";
+import { recordAdminAuditEvent } from "@/lib/audit/admin-audit";
 
 export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const auth = await requireAdminContext();
   if (!auth.ok) {
     return NextResponse.json(
@@ -19,6 +28,13 @@ export async function POST(
   }
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return NextResponse.json(
+      { ok: false, message: "Invalid quotation identifier." },
+      { status: 400 }
+    );
+  }
+
   const body = (await request.json().catch(() => ({}))) as { reason?: string };
   const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 1000) : "";
 
@@ -39,7 +55,10 @@ export async function POST(
 
   if (rpcError || !rpcData) {
     return NextResponse.json(
-      { ok: false, message: rpcError?.message || "Unable to cancel quotation." },
+      {
+        ok: false,
+        message: sanitizeApiErrorMessage(rpcError, "Unable to cancel quotation."),
+      },
       { status: 400 }
     );
   }
@@ -79,6 +98,17 @@ export async function POST(
       auth.supabase
     );
   }
+
+  await recordAdminAuditEvent({
+    supabase: auth.supabase,
+    actorId: auth.user.id,
+    eventType: "quotation_cancelled",
+    resourceType: "quotation_requests",
+    resourceId: quotation?.id ?? id,
+    actionStatus: "completed",
+    summary: `Cancelled quotation ${quotation?.quote_ref || id}`,
+    after: { reason },
+  });
 
   return NextResponse.json({
     ok: true,

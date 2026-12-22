@@ -103,7 +103,8 @@ export function VerifyEmailForm({
       ) {
         const mapped = mapSupabaseAuthError(
           error?.message ?? "Verification session could not be established.",
-          "otp"
+          "otp",
+          language
         );
         setErrorMessage(mapped.message);
         return;
@@ -154,7 +155,7 @@ export function VerifyEmailForm({
       });
 
       if (error) {
-        const mapped = mapSupabaseAuthError(error.message, "otp");
+        const mapped = mapSupabaseAuthError(error.message, "otp", language);
         setErrorMessage(mapped.message);
         return;
       }

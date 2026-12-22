@@ -73,7 +73,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageOption[] = [
   { code: "en-US", label: "English (US)", nativeLabel: "English (US)", dir: "ltr", translationStatus: "complete_reviewed" },
   { code: "en-GB", label: "English (UK)", nativeLabel: "English (UK)", dir: "ltr", translationStatus: "complete_reviewed" },
   { code: "fr", label: "French", nativeLabel: "Français", dir: "ltr", translationStatus: "complete_reviewed" },
-  { code: "ar", label: "Arabic", nativeLabel: "العربية", dir: "rtl", translationStatus: "partial" },
+  { code: "ar", label: "Arabic", nativeLabel: "العربية", dir: "rtl", translationStatus: "complete_reviewed" },
   { code: "hi", label: "Hindi", nativeLabel: "हिन्दी", dir: "ltr", translationStatus: "partial" },
   { code: "es", label: "Spanish", nativeLabel: "Español", dir: "ltr", translationStatus: "partial" },
   { code: "de", label: "German", nativeLabel: "Deutsch", dir: "ltr", translationStatus: "partial" },
@@ -82,7 +82,7 @@ export const SUPPORTED_LANGUAGES: readonly LanguageOption[] = [
   { code: "pt-BR", label: "Portuguese (Brazil)", nativeLabel: "Português (Brasil)", dir: "ltr", translationStatus: "unavailable" },
   { code: "it", label: "Italian", nativeLabel: "Italiano", dir: "ltr", translationStatus: "unavailable" },
   { code: "nl", label: "Dutch", nativeLabel: "Nederlands", dir: "ltr", translationStatus: "unavailable" },
-  { code: "ur", label: "Urdu", nativeLabel: "اردو", dir: "rtl", translationStatus: "unavailable" },
+  { code: "ur", label: "Urdu", nativeLabel: "اردو", dir: "rtl", translationStatus: "complete_reviewed" },
   { code: "bn", label: "Bengali", nativeLabel: "বাংলা", dir: "ltr", translationStatus: "unavailable" },
   { code: "ta", label: "Tamil", nativeLabel: "தமிழ்", dir: "ltr", translationStatus: "unavailable" },
   { code: "te", label: "Telugu", nativeLabel: "తెలుగు", dir: "ltr", translationStatus: "unavailable" },
@@ -103,6 +103,17 @@ export const SUPPORTED_LANGUAGES: readonly LanguageOption[] = [
 
 export const COMPLETE_REVIEWED_LANGUAGES = SUPPORTED_LANGUAGES.filter(
   (l) => l.translationStatus === "complete_reviewed"
+);
+
+export const ACTIVE_UI_LANGUAGE_CODES: readonly SupportedLanguage[] = [
+  "en",
+  "fr",
+  "ar",
+  "ur",
+];
+
+export const ACTIVE_UI_LANGUAGES = SUPPORTED_LANGUAGES.filter((l) =>
+  ACTIVE_UI_LANGUAGE_CODES.includes(l.code)
 );
 
 export const FULLY_TRANSLATED_LANGUAGES = SUPPORTED_LANGUAGES.filter(

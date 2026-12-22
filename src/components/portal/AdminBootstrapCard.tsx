@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { AdminBootstrapResult } from "@/lib/auth/bootstrap-server";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 
 interface AdminBootstrapCardProps {
   userEmail: string;
@@ -31,6 +32,9 @@ export function AdminBootstrapCard({
 
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border border-black/10 bg-white p-6 shadow-sm sm:p-8">
+      <div className="mb-3">
+        <BrandLogo size="xs" />
+      </div>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-neutral-900">
           Initial Administrator Provisioning

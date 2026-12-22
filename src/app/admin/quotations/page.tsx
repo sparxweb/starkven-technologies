@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileDown } from "lucide-react";
+import { AlertTriangle, FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getServerTranslator } from "@/lib/i18n/server";
 import {
@@ -8,6 +8,8 @@ import {
   getPaymentStatusDisplay,
   getStatusBadgeClasses,
 } from "@/lib/billing/status";
+import { matchesPaymentStatusFilter } from "@/lib/admin/queries";
+import { sanitizeApiErrorMessage } from "@/lib/security/api-guards";
 
 export const metadata: Metadata = {
   title: "Admin Quotations",
@@ -28,45 +30,75 @@ export default async function AdminQuotationsPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ lang, locale, t }, { data: quotations }, { data: invoices }] = await Promise.all([
+  const [{ lang, locale, t }, quoteRes, invRes] = await Promise.all([
     getServerTranslator(),
     supabase
       .from("quotation_requests")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(200),
-    supabase.from("invoices").select("id, quotation_id, billing_id, amount_received_inr"),
+    supabase.from("invoices").select("id, quotation_id, billing_id, amount_received_inr, status"),
   ]);
 
+  const queryError = quoteRes.error || invRes.error;
   const isFr = lang === "fr";
-  const allQuotes = quotations ?? [];
-  const invoiceByQuoteId = new Map((invoices ?? []).map((i) => [i.quotation_id, i]));
+  const allQuotes = quoteRes.data ?? [];
+  const invoices = invRes.data ?? [];
+  const invoiceByQuoteId = new Map(invoices.map((i) => [i.quotation_id, i]));
 
   const unpaidCount = allQuotes.filter(
-    (q) => q.payment_status === "unpaid" && q.status !== "cancelled"
+    (q) =>
+      q.status !== "cancelled" &&
+      q.payment_status !== "cancelled" &&
+      q.payment_status !== "refunded" &&
+      q.status !== "REJECTED" &&
+      q.status !== "EXPIRED" &&
+      q.payment_status !== "paid" &&
+      q.payment_status !== "verified_paid" &&
+      q.status !== "paid"
   ).length;
   const paidCount = allQuotes.filter(
-    (q) => q.payment_status === "paid" || q.payment_status === "verified_paid"
+    (q) => q.payment_status === "paid" || q.payment_status === "verified_paid" || q.status === "paid"
   ).length;
-  const cancelledCount = allQuotes.filter((q) => q.status === "cancelled").length;
-  const confirmedRevenue = (invoices ?? []).reduce(
-    (sum, i) => sum + Number(i.amount_received_inr || 0),
-    0
-  );
+  const cancelledCount = allQuotes.filter(
+    (q) => q.status === "cancelled" || q.payment_status === "cancelled"
+  ).length;
+  const confirmedRevenue = invoices
+    .filter((i) => (i as { status?: string }).status !== "refunded")
+    .reduce((sum, i) => sum + Number(i.amount_received_inr || 0), 0);
   const pendingAmount = allQuotes
-    .filter((q) => q.payment_status === "unpaid" && q.status !== "cancelled")
-    .reduce((sum, q) => sum + Number(q.first_month_total_inr || 0), 0);
+    .filter(
+      (q) =>
+        q.status !== "cancelled" &&
+        q.payment_status !== "cancelled" &&
+        q.payment_status !== "refunded" &&
+        q.status !== "REJECTED" &&
+        q.status !== "EXPIRED" &&
+        q.payment_status !== "paid" &&
+        q.payment_status !== "verified_paid" &&
+        q.status !== "paid"
+    )
+    .reduce((sum, q) => {
+      const verified = Number((q as { total_verified_paid_inr?: number }).total_verified_paid_inr || 0);
+      return sum + Math.max(0, Number(q.first_month_total_inr || 0) - verified);
+    }, 0);
 
   const filtered = allQuotes.filter((q) => {
     const contact = (q.contact_json ?? {}) as { full_name?: string; email?: string };
     const inv = invoiceByQuoteId.get(q.id);
-    const statusInfo = getPaymentStatusDisplay(q.status, q.payment_status, lang);
 
-    if (statusFilter !== "all") {
-      if (statusFilter === "unpaid" && statusInfo.tone !== "unpaid") return false;
-      if (statusFilter === "instructions" && statusInfo.tone !== "instructions") return false;
-      if (statusFilter === "paid" && statusInfo.tone !== "paid") return false;
-      if (statusFilter === "cancelled" && statusInfo.tone !== "cancelled") return false;
+    if (
+      !matchesPaymentStatusFilter(
+        {
+          quotationStatus: q.status,
+          paymentStatus: q.payment_status,
+          totalVerifiedPaidInr: Number((q as { total_verified_paid_inr?: number }).total_verified_paid_inr || 0),
+          firstMonthTotalInr: Number(q.first_month_total_inr || 0),
+        },
+        statusFilter
+      )
+    ) {
+      return false;
     }
 
     if (dateFilter && !String(q.created_at).startsWith(dateFilter)) {
@@ -138,7 +170,10 @@ export default async function AdminQuotationsPage({
           <option value="all">{t("admin.allStatuses")}</option>
           <option value="unpaid">{t("portal.statusUnpaid")}</option>
           <option value="instructions">{t("portal.statusInstructionsSent")}</option>
+          <option value="awaiting">{isFr ? "En attente de vérif." : "Awaiting Verification"}</option>
+          <option value="partially_paid">{isFr ? "Partiellement payé" : "Partially Paid"}</option>
           <option value="paid">{t("portal.statusPaid")}</option>
+          <option value="refunded">{isFr ? "Remboursé" : "Refunded"}</option>
           <option value="cancelled">{t("portal.statusCancelled")}</option>
         </select>
         <input
@@ -154,6 +189,25 @@ export default async function AdminQuotationsPage({
           {t("common.filter")}
         </button>
       </form>
+
+      {queryError ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-5 text-xs text-red-900"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">
+              {isFr
+                ? "Impossible de charger les devis depuis Supabase."
+                : "Unable to load quotations from Supabase."}
+            </p>
+            <p className="mt-0.5 text-[11px]">
+              {sanitizeApiErrorMessage(queryError, "Verify table permissions and migrations.")}
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       <div className="space-y-3">
         {filtered.length === 0 ? (

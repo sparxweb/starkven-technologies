@@ -5,13 +5,17 @@ import {
   sendPaidReceiptEmail,
 } from "@/lib/email/quotations";
 import { createAdminNotification } from "@/lib/notifications/service";
+import { isValidUuid, verifySameOriginRequest } from "@/lib/security/api-guards";
 
 const RESEND_COOLDOWN_MS = 30_000;
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const auth = await requireAdminContext();
   if (!auth.ok) {
     return NextResponse.json(
@@ -21,6 +25,12 @@ export async function POST(
   }
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return NextResponse.json(
+      { ok: false, code: "INVALID_ID", message: "Invalid invoice identifier." },
+      { status: 400 }
+    );
+  }
 
   const { data: invoice, error: invError } = await auth.supabase
     .from("invoices")

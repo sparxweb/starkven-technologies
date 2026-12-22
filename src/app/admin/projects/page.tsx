@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileDown } from "lucide-react";
+import { AlertTriangle, FileDown } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getServerTranslator } from "@/lib/i18n/server";
 import {
@@ -8,6 +8,8 @@ import {
   getPaymentStatusDisplay,
   getStatusBadgeClasses,
 } from "@/lib/billing/status";
+import { matchesPaymentStatusFilter } from "@/lib/admin/queries";
+import { sanitizeApiErrorMessage } from "@/lib/security/api-guards";
 
 export const metadata: Metadata = {
   title: "Admin Projects",
@@ -35,7 +37,7 @@ export default async function AdminProjectsPage({
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
-  const [{ lang, locale, t }, { data: quotations }, { data: invoices }] = await Promise.all([
+  const [{ lang, locale, t }, quoteRes, invRes] = await Promise.all([
     getServerTranslator(),
     supabase
       .from("quotation_requests")
@@ -45,20 +47,31 @@ export default async function AdminProjectsPage({
     supabase.from("invoices").select("id, quotation_id, billing_id"),
   ]);
 
-  const isFr = lang === "fr";
-  const invoiceByQuote = new Map((invoices ?? []).map((i) => [i.quotation_id, i]));
+  const queryError = quoteRes.error || invRes.error;
+  const quotations = quoteRes.data ?? [];
+  const invoices = invRes.data ?? [];
 
-  const filtered = (quotations ?? []).filter((q) => {
+  const isFr = lang === "fr";
+  const invoiceByQuote = new Map(invoices.map((i) => [i.quotation_id, i]));
+
+  const filtered = quotations.filter((q) => {
     const contact = (q.contact_json ?? {}) as { full_name?: string; email?: string };
     const business = (q.business_json ?? {}) as { business_name?: string };
     const project = (q.project_json ?? {}) as { package_name?: string };
     const inv = invoiceByQuote.get(q.id);
-    const payInfo = getPaymentStatusDisplay(q.status, q.payment_status, lang);
 
-    if (paymentFilter !== "all") {
-      if (paymentFilter === "unpaid" && payInfo.tone !== "unpaid" && payInfo.tone !== "instructions") return false;
-      if (paymentFilter === "paid" && payInfo.tone !== "paid") return false;
-      if (paymentFilter === "cancelled" && payInfo.tone !== "cancelled") return false;
+    if (
+      !matchesPaymentStatusFilter(
+        {
+          quotationStatus: q.status,
+          paymentStatus: q.payment_status,
+          totalVerifiedPaidInr: Number((q as { total_verified_paid_inr?: number }).total_verified_paid_inr || 0),
+          firstMonthTotalInr: Number(q.first_month_total_inr || 0),
+        },
+        paymentFilter
+      )
+    ) {
+      return false;
     }
 
     if (statusFilter !== "all" && String(q.status).toLowerCase() !== statusFilter) {
@@ -92,6 +105,17 @@ export default async function AdminProjectsPage({
   const safePage = Math.min(pageNum, totalPages);
   const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
+  const buildPageHref = (targetPage: number) => {
+    const sp = new URLSearchParams();
+    if (typeof params.q === "string" && params.q.trim()) sp.set("q", params.q.trim());
+    if (paymentFilter !== "all") sp.set("payment", paymentFilter);
+    if (statusFilter !== "all") sp.set("status", statusFilter);
+    if (pkgFilter !== "all") sp.set("package", pkgFilter);
+    if (sortOrder !== "newest") sp.set("sort", sortOrder);
+    sp.set("page", String(targetPage));
+    return `/admin/projects?${sp.toString()}`;
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -121,7 +145,11 @@ export default async function AdminProjectsPage({
         >
           <option value="all">{t("admin.allPaymentStatuses")}</option>
           <option value="unpaid">{t("portal.statusUnpaid")}</option>
+          <option value="instructions">{t("portal.statusInstructionsSent")}</option>
+          <option value="awaiting">{isFr ? "En attente de vérif." : "Awaiting Verification"}</option>
+          <option value="partially_paid">{isFr ? "Partiellement payé" : "Partially Paid"}</option>
           <option value="paid">{t("portal.statusPaid")}</option>
+          <option value="refunded">{isFr ? "Remboursé" : "Refunded"}</option>
           <option value="cancelled">{t("portal.statusCancelled")}</option>
         </select>
         <select
@@ -152,6 +180,25 @@ export default async function AdminProjectsPage({
       </form>
 
       {/* Projects Table */}
+      {queryError ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-5 text-xs text-red-900"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">
+              {isFr
+                ? "Impossible de charger les projets depuis Supabase."
+                : "Unable to load projects from Supabase."}
+            </p>
+            <p className="mt-0.5 text-[11px]">
+              {sanitizeApiErrorMessage(queryError, "Verify table permissions and migrations.")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="rounded-2xl border border-[#E6E4F0] bg-white p-5 overflow-x-auto">
         {pageItems.length === 0 ? (
           <p className="py-10 text-center text-sm text-[#4A4958]">
@@ -258,7 +305,7 @@ export default async function AdminProjectsPage({
             <div className="flex gap-2">
               {safePage > 1 ? (
                 <Link
-                  href={`/admin/projects?page=${safePage - 1}`}
+                  href={buildPageHref(safePage - 1)}
                   className="rounded-full border border-[#D1CCE6] px-3 py-1 font-semibold"
                 >
                   {t("common.previous")}
@@ -266,7 +313,7 @@ export default async function AdminProjectsPage({
               ) : null}
               {safePage < totalPages ? (
                 <Link
-                  href={`/admin/projects?page=${safePage + 1}`}
+                  href={buildPageHref(safePage + 1)}
                   className="rounded-full border border-[#D1CCE6] px-3 py-1 font-semibold"
                 >
                   {t("common.next")}

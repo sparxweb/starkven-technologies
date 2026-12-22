@@ -3,6 +3,11 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
 import {
+  isValidUuid,
+  sanitizeApiErrorMessage,
+  verifySameOriginRequest,
+} from "@/lib/security/api-guards";
+import {
   createAdminNotification,
   createCustomerNotification,
 } from "@/lib/notifications/service";
@@ -11,6 +16,9 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return NextResponse.json(
@@ -39,6 +47,12 @@ export async function POST(
   }
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return NextResponse.json(
+      { ok: false, code: "VALIDATION_ERROR", message: "Invalid quotation identifier." },
+      { status: 400 }
+    );
+  }
   const body = (await request.json().catch(() => ({}))) as {
     decision?: string;
     note?: string;
@@ -76,7 +90,7 @@ export async function POST(
       );
     }
 
-    const msg = rpcError?.message || "Unable to record quotation decision.";
+    const msg = sanitizeApiErrorMessage(rpcError, "Unable to record quotation decision.");
     const status = msg.toLowerCase().includes("not found")
       ? 404
       : msg.toLowerCase().includes("expired") || msg.toLowerCase().includes("cannot")

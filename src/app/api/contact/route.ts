@@ -173,6 +173,16 @@ export async function POST(request: NextRequest) {
       { status: 503 }
     );
   }
+  if (dupErr) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "ENQUIRY_CHECK_FAILED",
+        message: "Unable to verify enquiry store right now. Please try again shortly.",
+      },
+      { status: 500 }
+    );
+  }
 
   if (recentDuplicate) {
     return NextResponse.json(

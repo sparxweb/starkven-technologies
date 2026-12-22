@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { AlertTriangle } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
+import { sanitizeApiErrorMessage } from "@/lib/security/api-guards";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { AdminLeadsClient, type LeadEnquiryRow } from "@/components/admin/AdminLeadsClient";
 
@@ -10,7 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLeadsPage() {
-  const { t } = await getServerTranslator();
+  const { lang, t } = await getServerTranslator();
+  const isFr = lang === "fr";
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
@@ -21,7 +24,8 @@ export default async function AdminLeadsPage() {
     .limit(200);
 
   const migrationRequired = isMissingSchemaError(error);
-  const leads = (migrationRequired ? [] : data ?? []) as LeadEnquiryRow[];
+  const queryError = error && !migrationRequired ? error : null;
+  const leads = (migrationRequired || queryError ? [] : data ?? []) as LeadEnquiryRow[];
 
   return (
     <div className="space-y-6">
@@ -34,7 +38,26 @@ export default async function AdminLeadsPage() {
         </h1>
       </div>
 
-      <AdminLeadsClient leads={leads} migrationRequired={migrationRequired} />
+      {queryError ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-5 text-xs text-red-900"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">
+              {isFr
+                ? "Impossible de charger les demandes de contact depuis Supabase."
+                : "Unable to load leads from Supabase."}
+            </p>
+            <p className="mt-0.5 text-[11px]">
+              {sanitizeApiErrorMessage(queryError, "Verify table permissions and migrations.")}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <AdminLeadsClient leads={leads} migrationRequired={migrationRequired} />
+      )}
     </div>
   );
 }

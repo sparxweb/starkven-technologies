@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
 import test from "node:test";
 import {
   calculateMilestoneProgress,
@@ -17,11 +16,6 @@ import {
   extractSiteDomain,
   verifyConfiguredDomains,
 } from "../src/lib/admin/domain-verification";
-import {
-  getPaymentGatewayConfigStatus,
-  verifyRazorpayWebhookSignature,
-  verifyStripeWebhookSignature,
-} from "../src/lib/payments/gateway";
 import { isMissingSchemaError } from "../src/lib/supabase/schema-guard";
 import { resolveLocalePrefix } from "../src/lib/i18n/locale-routing";
 import { buildLocalizedAlternates, buildPageMetadata } from "../src/lib/seo";
@@ -132,41 +126,6 @@ test("domain verification helpers inspect email domain, HTTPS readiness & missin
   }
 });
 
-test("payment gateway status and Razorpay / Stripe HMAC-SHA256 webhook verification behave securely", () => {
-  const prevRzpId = process.env.RAZORPAY_KEY_ID;
-  const prevRzpSec = process.env.RAZORPAY_KEY_SECRET;
-  const prevRzpWh = process.env.RAZORPAY_WEBHOOK_SECRET;
-  const prevStrSec = process.env.STRIPE_SECRET_KEY;
-  delete process.env.RAZORPAY_KEY_ID;
-  delete process.env.RAZORPAY_KEY_SECRET;
-  delete process.env.RAZORPAY_WEBHOOK_SECRET;
-  delete process.env.STRIPE_SECRET_KEY;
-
-  try {
-    const unconfigured = getPaymentGatewayConfigStatus();
-    assert.equal(unconfigured.configured, false);
-    assert.equal(unconfigured.provider, "none");
-  } finally {
-    if (prevRzpId !== undefined) process.env.RAZORPAY_KEY_ID = prevRzpId;
-    if (prevRzpSec !== undefined) process.env.RAZORPAY_KEY_SECRET = prevRzpSec;
-    if (prevRzpWh !== undefined) process.env.RAZORPAY_WEBHOOK_SECRET = prevRzpWh;
-    if (prevStrSec !== undefined) process.env.STRIPE_SECRET_KEY = prevStrSec;
-  }
-
-  const secret = "whsec_test_12345";
-  const body = JSON.stringify({ event: "payment.captured" });
-  const rzpSig = createHmac("sha256", secret).update(body).digest("hex");
-  assert.equal(verifyRazorpayWebhookSignature(body, rzpSig, secret), true);
-  assert.equal(verifyRazorpayWebhookSignature(body, `${rzpSig.slice(0, -1)}0`, secret), false);
-
-  const nowTs = Math.floor(Date.now() / 1000);
-  const stripeSigHash = createHmac("sha256", secret).update(`${nowTs}.${body}`).digest("hex");
-  assert.equal(verifyStripeWebhookSignature(body, `t=${nowTs},v1=${stripeSigHash}`, secret), true);
-  const expiredTs = nowTs - 1000;
-  const expiredHash = createHmac("sha256", secret).update(`${expiredTs}.${body}`).digest("hex");
-  assert.equal(verifyStripeWebhookSignature(body, `t=${expiredTs},v1=${expiredHash}`, secret), false);
-});
-
 test("schema guard, 30-language truthful metadata, locale prefix routing & hreflang SEO helpers work cleanly", () => {
   assert.equal(isMissingSchemaError({ code: "PGRST205" }), true);
   assert.equal(isMissingSchemaError({ code: "42P01" }), true);
@@ -174,10 +133,12 @@ test("schema guard, 30-language truthful metadata, locale prefix routing & hrefl
 
   assert.ok(SUPPORTED_LANGUAGES.length >= 29);
   assert.equal(getLanguageOption("fr").translationStatus, "complete_reviewed");
-  assert.equal(getLanguageOption("ar").translationStatus, "partial");
+  assert.equal(getLanguageOption("ar").translationStatus, "complete_reviewed");
   assert.equal(getLanguageOption("ar").dir, "rtl");
   assert.equal(getLanguageOption("ur").dir, "rtl");
-  assert.equal(getLanguageOption("ur").translationStatus, "unavailable");
+  assert.equal(getLanguageOption("ur").translationStatus, "complete_reviewed");
+  assert.equal(getLanguageOption("ja").translationStatus, "partial");
+  assert.equal(getLanguageOption("pt").translationStatus, "unavailable");
 
   assert.deepEqual(resolveLocalePrefix("/fr/packages"), { lang: "fr", strippedPath: "/packages" });
   assert.deepEqual(resolveLocalePrefix("/AR"), { lang: "ar", strippedPath: "/" });

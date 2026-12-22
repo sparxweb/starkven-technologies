@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { requireAdminContext } from "@/lib/auth/admin";
 import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
+import {
+  isValidUuid,
+  sanitizeApiErrorMessage,
+  verifySameOriginRequest,
+} from "@/lib/security/api-guards";
+import { recordAdminAuditEvent } from "@/lib/audit/admin-audit";
 
 const ALLOWED_STATUSES = new Set([
   "new",
@@ -14,6 +20,9 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const auth = await requireAdminContext();
   if (!auth.ok) {
     return NextResponse.json(
@@ -23,6 +32,13 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return NextResponse.json(
+      { ok: false, message: "Invalid lead identifier." },
+      { status: 400 }
+    );
+  }
+
   const body = (await request.json().catch(() => ({}))) as {
     status?: string;
     adminNotes?: string;
@@ -65,7 +81,7 @@ export async function PATCH(
       );
     }
     return NextResponse.json(
-      { ok: false, message: "Unable to update lead record." },
+      { ok: false, message: sanitizeApiErrorMessage(error, "Unable to update lead record.") },
       { status: 500 }
     );
   }
@@ -73,6 +89,20 @@ export async function PATCH(
   if (!data) {
     return NextResponse.json({ ok: false, message: "Lead not found." }, { status: 404 });
   }
+
+  await recordAdminAuditEvent({
+    supabase: auth.supabase,
+    actorId: auth.user.id,
+    eventType: "lead_updated",
+    resourceType: "contact_enquiries",
+    resourceId: id,
+    actionStatus: "completed",
+    summary: `Updated lead ${id}${updatePayload.status ? ` status -> ${updatePayload.status}` : ""}`,
+    after: {
+      status: updatePayload.status ?? null,
+      notesUpdated: Boolean(updatePayload.admin_notes !== undefined),
+    },
+  });
 
   return NextResponse.json({ ok: true, lead: data });
 }

@@ -24,25 +24,47 @@ export function NotificationsClient({
   initialNotifications: NotificationItemView[];
 }) {
   const router = useRouter();
-  const { locale, t } = usePreferences();
-  const [items, setItems] = useState(initialNotifications);
+  const { language, locale, t } = usePreferences();
+  const isFr = language === "fr";
+  const [optimisticReadById, setOptimisticReadById] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const items = initialNotifications.map((n) => ({
+    ...n,
+    read_at: n.read_at || optimisticReadById[n.id] || null,
+  }));
 
   const unreadCount = items.filter((n) => !n.read_at).length;
 
   async function markAllRead() {
     setBusy(true);
+    setErrorMsg(null);
     try {
       const res = await fetch(apiEndpoint, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ markAll: true }),
       });
-      if (res.ok) {
-        const now = new Date().toISOString();
-        setItems((prev) => prev.map((n) => ({ ...n, read_at: n.read_at || now })));
-        router.refresh();
+      if (!res.ok) {
+        setErrorMsg(
+          isFr
+            ? "Impossible de marquer les notifications comme lues."
+            : "Unable to mark notifications as read."
+        );
+        return;
       }
+      const now = new Date().toISOString();
+      const readPatch: Record<string, string> = {};
+      for (const n of initialNotifications) {
+        readPatch[n.id] = n.read_at || now;
+      }
+      setOptimisticReadById((prev) => ({ ...prev, ...readPatch }));
+      router.refresh();
+    } catch {
+      setErrorMsg(
+        isFr ? "Erreur réseau." : "Network error while updating notifications."
+      );
     } finally {
       setBusy(false);
     }
@@ -54,7 +76,7 @@ export function NotificationsClient({
         <div className="flex items-center gap-2.5">
           <Bell className="h-5 w-5 text-[#6D28D9]" aria-hidden="true" />
           <h1 className="font-display text-2xl font-bold text-[#111018]">
-            {t("notifications.heading")} ({unreadCount} unread)
+            {t("notifications.heading")} ({unreadCount})
           </h1>
         </div>
         {unreadCount > 0 ? (
@@ -69,6 +91,15 @@ export function NotificationsClient({
           </button>
         ) : null}
       </div>
+
+      {errorMsg ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-900"
+        >
+          {errorMsg}
+        </div>
+      ) : null}
 
       {items.length === 0 ? (
         <div className="rounded-2xl border border-[#E6E4F0] bg-white p-8 text-center text-sm text-[#4A4958]">

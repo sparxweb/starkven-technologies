@@ -94,12 +94,12 @@ export function ContactForm({
 
       if (!res.ok || !json.ok) {
         if (json.errors) setFieldErrors(json.errors);
-        setServerError(json.message || "Unable to submit enquiry. Please check fields.");
+        setServerError(json.message || t("contactForm.serverError"));
       } else {
         setSubmittedRef(json.enquiryId || "OK");
       }
     } catch {
-      setServerError("Network error while submitting your enquiry. Please retry.");
+      setServerError(t("contactForm.networkError"));
     } finally {
       setSubmitting(false);
     }
@@ -332,7 +332,12 @@ export function ContactForm({
           onChange={(e) => setPrivacyAccepted(e.target.checked)}
           className="mt-0.5 h-3.5 w-3.5 rounded border-[#D1CCE6]"
         />
-        <span>I agree to STARKVEN Technologies processing this enquiry in accordance with the Privacy Policy.</span>
+        <span>
+          {t("contactForm.privacyConsentPrefix")}{" "}
+          <a href="/privacy" className="text-[#6D28D9] underline">
+            {t("legal.privacyTitle")}
+          </a>
+        </span>
       </label>
 
       <button

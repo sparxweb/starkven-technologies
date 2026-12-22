@@ -148,3 +148,60 @@ test("Root layout, providers, and key UI modules wire language persistence clean
   assert.match(prefsProvider, /router\.refresh\(\)/);
   assert.match(mobileNav, /nav\.languageAria/);
 });
+
+test("Arabic and Urdu dictionaries cover 100% of TranslationKey with RTL catalog & email support", async () => {
+  const { AR } = await import("../src/lib/i18n/dict-ar");
+  const { UR } = await import("../src/lib/i18n/dict-ur");
+  const { ACTIVE_UI_LANGUAGES, getLanguageDir } = await import("../src/config/locale");
+  const { getPrivacyPolicySections, getTermsSections } = await import("../src/config/legal");
+  const { renderPaymentInstructionsEmailContent } = await import("../src/lib/email/quotations");
+
+  const enKeys = Object.keys(EN) as TranslationKey[];
+  const arKeys = Object.keys(AR) as TranslationKey[];
+  const urKeys = Object.keys(UR) as TranslationKey[];
+
+  assert.deepEqual(arKeys.sort(), [...enKeys].sort());
+  assert.deepEqual(urKeys.sort(), [...enKeys].sort());
+
+  const allowedIdentical = new Set<TranslationKey>(["auth.emailPlaceholder"]);
+  for (const key of enKeys) {
+    assert.ok(AR[key].trim().length > 0, `Empty AR key: ${key}`);
+    assert.ok(UR[key].trim().length > 0, `Empty UR key: ${key}`);
+    if (!allowedIdentical.has(key)) {
+      assert.notEqual(AR[key], EN[key], `AR key fell back to EN: ${key}`);
+      assert.notEqual(UR[key], EN[key], `UR key fell back to EN: ${key}`);
+    }
+  }
+
+  for (const rtlLang of ["ar", "ur"] as const) {
+    assert.equal(getLanguageDir(rtlLang), "rtl");
+    assert.equal(getLocalizedServices(rtlLang).length, SERVICE_DIVISIONS.length);
+    assert.notEqual(getLocalizedServices(rtlLang)[0].title, SERVICE_DIVISIONS[0].title);
+    assert.equal(getLocalizedPackages(rtlLang).length, AGENCY_PACKAGES.length);
+    assert.notEqual(getLocalizedPackages(rtlLang)[0].summary, AGENCY_PACKAGES[0].summary);
+    assert.equal(getLocalizedAddons(rtlLang).length, CUSTOM_ADDONS.length);
+    assert.notEqual(getLocalizedAddons(rtlLang)[0].label, CUSTOM_ADDONS[0].label);
+    assert.ok(getLocalizedGrowthBenefits(rtlLang).length >= 6);
+    assert.ok(getLocalizedIndustries(rtlLang).length >= 6);
+    assert.ok(getLocalizedHowWeWorkSteps(rtlLang).length >= 6);
+    assert.ok(getLocalizedFaqs(rtlLang).length >= 6);
+    assert.ok(getPrivacyPolicySections(rtlLang).sections.length >= 5);
+    assert.ok(getTermsSections(rtlLang).sections.length >= 6);
+
+    const renderedEmail = renderPaymentInstructionsEmailContent({
+      quotationId: "q-rtl",
+      quoteRef: "SVQ-RTL-01",
+      customerName: "Tariq",
+      amountPayableInr: 14999,
+      method: "UPI",
+      instructions: "Test RTL",
+      lang: rtlLang,
+    });
+    assert.ok(renderedEmail.html.includes('dir="rtl"'));
+  }
+
+  assert.deepEqual(
+    ACTIVE_UI_LANGUAGES.map((l) => l.code),
+    ["en", "fr", "ar", "ur"]
+  );
+});

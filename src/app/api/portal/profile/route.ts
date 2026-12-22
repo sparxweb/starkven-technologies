@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
+import { sanitizeApiErrorMessage, verifySameOriginRequest } from "@/lib/security/api-guards";
 import {
   getCountryByCode,
   isSupportedCountry,
@@ -48,26 +49,17 @@ function formatProfileDbError(error: {
   }
 
   if (code === "42501") {
-    const detail = error.message ? ` (${code}: ${error.message})` : ` (${code})`;
     return {
       status: 403,
       code: "PERMISSION_DENIED",
-      message: `Permission denied for public.profiles${detail}`,
+      message: sanitizeApiErrorMessage(error, "Permission denied for public.profiles."),
     };
   }
-
-  const detail = error.message ? ` (${code}: ${error.message})` : ` (${code})`;
 
   return {
     status: 500,
     code: "UPDATE_FAILED",
-    message: `Unable to save profile preferences.${detail}`,
-    supabaseError: {
-      code: error.code ?? null,
-      message: error.message ?? null,
-      details: error.details ?? null,
-      hint: error.hint ?? null,
-    },
+    message: sanitizeApiErrorMessage(error, "Unable to save profile preferences."),
   };
 }
 
@@ -128,6 +120,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return NextResponse.json(
@@ -259,7 +254,7 @@ export async function PATCH(request: Request) {
     });
     const mapped = formatProfileDbError(lookupError);
     return NextResponse.json(
-      { ok: false, code: mapped.code, message: mapped.message, supabaseError: lookupError },
+      { ok: false, code: mapped.code, message: mapped.message },
       { status: mapped.status }
     );
   }
@@ -326,7 +321,7 @@ export async function PATCH(request: Request) {
     });
     const mapped = formatProfileDbError(error);
     return NextResponse.json(
-      { ok: false, code: mapped.code, message: mapped.message, supabaseError: error },
+      { ok: false, code: mapped.code, message: mapped.message },
       { status: mapped.status }
     );
   }

@@ -20,6 +20,9 @@ import {
   getStatusBadgeClasses,
 } from "@/lib/billing/status";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { maskPaymentReference } from "@/lib/payments/state-machine";
+import { resolveGooglePaymentFormUrl } from "@/lib/payments/google-form";
+import { PortalPaymentInstructionsCard } from "@/components/portal/PortalPaymentInstructionsCard";
 
 export const metadata: Metadata = {
   title: "Project Details",
@@ -121,13 +124,63 @@ export default async function PortalProjectDetailPage({
   }
 
   const project = (quote.project_json ?? {}) as { package_name?: string; notes?: string };
+  const contact = (quote.contact_json ?? {}) as { full_name?: string; email?: string };
+  const business = (quote.business_json ?? {}) as { business_name?: string };
   const budget = (quote.budget_json ?? {}) as { ad_budget_inr?: number };
   const instr = (quote.payment_instructions_json ?? {}) as {
+    version?: number;
     method?: string;
     instructions?: string;
     amount_payable_inr?: number;
+    agreed_initial_payment_inr?: number;
+    google_form_url?: string | null;
+    qr_image_url?: string | null;
     deadline?: string | null;
+    sent_at?: string | null;
+    details?: import("@/lib/email/quotations").StructuredPaymentDetails | null;
   };
+  const resolvedAmountPayable = Number(
+    (quote as { agreed_initial_payment_inr?: number | null }).agreed_initial_payment_inr ??
+      instr.agreed_initial_payment_inr ??
+      instr.amount_payable_inr ??
+      Math.max(
+        0,
+        Number(quote.first_month_total_inr || 0) -
+          Number((quote as { total_verified_paid_inr?: number }).total_verified_paid_inr || 0)
+      )
+  );
+  const projectQrSrc = !invoice
+    ? (((quote as { payment_qr_image_url?: string | null }).payment_qr_image_url ||
+        instr.qr_image_url ||
+        null) as string | null)
+    : null;
+  const isApprovedOrIssued =
+    Boolean(instr.instructions) ||
+    Boolean((quote as { google_form_url?: string | null }).google_form_url) ||
+    quote.status === "APPROVED" ||
+    (quote as { customer_decision?: string | null }).customer_decision === "approved" ||
+    quote.status === "payment_instructions_sent";
+  const isLockedOrPaid =
+    Boolean(invoice) ||
+    quote.status === "cancelled" ||
+    quote.status === "REJECTED" ||
+    quote.status === "EXPIRED" ||
+    quote.payment_status === "paid" ||
+    quote.payment_status === "verified_paid" ||
+    quote.payment_status === "refunded";
+  const mergedPaymentDetails = instr.details ?? null;
+  const googleForm = resolveGooglePaymentFormUrl(
+    {
+      quoteRef: quote.quote_ref,
+      customerName: contact.full_name,
+      customerEmail: contact.email,
+      businessName: business.business_name,
+      amountDueInr: resolvedAmountPayable,
+    },
+    ((quote as { google_form_url?: string | null }).google_form_url ||
+      instr.google_form_url ||
+      null) as string | null
+  );
   const items = Array.isArray(quote.quotation_items) ? quote.quotation_items : [];
   const statusInfo = getPaymentStatusDisplay(quote.status, quote.payment_status, lang);
 
@@ -205,17 +258,35 @@ export default async function PortalProjectDetailPage({
           </div>
         </div>
 
-        {instr.instructions && !invoice ? (
-          <div className="rounded-xl border border-[#C4B5FD] bg-[#F4F0FF] p-4 text-xs space-y-1">
-            <p className="font-mono font-bold uppercase text-[#6D28D9]">
-              {t("portal.paymentInstructionsHeading")} ({instr.method || t("portal.manualPaymentFallback")})
-            </p>
-            <p className="font-semibold text-[#111018]">
-              {t("portal.amountPayable")}: {formatInr(instr.amount_payable_inr ?? quote.first_month_total_inr, locale)}
-              {instr.deadline ? ` · ${t("portal.deadlineLabel")}: ${instr.deadline}` : ""}
-            </p>
-            <p className="whitespace-pre-line">{instr.instructions}</p>
-          </div>
+        {isApprovedOrIssued && !isLockedOrPaid ? (
+          <PortalPaymentInstructionsCard
+            heading={t("portal.paymentInstructionsHeading")}
+            amountLabel={t("portal.amountPayable")}
+            deadlineLabel={t("portal.deadlineLabel")}
+            fallbackMethodLabel={t("portal.manualPaymentFallback")}
+            locale={locale}
+            quoteRef={quote.quote_ref}
+            customerName={contact.full_name || t("admin.customerFallback")}
+            businessName={business.business_name}
+            packageName={project.package_name || t("admin.customScope")}
+            totalQuotationInr={Number(quote.first_month_total_inr || 0)}
+            amountPayableInr={resolvedAmountPayable}
+            method={instr.method || "Google Form + Manual Verification"}
+            deadline={instr.deadline}
+            version={instr.version}
+            sentAt={instr.sent_at}
+            instructions={
+              instr.instructions ||
+              `Complete your payment of ₹${resolvedAmountPayable.toLocaleString("en-IN")} using the STARKVEN instructions above and submit your transaction reference using the Submit Payment Details button below.`
+            }
+            details={mergedPaymentDetails}
+            qrImageSrc={projectQrSrc}
+            qrLabel={null}
+            googleFormUrl={googleForm.prefilledUrl}
+            googleFormConfigured={googleForm.configured}
+            googleFormWarning={googleForm.reason}
+            isPaid={Boolean(invoice)}
+          />
         ) : null}
 
         {invoice ? (
@@ -227,7 +298,7 @@ export default async function PortalProjectDetailPage({
               {t("portal.verifiedAmountReceived")}:{" "}
               <strong>{formatInr(invoice.amount_received_inr, locale)}</strong> ({invoice.payment_date} ·{" "}
               {invoice.payment_method}
-              {invoice.payment_reference ? ` · Ref: ${invoice.payment_reference}` : ""}).
+              {invoice.payment_reference ? ` · Ref: ${maskPaymentReference(invoice.payment_reference)}` : ""}).
             </p>
           </div>
         ) : null}

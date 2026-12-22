@@ -35,19 +35,28 @@ export function AdminTranslationsPanel() {
 
   async function refreshTranslations() {
     setLoading(true);
+    setMessage(null);
     try {
       const res = await fetch("/api/admin/translations");
       const json = (await res.json()) as {
         ok: boolean;
+        message?: string;
         migrationRequired?: boolean;
         providerConfigured?: boolean;
         translations?: TranslationRow[];
       };
-      if (json.ok) {
-        setMigrationRequired(Boolean(json.migrationRequired));
-        setProviderConfigured(Boolean(json.providerConfigured));
-        setRows(json.translations ?? []);
+      if (!res.ok || !json.ok) {
+        setMessage({
+          type: "err",
+          text: json.message || "Unable to load translation overrides.",
+        });
+        return;
       }
+      setMigrationRequired(Boolean(json.migrationRequired));
+      setProviderConfigured(Boolean(json.providerConfigured));
+      setRows(json.translations ?? []);
+    } catch {
+      setMessage({ type: "err", text: "Network error loading translation overrides." });
     } finally {
       setLoading(false);
     }
@@ -56,23 +65,34 @@ export function AdminTranslationsPanel() {
   useEffect(() => {
     let active = true;
     fetch("/api/admin/translations")
-      .then((res) => (res.ok ? res.json() : null))
-      .then(
-        (
-          json: {
-            ok?: boolean;
-            migrationRequired?: boolean;
-            providerConfigured?: boolean;
-            translations?: TranslationRow[];
-          } | null
-        ) => {
-          if (!active || !json?.ok) return;
-          setMigrationRequired(Boolean(json.migrationRequired));
-          setProviderConfigured(Boolean(json.providerConfigured));
-          setRows(json.translations ?? []);
+      .then(async (res) => {
+        const json = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          message?: string;
+          migrationRequired?: boolean;
+          providerConfigured?: boolean;
+          translations?: TranslationRow[];
+        } | null;
+        return { ok: res.ok, json };
+      })
+      .then(({ ok, json }) => {
+        if (!active) return;
+        if (!ok || !json?.ok) {
+          setMessage({
+            type: "err",
+            text: json?.message || "Unable to load localized database overrides.",
+          });
+          return;
         }
-      )
-      .catch(() => {})
+        setMigrationRequired(Boolean(json.migrationRequired));
+        setProviderConfigured(Boolean(json.providerConfigured));
+        setRows(json.translations ?? []);
+      })
+      .catch(() => {
+        if (active) {
+          setMessage({ type: "err", text: "Network error loading translation overrides." });
+        }
+      })
       .finally(() => {
         if (active) setLoading(false);
       });

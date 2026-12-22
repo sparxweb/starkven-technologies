@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isEmailVerifiedUser } from "@/lib/supabase/config";
 import { buildQuotationPdfBuffer } from "@/lib/pdf/documents";
+import { lookupCustomerPreferredLanguage } from "@/lib/email/quotations";
 
 export const runtime = "nodejs";
 
@@ -48,14 +49,27 @@ export async function GET(
   const project = (quote.project_json ?? {}) as Record<string, string>;
   const budget = (quote.budget_json ?? {}) as Record<string, number>;
   const instr = (quote.payment_instructions_json ?? null) as {
+    version?: number;
     method?: string;
     instructions?: string;
     amount_payable_inr?: number;
     deadline?: string | null;
+    details?: {
+      upiId?: string | null;
+      upiPayeeName?: string | null;
+      bankAccountName?: string | null;
+      bankAccountNumber?: string | null;
+      bankIfscCode?: string | null;
+      bankName?: string | null;
+      bankBranch?: string | null;
+      referenceNote?: string | null;
+    } | null;
   } | null;
 
+  const resolvedLang = await lookupCustomerPreferredLanguage(supabase, quote.customer_id);
   const rawItems = Array.isArray(quote.quotation_items) ? quote.quotation_items : [];
   const pdfBytes = await buildQuotationPdfBuffer({
+    lang: resolvedLang,
     quoteRef: quote.quote_ref,
     issuedAt: quote.created_at,
     statusLabel: quote.status,
@@ -102,6 +116,8 @@ export async function GET(
           instructions: instr.instructions,
           amountPayableInr: instr.amount_payable_inr,
           deadline: instr.deadline,
+          version: instr.version,
+          details: instr.details ?? null,
         }
       : null,
   });

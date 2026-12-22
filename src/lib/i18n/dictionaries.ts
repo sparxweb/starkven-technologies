@@ -1,4 +1,6 @@
 import type { SupportedLanguage } from "@/config/locale";
+import { AR } from "./dict-ar";
+import { UR } from "./dict-ur";
 
 export type TranslationKey =
   | "nav.home"
@@ -180,6 +182,8 @@ export type TranslationKey =
   | "legal.termsDesc"
   | "legal.termsP1"
   | "legal.termsP2"
+  | "legal.lastUpdatedLabel"
+  | "legal.needsReviewTag"
   | "auth.loginBadge"
   | "auth.loginTitle"
   | "auth.loginDesc"
@@ -700,9 +704,76 @@ export type TranslationKey =
   | "i18n.partialNotice"
   | "i18n.unavailableNotice"
   | "i18n.viewInEnglish"
-  | "i18n.viewInFrench";
+  | "i18n.viewInFrench"
+  | "hero.badgeWebDigital"
+  | "hero.badgeContentReels"
+  | "hero.badgeAiAutomation"
+  | "hero.badgeBi"
+  | "hero.badgeInstagramGrowth"
+  | "hero.badgeMonthlyReporting"
+  | "hero.badgeWorkflow"
+  | "hero.badgeRealEstate"
+  | "hero.badgeEducation"
+  | "footer.svcWebsites"
+  | "footer.svcSocialReels"
+  | "footer.svcInstagramAds"
+  | "footer.svcCustomQuote"
+  | "growth.processEyebrow"
+  | "growth.processHeading"
+  | "system.notFoundTitle"
+  | "system.notFoundBody"
+  | "system.errorTitle"
+  | "system.errorBody"
+  | "system.tryAgainBtn"
+  | "system.loadingLabel"
+  | "auth.verifySuccessTitle"
+  | "auth.verifySuccessBody"
+  | "auth.registeredEmailInput"
+  | "auth.changeEmailBtn"
+  | "auth.confirmEmailBtn"
+  | "auth.verifyNotConfigured"
+  | "contactForm.privacyConsentPrefix"
+  | "contactForm.privacyConsentAnd"
+  | "contactForm.networkError"
+  | "contactForm.serverError"
+  | "payment.reportEyebrow"
+  | "payment.reportHeading"
+  | "payment.reportSubtitle"
+  | "payment.btnIHavePaid"
+  | "payment.btnHideForm"
+  | "payment.submittedHistoryHeading"
+  | "payment.statusAwaitingVerification"
+  | "payment.statusVerifiedConfirmed"
+  | "payment.statusPartialVerified"
+  | "payment.statusRejected"
+  | "payment.viewProofBtn"
+  | "payment.securityNotice"
+  | "payment.methodFieldLabel"
+  | "payment.amountInrLabel"
+  | "payment.dueLabel"
+  | "payment.dateFieldLabel"
+  | "payment.utrFieldLabel"
+  | "payment.whereToFindUtr"
+  | "payment.payerNameLabel"
+  | "payment.proofUploadLabel"
+  | "payment.proofStorageHint"
+  | "payment.noteTeamLabel"
+  | "payment.submitClaimBtn"
+  | "payment.submittingClaimBtn"
+  | "payment.claimSuccessToast"
+  | "admin.lockedSummaryHeading"
+  | "admin.recurringSeparateHeading"
+  | "admin.quoteRefCurrencyHeading"
+  | "admin.saveDraftBtn"
+  | "admin.emailPreviewBtn"
+  | "admin.resendConfirmLabel"
+  | "admin.independentVerifyCheck"
+  | "admin.verifiedPaidBadge"
+  | "admin.recordRefundBtn"
+  | "admin.ledgerHeading"
+  | "admin.submissionsQueueHeading";
 
-type Dictionary = Record<TranslationKey, string>;
+export type Dictionary = Record<TranslationKey, string>;
 
 export const EN: Dictionary = {
   "nav.home": "Home",
@@ -915,6 +986,8 @@ export const EN: Dictionary = {
     "Package prices displayed on this website represent starting agency fees. Final deliverables, timelines, and milestones are confirmed in writing prior to project initiation.",
   "legal.termsP2":
     "Third-party expenses—including domain registration, paid hosting, Meta advertising spend, AI API usage, and WhatsApp Business API fees—remain separate from agency service charges and are paid directly or billed at actuals upon customer approval.",
+  "legal.lastUpdatedLabel": "Last updated",
+  "legal.needsReviewTag": "Needs Legal Review",
   "auth.loginBadge": "Client Portal Access",
   "auth.loginTitle": "Sign In to STARKVEN Portal",
   "auth.loginDesc":
@@ -1464,6 +1537,73 @@ export const EN: Dictionary = {
   "i18n.unavailableNotice": "Full verified translations for {lang} are not yet published; English fallback copy is displayed accurately.",
   "i18n.viewInEnglish": "Switch to English",
   "i18n.viewInFrench": "Voir en Français",
+  "hero.badgeWebDigital": "Web & Digital Presence",
+  "hero.badgeContentReels": "Content & Reels Studio",
+  "hero.badgeAiAutomation": "AI & Lead Automation",
+  "hero.badgeBi": "Business Intelligence",
+  "hero.badgeInstagramGrowth": "Instagram Growth",
+  "hero.badgeMonthlyReporting": "Monthly Campaign Reporting",
+  "hero.badgeWorkflow": "Workflow Orchestration",
+  "hero.badgeRealEstate": "Real Estate Showcase",
+  "hero.badgeEducation": "Education Portals",
+  "footer.svcWebsites": "Business Websites",
+  "footer.svcSocialReels": "Social Media & Reels",
+  "footer.svcInstagramAds": "Instagram Advertising",
+  "footer.svcCustomQuote": "Custom Quote",
+  "growth.processEyebrow": "Practical Process",
+  "growth.processHeading": "Six measured steps from discovery to improvement.",
+  "system.notFoundTitle": "Page Not Found",
+  "system.notFoundBody": "The page you requested could not be found or may have moved.",
+  "system.errorTitle": "Something went wrong",
+  "system.errorBody": "An unexpected error occurred while loading this page. Try refreshing or return home.",
+  "system.tryAgainBtn": "Try Again",
+  "system.loadingLabel": "Loading STARKVEN workspace...",
+  "auth.verifySuccessTitle": "Email Verified Successfully",
+  "auth.verifySuccessBody": "Your account email is verified. Redirecting to your STARKVEN Client Portal...",
+  "auth.registeredEmailInput": "Registered Email Address",
+  "auth.changeEmailBtn": "Change email",
+  "auth.confirmEmailBtn": "Confirm Email",
+  "auth.verifyNotConfigured": "Supabase authentication is not configured yet. Add credentials in .env.local to verify OTP codes.",
+  "contactForm.privacyConsentPrefix": "I agree to the",
+  "contactForm.privacyConsentAnd": "and",
+  "contactForm.networkError": "Network error while submitting your enquiry. Please retry.",
+  "contactForm.serverError": "Unable to submit enquiry. Please check fields.",
+  "payment.reportEyebrow": "CLIENT PAYMENT REPORTING",
+  "payment.reportHeading": "Submit Your Payment Confirmation",
+  "payment.reportSubtitle": "After paying using the verified instructions above, submit your transaction reference so our billing manager can confirm receipt.",
+  "payment.btnIHavePaid": "I Have Made the Payment",
+  "payment.btnHideForm": "Hide Payment Form",
+  "payment.submittedHistoryHeading": "Your Submitted Payment References",
+  "payment.statusAwaitingVerification": "Payment submitted — Awaiting verification",
+  "payment.statusVerifiedConfirmed": "Verified & Confirmed",
+  "payment.statusPartialVerified": "Partial Credit Verified",
+  "payment.statusRejected": "Not Confirmed / Rejected",
+  "payment.viewProofBtn": "Proof",
+  "payment.securityNotice": "Security notice: Never enter UPI PINs, OTPs, CVVs, or banking passwords. Submitting this form sets status to Awaiting Verification—it never marks an invoice paid automatically.",
+  "payment.methodFieldLabel": "Payment Method",
+  "payment.amountInrLabel": "Amount Paid (INR)",
+  "payment.dueLabel": "Quotation due:",
+  "payment.dateFieldLabel": "Payment Date",
+  "payment.utrFieldLabel": "UTR / Transaction Reference *",
+  "payment.whereToFindUtr": "Where to find UTR?",
+  "payment.payerNameLabel": "Payer Account Name (Optional)",
+  "payment.proofUploadLabel": "Private Payment Screenshot / PDF (Optional, max 5MB)",
+  "payment.proofStorageHint": "Stored in private encrypted storage with 30-day verification retention.",
+  "payment.noteTeamLabel": "Note for Billing Team (Optional)",
+  "payment.submitClaimBtn": "Submit Payment Reference",
+  "payment.submittingClaimBtn": "Submitting securely...",
+  "payment.claimSuccessToast": "Payment submitted — Awaiting verification by STARKVEN.",
+  "admin.lockedSummaryHeading": "Authoritative Amount Due (Locked)",
+  "admin.recurringSeparateHeading": "Recurring Monthly Plan (Separate)",
+  "admin.quoteRefCurrencyHeading": "Quotation Reference & Currency",
+  "admin.saveDraftBtn": "Save Draft",
+  "admin.emailPreviewBtn": "Email Preview",
+  "admin.resendConfirmLabel": "Confirm resend: payment instructions were already sent; I intend to send an updated copy.",
+  "admin.independentVerifyCheck": "I have independently verified that the funds have been credited to the STARKVEN business account.",
+  "admin.verifiedPaidBadge": "Payment Verified & Paid",
+  "admin.recordRefundBtn": "Record Refund",
+  "admin.ledgerHeading": "Verified Payment & Refund Ledger",
+  "admin.submissionsQueueHeading": "Customer Payment Submissions — Independent Verification Required",
 };
 
 export const FR: Dictionary = {
@@ -1679,6 +1819,8 @@ export const FR: Dictionary = {
     "Les tarifs des forfaits affichés sur ce site correspondent aux honoraires de base de l'agence. Les livrables finaux, délais et jalons sont confirmés par écrit avant le lancement du projet.",
   "legal.termsP2":
     "Les frais tiers — incluant l'enregistrement de domaine, l'hébergement payant, le budget publicitaire Meta, l'usage d'API d'IA et les frais WhatsApp Business API — restent distincts des honoraires de l'agence et sont réglés directement ou refacturés au réel avec votre accord.",
+  "legal.lastUpdatedLabel": "Dernière mise à jour",
+  "legal.needsReviewTag": "Validation juridique requise",
   "auth.loginBadge": "Accès Espace Client",
   "auth.loginTitle": "Connexion à l'Espace STARKVEN",
   "auth.loginDesc":
@@ -2232,6 +2374,73 @@ export const FR: Dictionary = {
   "i18n.unavailableNotice": "Les traductions complètes pour {lang} ne sont pas encore publiées ; l'affichage de repli reste en anglais.",
   "i18n.viewInEnglish": "Passer en anglais",
   "i18n.viewInFrench": "Rester en français",
+  "hero.badgeWebDigital": "Web & Présence Digitale",
+  "hero.badgeContentReels": "Studio Contenu & Reels",
+  "hero.badgeAiAutomation": "Automatisation & Prospects",
+  "hero.badgeBi": "Intelligence Décisionnelle",
+  "hero.badgeInstagramGrowth": "Croissance Instagram",
+  "hero.badgeMonthlyReporting": "Reporting Mensuel",
+  "hero.badgeWorkflow": "Orchestration de Flux",
+  "hero.badgeRealEstate": "Vitrine Immobilière",
+  "hero.badgeEducation": "Portails Éducation",
+  "footer.svcWebsites": "Sites web d'entreprise",
+  "footer.svcSocialReels": "Réseaux sociaux & Reels",
+  "footer.svcInstagramAds": "Publicité Instagram",
+  "footer.svcCustomQuote": "Devis sur mesure",
+  "growth.processEyebrow": "Processus concret",
+  "growth.processHeading": "Six étapes mesurées de la découverte à l'amélioration continue.",
+  "system.notFoundTitle": "Page introuvable",
+  "system.notFoundBody": "La page demandée est introuvable ou a été déplacée.",
+  "system.errorTitle": "Une erreur s'est produite",
+  "system.errorBody": "Une erreur inattendue est survenue lors du chargement de cette page. Réessayez ou revenez à l'accueil.",
+  "system.tryAgainBtn": "Réessayer",
+  "system.loadingLabel": "Chargement de l'espace STARKVEN...",
+  "auth.verifySuccessTitle": "E-mail vérifié avec succès",
+  "auth.verifySuccessBody": "Votre adresse e-mail est vérifiée. Redirection vers votre Espace Client STARKVEN...",
+  "auth.registeredEmailInput": "Adresse e-mail inscrite",
+  "auth.changeEmailBtn": "Modifier l'e-mail",
+  "auth.confirmEmailBtn": "Confirmer l'e-mail",
+  "auth.verifyNotConfigured": "L'authentification Supabase n'est pas encore configurée. Ajoutez vos clés dans .env.local pour vérifier les codes OTP.",
+  "contactForm.privacyConsentPrefix": "J'accepte la",
+  "contactForm.privacyConsentAnd": "et les",
+  "contactForm.networkError": "Erreur réseau lors de l'envoi de votre demande. Veuillez réessayer.",
+  "contactForm.serverError": "Impossible d'envoyer la demande. Veuillez vérifier les champs.",
+  "payment.reportEyebrow": "DÉCLARATION DE PAIEMENT CLIENT",
+  "payment.reportHeading": "Soumettre votre confirmation de paiement",
+  "payment.reportSubtitle": "Après avoir réglé selon les instructions vérifiées ci-dessus, transmettez votre référence de transaction pour validation.",
+  "payment.btnIHavePaid": "J'ai effectué le paiement",
+  "payment.btnHideForm": "Masquer le formulaire",
+  "payment.submittedHistoryHeading": "Historique de vos déclarations de paiement",
+  "payment.statusAwaitingVerification": "Paiement soumis — En attente de vérification",
+  "payment.statusVerifiedConfirmed": "Vérifié et confirmé",
+  "payment.statusPartialVerified": "Crédit partiel vérifié",
+  "payment.statusRejected": "Non confirmé / Rejeté",
+  "payment.viewProofBtn": "Preuve",
+  "payment.securityNotice": "Sécurité : ne saisissez jamais votre code PIN UPI, OTP ou mot de passe bancaire. Le statut passe uniquement à « En attente de vérification » jusqu'à validation manuelle par STARKVEN.",
+  "payment.methodFieldLabel": "Moyen de paiement",
+  "payment.amountInrLabel": "Montant payé (INR)",
+  "payment.dueLabel": "Montant attendu :",
+  "payment.dateFieldLabel": "Date de paiement",
+  "payment.utrFieldLabel": "Référence UTR / Transaction *",
+  "payment.whereToFindUtr": "Où trouver l'UTR ?",
+  "payment.payerNameLabel": "Nom du payeur (facultatif)",
+  "payment.proofUploadLabel": "Preuve de paiement privée (facultatif, max 5 Mo)",
+  "payment.proofStorageHint": "Stocké en accès privé chiffré ; conservation limitée à 30 jours.",
+  "payment.noteTeamLabel": "Note pour l'équipe comptable (facultatif)",
+  "payment.submitClaimBtn": "Soumettre pour vérification",
+  "payment.submittingClaimBtn": "Envoi sécurisé...",
+  "payment.claimSuccessToast": "Paiement soumis — En attente de vérification par STARKVEN.",
+  "admin.lockedSummaryHeading": "Montant dû faisant foi (verrouillé)",
+  "admin.recurringSeparateHeading": "Forfait mensuel récurrent (séparé)",
+  "admin.quoteRefCurrencyHeading": "Référence devis et devise",
+  "admin.saveDraftBtn": "Enregistrer le brouillon",
+  "admin.emailPreviewBtn": "Aperçu de l'e-mail",
+  "admin.resendConfirmLabel": "Confirmer le renvoi : des instructions ont déjà été envoyées ; je souhaite envoyer une copie mise à jour.",
+  "admin.independentVerifyCheck": "Je confirme avoir vérifié de manière indépendante que les fonds ont bien été crédités sur le compte STARKVEN.",
+  "admin.verifiedPaidBadge": "Paiement vérifié et acquitté",
+  "admin.recordRefundBtn": "Enregistrer un remboursement",
+  "admin.ledgerHeading": "Registre des paiements vérifiés et remboursements",
+  "admin.submissionsQueueHeading": "Déclarations de paiement clients — Vérification indépendante requise",
 };
 
 const HI: Partial<Dictionary> = {
@@ -2273,62 +2482,6 @@ const HI: Partial<Dictionary> = {
   "profile.timezoneLabel": "समय क्षेत्र",
   "profile.saveRegional": "क्षेत्रीय प्राथमिकताएँ सहेजें",
   "profile.regionalSaved": "क्षेत्रीय और प्रदर्शन प्राथमिकताएँ सहेजी गईं।",
-};
-
-const AR: Partial<Dictionary> = {
-  "nav.home": "الرئيسية",
-  "nav.about": "من نحن",
-  "nav.services": "الخدمات",
-  "nav.packages": "الباقات",
-  "nav.work": "أعمالنا",
-  "nav.growth": "النمو",
-  "nav.insights": "المقالات",
-  "nav.contact": "تواصل معنا",
-  "nav.login": "تسجيل الدخول",
-  "nav.createAccount": "إنشاء حساب",
-  "nav.dashboard": "لوحة التحكم",
-  "nav.profile": "الملف الشخصي",
-  "nav.settings": "الإعدادات",
-  "nav.signOut": "تسجيل الخروج",
-  "packages.eyebrow": "الباقات والأسعار",
-  "packages.heading": "ثلاث باقات. 12 منشور إنستغرام و5 ريلز/شورتس و12 منشور X شهرياً.",
-  "packages.selectPackage": "اختر الباقة",
-  "packages.requestCustomQuote": "طلب عرض سعر مخصص",
-  "packages.oneTimeSetup": "رسوم الإعداد لمرة واحدة",
-  "packages.recommended": "موصى به",
-  "packages.indicativeNote":
-    "سعر محوّل استرشادي. العرض النهائي يخضع لتأكيد STARKVEN.",
-  "portal.overview": "نظرة عامة",
-  "portal.requestProject": "طلب مشروع",
-  "portal.myRequests": "طلباتي",
-  "portal.profile": "الملف الشخصي",
-  "portal.settings": "الإعدادات",
-  "portal.workspaceEyebrow": "مساحة عملاء STARKVEN",
-  "profile.accountEyebrow": "تفاصيل الحساب",
-  "profile.title": "ملف العميل",
-  "profile.saveAccount": "حفظ تغييرات الملف",
-  "profile.regionalTitle": "التفضيلات الإقليمية والعرض",
-  "profile.countryLabel": "الدولة / المنطقة",
-  "profile.languageLabel": "لغة الموقع",
-  "profile.currencyLabel": "العملة المفضلة",
-  "profile.timezoneLabel": "المنطقة الزمنية",
-  "profile.saveRegional": "حفظ التفضيلات الإقليمية",
-  "profile.regionalSaved": "تم حفظ التفضيلات الإقليمية وتفضيلات العرض.",
-  "portal.projects": "المشاريع",
-  "portal.milestones": "مراحل التنفيذ",
-  "portal.payments": "المدفوعات",
-  "portal.invoices": "الفواتير",
-  "portal.notifications": "الإشعارات",
-  "portal.support": "الدعم",
-  "contactForm.title": "إرسال استفسار مشروع أو دعم فني",
-  "contactForm.submitBtn": "إرسال الاستفسار",
-  "milestones.title": "مشاريع التنفيذ والمراحل",
-  "notifications.heading": "مركز الإشعارات",
-  "notifications.markAllRead": "تحديد الكل كمقروء",
-  "i18n.partialNotice": "تستخدم هذه الواجهة ترجمة عربية جزئية؛ وتظهر الأقسام غير المترجمة بالإنجليزية.",
-  "i18n.unavailableNotice": "الترجمة الكاملة للغة {lang} غير منشورة بعد؛ يتم عرض النص الإنجليزي الاحتياطي.",
-  "i18n.viewInEnglish": "التبديل إلى الإنجليزية",
-  "i18n.viewInFrench": "الفرنسية",
 };
 
 const ES: Partial<Dictionary> = {
@@ -2467,11 +2620,16 @@ const DICTIONARIES: Partial<Record<SupportedLanguage, Partial<Dictionary>>> = {
   "en-GB": EN,
   hi: HI,
   ar: AR,
+  ur: UR,
   fr: FR,
   es: ES,
   de: DE,
   ja: JA,
 };
+
+export function getDictionary(lang: SupportedLanguage): Partial<Dictionary> {
+  return DICTIONARIES[lang] ?? EN;
+}
 
 export function translate(lang: SupportedLanguage, key: TranslationKey): string {
   return DICTIONARIES[lang]?.[key] ?? EN[key];

@@ -117,6 +117,6 @@ test("AdminSettingsPage removes outdated manual SQL role snippet and retry API b
 
   assert.equal(settingsPage.includes("set role = 'admin'"), false);
   assert.match(retryRoute, /requireAdminContext/);
-  assert.match(retryRoute, /status === "sent"/);
-  assert.match(retryRoute, /retry_count \|\| 0\) >= 5/);
+  assert.match(retryRoute, /currentStatus === "sent"/);
+  assert.match(retryRoute, /retryCount >= maxRetries/);
 });

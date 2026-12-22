@@ -34,7 +34,8 @@ export default async function PortalMilestonesPage() {
     .order("created_at", { ascending: false });
 
   const migrationRequired = isMissingSchemaError(projErr);
-  const projectList = migrationRequired ? [] : rawProjects ?? [];
+  const queryError = projErr && !migrationRequired ? "Unable to load project milestones right now." : null;
+  const projectList = migrationRequired || queryError ? [] : rawProjects ?? [];
 
   let cards: CustomerProjectCardData[] = [];
   if (projectList.length > 0) {
@@ -107,6 +108,7 @@ export default async function PortalMilestonesPage() {
       <CustomerMilestonesView
         projects={cards}
         migrationRequired={migrationRequired}
+        errorMessage={queryError}
       />
     </div>
   );

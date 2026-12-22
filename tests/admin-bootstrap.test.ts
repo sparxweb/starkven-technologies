@@ -62,8 +62,9 @@ test("evaluateExistingAdminsForBootstrap enforces idempotency and single-admin l
 });
 
 test("Migration 009 preserves role-escalation protection using SECURITY INVOKER and service_role check", () => {
-  const sqlPath = path.resolve(
-    "c:/Users/HP/OneDrive/Desktop/STARKVEN-TECHNOLOGIES/supabase/migrations/009_fix_role_escalation_trigger_for_secret_keys.sql"
+  const sqlPath = path.join(
+    process.cwd(),
+    "supabase/migrations/009_fix_role_escalation_trigger_for_secret_keys.sql"
   );
   const sql = fs.readFileSync(sqlPath, "utf8").toLowerCase();
   assert.match(sql, /security invoker/);

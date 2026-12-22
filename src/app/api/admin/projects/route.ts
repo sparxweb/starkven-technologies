@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminContext } from "@/lib/auth/admin";
 import { isMissingSchemaError } from "@/lib/supabase/schema-guard";
+import { verifySameOriginRequest } from "@/lib/security/api-guards";
 import {
   createAdminNotification,
   createCustomerNotification,
@@ -32,6 +33,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const csrf = verifySameOriginRequest(request);
+  if (!csrf.ok) return csrf.response;
+
   const auth = await requireAdminContext();
   if (!auth.ok) {
     return NextResponse.json(

@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Activity,
+  AlertTriangle,
   Bell,
   CreditCard,
   FileText,
@@ -22,10 +24,13 @@ import {
 import { useAuth } from "@/components/auth/AuthProvider";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
+import { SITE_CONFIG } from "@/config/site";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { cn } from "@/lib/cn";
 
 const ADMIN_NAV: ReadonlyArray<{
-  key: TranslationKey;
+  key?: TranslationKey;
+  label?: string;
   href: string;
   icon: typeof LayoutDashboard;
   exact: boolean;
@@ -39,6 +44,7 @@ const ADMIN_NAV: ReadonlyArray<{
   { key: "admin.navInvoices", href: "/admin/invoices", icon: Receipt, exact: false },
   { key: "admin.navNotifications", href: "/admin/notifications", icon: Bell, exact: false },
   { key: "admin.navEmailLogs", href: "/admin/email-logs", icon: Mail, exact: false },
+  { label: "Health Centre", href: "/admin/health", icon: Activity, exact: false },
   { key: "admin.navSettings", href: "/admin/settings", icon: Settings, exact: false },
 ];
 
@@ -47,6 +53,7 @@ interface AdminShellProps {
   adminEmail: string;
   unpaidCount: number;
   unreadNotificationsCount?: number;
+  statusWarning?: string | null;
   children: ReactNode;
 }
 
@@ -55,6 +62,7 @@ export function AdminShell({
   adminEmail,
   unpaidCount,
   unreadNotificationsCount = 0,
+  statusWarning = null,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
@@ -63,6 +71,22 @@ export function AdminShell({
   const { language, t } = usePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen]);
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -79,6 +103,14 @@ export function AdminShell({
     <div className="flex h-full flex-col justify-between p-4">
       <div className="space-y-6">
         <div className="px-2">
+          <Link
+            href="/admin"
+            aria-label={SITE_CONFIG.name}
+            onClick={() => setMobileOpen(false)}
+            className="mb-2 inline-flex items-center transition-opacity hover:opacity-85"
+          >
+            <BrandLogo size="sm" />
+          </Link>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#6D28D9]">
             {t("admin.consoleLabel")}
           </p>
@@ -108,7 +140,7 @@ export function AdminShell({
               >
                 <span className="flex items-center gap-2.5">
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{t(item.key)}</span>
+                  <span>{item.key ? t(item.key) : item.label}</span>
                 </span>
                 {item.href === "/admin/projects" && unpaidCount > 0 ? (
                   <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
@@ -158,9 +190,15 @@ export function AdminShell({
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div
               className="fixed inset-0 bg-black/40"
+              aria-hidden="true"
               onClick={() => setMobileOpen(false)}
             />
-            <aside className="relative z-10 w-64 bg-white shadow-xl">
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label={language === "fr" ? "Menu administrateur" : "Admin navigation menu"}
+              className="relative z-10 h-full w-64 overflow-y-auto bg-white shadow-xl"
+            >
               <div className="flex justify-end p-3">
                 <button
                   type="button"
@@ -184,6 +222,7 @@ export function AdminShell({
               <button
                 type="button"
                 aria-label="Open admin menu"
+                aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen(true)}
                 className="rounded-lg border border-[#E6E4F0] p-2 text-[#111018] lg:hidden"
               >
@@ -227,7 +266,20 @@ export function AdminShell({
             </div>
           </header>
 
-          <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+          <main id="main-content" className="p-4 sm:p-6 lg:p-8">
+            {statusWarning ? (
+              <div
+                role="status"
+                className="mb-6 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">{statusWarning}</p>
+                </div>
+              </div>
+            ) : null}
+            {children}
+          </main>
         </div>
       </div>
     </div>

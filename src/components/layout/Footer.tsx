@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FOOTER_NAVIGATION, SITE_CONFIG } from "@/config/site";
 import { Container } from "@/components/ui/Container";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { getServerTranslator } from "@/lib/i18n/server";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { FooterPortalLinks } from "./FooterPortalLinks";
@@ -21,22 +22,14 @@ const FOOTER_LABEL_KEY: Record<string, TranslationKey> = {
 };
 
 export async function Footer() {
-  const { lang, t } = await getServerTranslator();
+  const { t } = await getServerTranslator();
 
-  const serviceLabels: Record<string, string> =
-    lang === "fr"
-      ? {
-          "/services/web-development": "Sites web d'entreprise",
-          "/services/digital-marketing": "Réseaux sociaux & Reels",
-          "/packages": "Publicité Instagram",
-          "/contact": "Devis sur mesure",
-        }
-      : {
-          "/services/web-development": "Business Websites",
-          "/services/digital-marketing": "Social Media & Reels",
-          "/packages": "Instagram Advertising",
-          "/contact": "Custom Quote",
-        };
+  const serviceLabels: Record<string, string> = {
+    "/services/web-development": t("footer.svcWebsites"),
+    "/services/digital-marketing": t("footer.svcSocialReels"),
+    "/packages": t("footer.svcInstagramAds"),
+    "/contact": t("footer.svcCustomQuote"),
+  };
 
   return (
     <footer className="border-t border-[#E6E4F0] bg-[#FAF9FE] text-[#4A4958]">
@@ -45,11 +38,10 @@ export async function Footer() {
           <div className="space-y-3 lg:col-span-4">
             <Link
               href="/"
-              className="inline-block font-display text-2xl font-bold uppercase tracking-tight text-[#111018]"
+              aria-label={SITE_CONFIG.name}
+              className="inline-flex items-center transition-opacity hover:opacity-85"
             >
-              {SITE_CONFIG.shortName}
-              <br />
-              TECHNOLOGIES
+              <BrandLogo size="lg" showDescriptor descriptorText="TECHNOLOGIES" />
             </Link>
             <p className="max-w-xs text-xs leading-relaxed text-[#4A4958]">
               {t("footer.brandTagline")} · {t("home.heroLocation")}

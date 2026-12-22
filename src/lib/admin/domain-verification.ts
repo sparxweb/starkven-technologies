@@ -204,7 +204,7 @@ export async function verifyConfiguredDomains(): Promise<DomainVerificationRepor
       records,
       manualSetupSteps: defaultSteps,
     };
-  } catch (err) {
+  } catch {
     return {
       checkedAtIso,
       siteUrl: siteInfo.siteUrl,
@@ -214,10 +214,7 @@ export async function verifyConfiguredDomains(): Promise<DomainVerificationRepor
       emailDomain,
       resendKeyConfigured: true,
       providerStatus: "provider_error",
-      statusMessage:
-        err instanceof Error
-          ? `Unable to reach Resend Domains API: ${err.message}`
-          : "Network error checking Resend domain status.",
+      statusMessage: "Unable to reach Resend Domains API. Check outbound network access or retry shortly.",
       records: [],
       manualSetupSteps: defaultSteps,
     };
