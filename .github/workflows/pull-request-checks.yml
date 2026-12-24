@@ -48,11 +48,34 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
-          BAD=$(echo "$FILES" | grep -E '(^|/)\.env($|\.(?!example))|\.pem$|\.key$|^node_modules/|^\.next/|^playwright-report/|^test-results/|^build-errors\.txt$|^dictionaries\.txt$|^health-engine\.txt$|^locale\.txt$' || true)
-          if [[ -n "$BAD" ]]; then
+          set -euo pipefail
+          mapfile -t CHANGED_FILES < <(git diff --name-only "origin/${BASE_REF}...HEAD")
+          BAD_FILES=()
+          for file in "${CHANGED_FILES[@]}"; do
+            [ -z "$file" ] && continue
+            base="${file##*/}"
+            case "$file" in
+              node_modules/*|*/node_modules/*|\
+              .next/*|*/.next/*|\
+              playwright-report/*|*/playwright-report/*|\
+              test-results/*|*/test-results/*)
+                BAD_FILES+=("$file")
+                continue
+                ;;
+            esac
+            case "$base" in
+              .env.example)
+                ;;
+              .env|.env.*|\
+              *.pem|*.key|credentials.json|service-account*.json|\
+              build-errors.txt|dictionaries.txt|health-engine.txt|locale.txt)
+                BAD_FILES+=("$file")
+                ;;
+            esac
+          done
+          if [ "${#BAD_FILES[@]}" -gt 0 ]; then
             echo "Forbidden files detected in PR:"
-            echo "$BAD"
+            printf '  - %s\n' "${BAD_FILES[@]}"
             exit 1
           fi
-          echo "PR file hygiene clean."
+          echo "PR file hygiene clean (${#CHANGED_FILES[@]} files checked)."
