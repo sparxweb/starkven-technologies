@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PackagesSection } from "@/components/marketing/PackagesSection";
+import { PackageCalculator } from "@/components/marketing/PackageCalculator";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -24,6 +25,7 @@ export default async function PackagesPage() {
         title={t("packages.heading")}
         description={t("packages.subheading")}
       />
+      <PackageCalculator />
       <PackagesSection />
     </>
   );

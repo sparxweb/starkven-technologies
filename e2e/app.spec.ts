@@ -5,6 +5,7 @@ const PUBLIC_ROUTES = [
   "/about",
   "/services",
   "/packages",
+  "/brief",
   "/work",
   "/growth",
   "/insights",
@@ -104,6 +105,9 @@ test.describe("Protected routes & API authorization (unauthenticated)", () => {
 
     const adminHealthRun = await request.post("/api/admin/health/run", { data: { scope: "quick" } });
     expect(adminHealthRun.status()).toBe(401);
+
+    const adminCatalog = await request.get("/api/admin/catalog");
+    expect(adminCatalog.status()).toBe(401);
 
     const cronHealth = await request.get("/api/cron/health");
     expect(cronHealth.status()).toBe(401);

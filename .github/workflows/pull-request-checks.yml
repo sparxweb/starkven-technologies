@@ -1,0 +1,52 @@
+name: Pull Request Checks
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-hygiene:
+    name: Branch, Secrets & Artifact Hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate source branch name
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [[ "$BASE_REF" == "main" ]]; then
+            if [[ ! "$HEAD_REF" =~ ^(develop|release/.+|hotfix/.+)$ ]]; then
+              echo "PRs into main should come from develop, release/*, or hotfix/* (got: $HEAD_REF)."
+              exit 1
+            fi
+          fi
+          if [[ "$BASE_REF" == "develop" ]]; then
+            if [[ ! "$HEAD_REF" =~ ^(feature/.+|fix/.+|hotfix/.+|chore/.+|qa/.+|automation/.+|docs/.+)$ ]]; then
+              echo "PR branch '$HEAD_REF' does not match team naming convention."
+              exit 1
+            fi
+          fi
+          echo "Branch convention OK: $HEAD_REF -> $BASE_REF"
+
+      - name: Block env files, dumps, and build artifacts
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          BAD=$(echo "$FILES" | grep -E '(^|/)\.env($|\.(?!example))|\.pem$|\.key$|^node_modules/|^\.next/|^playwright-report/|^test-results/|^build-errors\.txt$|^dictionaries\.txt$|^health-engine\.txt$|^locale\.txt$' || true)
+          if [[ -n "$BAD" ]]; then
+            echo "Forbidden files detected in PR:"
+            echo "$BAD"
+            exit 1
+          fi
+          echo "PR file hygiene clean."
