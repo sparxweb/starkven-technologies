@@ -49,16 +49,20 @@ test("Blueprint: admin MFA evaluation separates AAL1/AAL2 and respects ENFORCE_A
   assert.equal(enforcedAal2.requiresStepUp, false);
 });
 
-test("Blueprint: Migration 018 enables RLS, checks admin role, and has zero DROP TABLE statements", () => {
+test("Blueprint: Migration 018 enables RLS, isolates admin notes, uses project-briefs bucket, and has zero DROP TABLE statements", () => {
   const sql = fs.readFileSync(
     path.join(process.cwd(), "supabase/migrations/018_blueprint_catalog_and_briefs.sql"),
     "utf8"
   );
   assert.doesNotMatch(sql, /^\s*DROP TABLE/im);
+  assert.doesNotMatch(sql, /\binternal_notes\b/i);
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS public\.project_brief_admin_notes/);
   assert.match(sql, /ALTER TABLE public\.service_packages ENABLE ROW LEVEL SECURITY/);
   assert.match(sql, /ALTER TABLE public\.package_prices ENABLE ROW LEVEL SECURITY/);
   assert.match(sql, /ALTER TABLE public\.service_addons ENABLE ROW LEVEL SECURITY/);
   assert.match(sql, /ALTER TABLE public\.project_briefs ENABLE ROW LEVEL SECURITY/);
+  assert.match(sql, /ALTER TABLE public\.project_brief_admin_notes ENABLE ROW LEVEL SECURITY/);
   assert.match(sql, /ALTER TABLE public\.project_brief_files ENABLE ROW LEVEL SECURITY/);
+  assert.match(sql, /DEFAULT 'project-briefs'/);
   assert.match(sql, /public\.is_admin\(\)/);
 });

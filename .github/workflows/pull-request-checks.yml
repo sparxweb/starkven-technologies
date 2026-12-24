@@ -23,14 +23,20 @@ jobs:
         env:
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
+          ACTOR: ${{ github.actor }}
         run: |
           if [[ "$BASE_REF" == "main" ]]; then
             if [[ ! "$HEAD_REF" =~ ^(develop|release/.+|hotfix/.+)$ ]]; then
-              echo "PRs into main should come from develop, release/*, or hotfix/* (got: $HEAD_REF)."
+              echo "PRs into main must come from develop, release/*, or hotfix/* (got: $HEAD_REF by $ACTOR)."
+              echo "Dependabot PRs must target 'develop', not 'main'."
               exit 1
             fi
           fi
           if [[ "$BASE_REF" == "develop" ]]; then
+            if [[ "$ACTOR" == "dependabot[bot]" && "$HEAD_REF" =~ ^dependabot/(npm_and_yarn|github_actions)/.+ ]]; then
+              echo "Approved Dependabot PR into develop: $HEAD_REF"
+              exit 0
+            fi
             if [[ ! "$HEAD_REF" =~ ^(feature/.+|fix/.+|hotfix/.+|chore/.+|qa/.+|automation/.+|docs/.+)$ ]]; then
               echo "PR branch '$HEAD_REF' does not match team naming convention."
               exit 1

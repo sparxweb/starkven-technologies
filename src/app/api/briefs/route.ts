@@ -253,7 +253,7 @@ export async function POST(request: Request) {
   if (validFile) {
     const storagePath = `briefs/${briefRef}/${randomUUID()}${validFile.ext}`;
     const { error: uploadErr } = await adminClient.storage
-      .from("payment-assets")
+      .from("project-briefs")
       .upload(storagePath, validFile.bytes, {
         contentType: validFile.mime,
         upsert: false,
@@ -262,7 +262,7 @@ export async function POST(request: Request) {
     if (!uploadErr) {
       const { error: metaErr } = await adminClient.from("project_brief_files").insert({
         brief_id: inserted.id,
-        storage_bucket: "payment-assets",
+        storage_bucket: "project-briefs",
         storage_path: storagePath,
         original_filename: validFile.safeName,
         mime_type: validFile.mime,

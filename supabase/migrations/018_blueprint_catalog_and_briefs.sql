@@ -73,11 +73,20 @@ CREATE TABLE IF NOT EXISTS public.project_briefs (
   project_description text NOT NULL,
   additional_requirements text NOT NULL DEFAULT '',
   status text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'reviewing', 'proposal_sent', 'won', 'lost')),
-  internal_notes text NOT NULL DEFAULT '',
   dedupe_hash text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS public.project_brief_admin_notes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  brief_id uuid NOT NULL REFERENCES public.project_briefs(id) ON DELETE CASCADE,
+  author_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  note text NOT NULL CHECK (char_length(note) BETWEEN 1 AND 2000),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_brief_admin_notes_brief ON public.project_brief_admin_notes (brief_id, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_project_briefs_status ON public.project_briefs (status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_project_briefs_dedupe ON public.project_briefs (dedupe_hash, created_at DESC);
@@ -86,7 +95,7 @@ CREATE INDEX IF NOT EXISTS idx_project_briefs_customer ON public.project_briefs 
 CREATE TABLE IF NOT EXISTS public.project_brief_files (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   brief_id uuid NOT NULL REFERENCES public.project_briefs(id) ON DELETE CASCADE,
-  storage_bucket text NOT NULL DEFAULT 'payment-assets',
+  storage_bucket text NOT NULL DEFAULT 'project-briefs',
   storage_path text NOT NULL,
   original_filename text NOT NULL,
   mime_type text NOT NULL CHECK (mime_type IN ('application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')),
@@ -120,6 +129,7 @@ REVOKE ALL ON TABLE public.service_packages FROM public, anon, authenticated;
 REVOKE ALL ON TABLE public.package_prices FROM public, anon, authenticated;
 REVOKE ALL ON TABLE public.service_addons FROM public, anon, authenticated;
 REVOKE ALL ON TABLE public.project_briefs FROM public, anon, authenticated;
+REVOKE ALL ON TABLE public.project_brief_admin_notes FROM public, anon, authenticated;
 REVOKE ALL ON TABLE public.project_brief_files FROM public, anon, authenticated;
 
 GRANT SELECT ON TABLE public.service_packages TO anon, authenticated;
@@ -129,13 +139,15 @@ GRANT INSERT, UPDATE, DELETE ON TABLE public.service_packages TO authenticated;
 GRANT INSERT, UPDATE, DELETE ON TABLE public.package_prices TO authenticated;
 GRANT INSERT, UPDATE, DELETE ON TABLE public.service_addons TO authenticated;
 
-GRANT SELECT, INSERT, UPDATE ON TABLE public.project_briefs TO authenticated;
-GRANT SELECT, INSERT ON TABLE public.project_brief_files TO authenticated;
+GRANT SELECT, UPDATE ON TABLE public.project_briefs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.project_brief_admin_notes TO authenticated;
+GRANT SELECT ON TABLE public.project_brief_files TO authenticated;
 
 ALTER TABLE public.service_packages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.package_prices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.service_addons ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.project_briefs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.project_brief_admin_notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.project_brief_files ENABLE ROW LEVEL SECURITY;
 
 -- Public catalogue read policies (active rows only)
@@ -178,6 +190,11 @@ CREATE POLICY "Customers read own briefs"
 DROP POLICY IF EXISTS "Admins manage briefs" ON public.project_briefs;
 CREATE POLICY "Admins manage briefs"
   ON public.project_briefs FOR UPDATE TO authenticated
+  USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins manage brief admin notes" ON public.project_brief_admin_notes;
+CREATE POLICY "Admins manage brief admin notes"
+  ON public.project_brief_admin_notes FOR ALL TO authenticated
   USING (public.is_admin()) WITH CHECK (public.is_admin());
 
 DROP POLICY IF EXISTS "Customers read own brief files" ON public.project_brief_files;

@@ -39,8 +39,6 @@ export async function PATCH(
     .from("project_briefs")
     .update({
       status: body.status,
-      internal_notes:
-        typeof body.internalNotes === "string" ? body.internalNotes.trim().slice(0, 1000) : undefined,
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
@@ -50,6 +48,25 @@ export async function PATCH(
       { ok: false, message: sanitizeApiErrorMessage(error, "Unable to update brief status.") },
       { status: 400 }
     );
+  }
+
+  // Persist optional admin-only note in the isolated table (never exposed to customers)
+  const noteText =
+    typeof body.internalNotes === "string" ? body.internalNotes.trim().slice(0, 2000) : "";
+  if (noteText.length > 0) {
+    const { error: noteErr } = await auth.supabase
+      .from("project_brief_admin_notes")
+      .insert({
+        brief_id: id,
+        author_id: auth.profile.id,
+        note: noteText,
+      });
+    if (noteErr) {
+      return NextResponse.json(
+        { ok: false, message: sanitizeApiErrorMessage(noteErr, "Status updated, but failed to save admin note.") },
+        { status: 400 }
+      );
+    }
   }
 
   await recordAdminAuditEvent({
