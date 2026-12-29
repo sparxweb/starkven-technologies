@@ -5,6 +5,7 @@ on:
     branches: [main, develop, release/staging]
   push:
     branches: [main, develop, release/staging]
+  workflow_dispatch:
 
 permissions:
   contents: read

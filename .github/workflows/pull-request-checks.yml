@@ -3,6 +3,7 @@ name: Pull Request Checks
 on:
   pull_request:
     branches: [main, develop]
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -20,33 +21,76 @@ jobs:
           fetch-depth: 0
 
       - name: Validate source branch name
+        shell: bash
         env:
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
+          ACTOR: ${{ github.actor }}
         run: |
-          if [[ "$BASE_REF" == "main" ]]; then
-            if [[ ! "$HEAD_REF" =~ ^(develop|release/.+|hotfix/.+)$ ]]; then
-              echo "PRs into main should come from develop, release/*, or hotfix/* (got: $HEAD_REF)."
-              exit 1
+          set -euo pipefail
+          if [ "$BASE_REF" = "main" ]; then
+            case "$HEAD_REF" in
+              develop|release/*|hotfix/*)
+                ;;
+              *)
+                echo "PRs into main must come from develop, release/*, or hotfix/* (got: $HEAD_REF by $ACTOR)."
+                echo "Dependabot PRs must target 'develop', not 'main'."
+                exit 1
+                ;;
+            esac
+          elif [ "$BASE_REF" = "develop" ]; then
+            if [ "$ACTOR" = "dependabot[bot]" ]; then
+              case "$HEAD_REF" in
+                dependabot/npm_and_yarn/*|dependabot/github_actions/*)
+                  echo "Approved Dependabot PR into develop: $HEAD_REF"
+                  exit 0
+                  ;;
+              esac
             fi
-          fi
-          if [[ "$BASE_REF" == "develop" ]]; then
-            if [[ ! "$HEAD_REF" =~ ^(feature/.+|fix/.+|hotfix/.+|chore/.+|qa/.+|automation/.+|docs/.+)$ ]]; then
-              echo "PR branch '$HEAD_REF' does not match team naming convention."
-              exit 1
-            fi
+            case "$HEAD_REF" in
+              feature/*|fix/*|hotfix/*|chore/*|qa/*|automation/*|docs/*)
+                ;;
+              *)
+                echo "PR branch '$HEAD_REF' does not match team naming convention."
+                exit 1
+                ;;
+            esac
           fi
           echo "Branch convention OK: $HEAD_REF -> $BASE_REF"
 
       - name: Block env files, dumps, and build artifacts
+        shell: bash
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
-          BAD=$(echo "$FILES" | grep -E '(^|/)\.env($|\.(?!example))|\.pem$|\.key$|^node_modules/|^\.next/|^playwright-report/|^test-results/|^build-errors\.txt$|^dictionaries\.txt$|^health-engine\.txt$|^locale\.txt$' || true)
-          if [[ -n "$BAD" ]]; then
+          set -euo pipefail
+          mapfile -t CHANGED_FILES < <(git diff --name-only "origin/${BASE_REF}...HEAD")
+          BAD_FILES=()
+          for file in "${CHANGED_FILES[@]}"; do
+            [ -z "$file" ] && continue
+            base="${file##*/}"
+            case "$file" in
+              node_modules/*|*/node_modules/*|\
+              .next/*|*/.next/*|\
+              playwright-report/*|*/playwright-report/*|\
+              test-results/*|*/test-results/*)
+                BAD_FILES+=("$file")
+                continue
+                ;;
+            esac
+            case "$base" in
+              .env.example)
+                ;;
+              .env|.env.*|\
+              *.pem|*.key|credentials.json|service-account*.json|\
+              build-errors.txt|dictionaries.txt|health-engine.txt|locale.txt)
+                BAD_FILES+=("$file")
+                ;;
+            esac
+          done
+          if [ "${#BAD_FILES[@]}" -gt 0 ]; then
             echo "Forbidden files detected in PR:"
-            echo "$BAD"
+            printf '  - %s\n' "${BAD_FILES[@]}"
             exit 1
           fi
-          echo "PR file hygiene clean."
+          echo "PR file hygiene clean (${#CHANGED_FILES[@]} files checked)."
