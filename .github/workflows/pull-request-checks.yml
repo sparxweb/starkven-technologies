@@ -3,6 +3,7 @@ name: Pull Request Checks
 on:
   pull_request:
     branches: [main, develop]
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -20,31 +21,45 @@ jobs:
           fetch-depth: 0
 
       - name: Validate source branch name
+        shell: bash
         env:
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
           ACTOR: ${{ github.actor }}
         run: |
-          if [[ "$BASE_REF" == "main" ]]; then
-            if [[ ! "$HEAD_REF" =~ ^(develop|release/.+|hotfix/.+)$ ]]; then
-              echo "PRs into main must come from develop, release/*, or hotfix/* (got: $HEAD_REF by $ACTOR)."
-              echo "Dependabot PRs must target 'develop', not 'main'."
-              exit 1
+          set -euo pipefail
+          if [ "$BASE_REF" = "main" ]; then
+            case "$HEAD_REF" in
+              develop|release/*|hotfix/*)
+                ;;
+              *)
+                echo "PRs into main must come from develop, release/*, or hotfix/* (got: $HEAD_REF by $ACTOR)."
+                echo "Dependabot PRs must target 'develop', not 'main'."
+                exit 1
+                ;;
+            esac
+          elif [ "$BASE_REF" = "develop" ]; then
+            if [ "$ACTOR" = "dependabot[bot]" ]; then
+              case "$HEAD_REF" in
+                dependabot/npm_and_yarn/*|dependabot/github_actions/*)
+                  echo "Approved Dependabot PR into develop: $HEAD_REF"
+                  exit 0
+                  ;;
+              esac
             fi
-          fi
-          if [[ "$BASE_REF" == "develop" ]]; then
-            if [[ "$ACTOR" == "dependabot[bot]" && "$HEAD_REF" =~ ^dependabot/(npm_and_yarn|github_actions)/.+ ]]; then
-              echo "Approved Dependabot PR into develop: $HEAD_REF"
-              exit 0
-            fi
-            if [[ ! "$HEAD_REF" =~ ^(feature/.+|fix/.+|hotfix/.+|chore/.+|qa/.+|automation/.+|docs/.+)$ ]]; then
-              echo "PR branch '$HEAD_REF' does not match team naming convention."
-              exit 1
-            fi
+            case "$HEAD_REF" in
+              feature/*|fix/*|hotfix/*|chore/*|qa/*|automation/*|docs/*)
+                ;;
+              *)
+                echo "PR branch '$HEAD_REF' does not match team naming convention."
+                exit 1
+                ;;
+            esac
           fi
           echo "Branch convention OK: $HEAD_REF -> $BASE_REF"
 
       - name: Block env files, dumps, and build artifacts
+        shell: bash
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
